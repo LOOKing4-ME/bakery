@@ -45,7 +45,7 @@ SMS, имэйл нь интерфэйсийн ард; dev/test-д console руу
 pnpm install
 docker compose up -d db && pnpm prisma migrate dev && pnpm db:seed
 pnpm dev
-pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e && pnpm build
+pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm test:e2e && pnpm build   # test:coverage нь identity ≥ 85%-ийг шаардана
 pnpm cli bakery:review <slug>         # бэйкерийн мэдээллийг харах (данс масктай)
 pnpm cli bakery:approve <slug>        # шалгаад батлах; данс солигдсон бол дахин баталгаажуулна (V1 түр)
 ```

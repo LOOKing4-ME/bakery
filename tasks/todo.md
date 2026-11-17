@@ -113,7 +113,7 @@ Spec: [SPEC-identity.md](../SPEC-identity.md) · Plan: [plan.md](plan.md)
   - Files: `scripts/cli.ts`, `src/modules/identity/{approve,payout-account}.ts` + тест, `index.ts`
   - Deps: T8
 
-- [ ] **T10: E2E + coverage gate** — S
+- [x] **T10: E2E + coverage gate** — S
   - Acceptance:
     - Playwright: имэйл бүртгэл → бэйкер нээх → профайл → `pending`; OTP нэвтрэлт (fake SMS); эрхгүй хандалт 403
     - Vitest coverage threshold `src/modules/identity` ≥ 85%
@@ -122,4 +122,4 @@ Spec: [SPEC-identity.md](../SPEC-identity.md) · Plan: [plan.md](plan.md)
   - Deps: T5, T6, T9
 
 ### Checkpoint C: Complete
-- [ ] SPEC-identity.md Success Criteria 1–8 бүгд хангагдсан · бүх команд ногоон · хүнээр хянуулах
+- [x] SPEC-identity.md Success Criteria 1–8 бүгд хангагдсан · бүх команд ногоон · хүнээр хянуулах

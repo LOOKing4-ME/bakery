@@ -15,6 +15,6 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 120_000,
     // Not in .env.test, so --override leaves it alone: the server writes SMS/email where tests can read them.
-    env: { OUTBOX_DIR },
+    env: { OUTBOX_DIR, NEXT_DIST_DIR: ".next-e2e" }, // own build folder: runs beside `pnpm dev`
   },
 });

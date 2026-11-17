@@ -1,7 +1,7 @@
 # Implementation Plan: identity (V1)
 
 Source spec: [SPEC-identity.md](../SPEC-identity.md) · Module map: [CAPABILITY-MAP.md](../CAPABILITY-MAP.md)
-Статус: approved (2026-11-18)
+Статус: done (2026-11-18) — бүх task, checkpoint хаагдсан
 
 ## Overview
 Хоосон хавтаснаас Next.js төслийг үүсгэж, `identity` модулийг хэрэгжүүлнэ: имэйл болон утас+OTP нэвтрэлт,
@@ -52,7 +52,7 @@ scaffold ─→ lib primitives ─→ session + email auth ─┬→ guards + se
 - [x] T7: Бэйкер нээх (алхам 1, draft)
 - [x] T8: Бэйкерийн профайл + данс (алхам 2, pending)
 - [x] T9: `bakery:approve` CLI + `getBakeryPayoutAccount`
-- [ ] T10: E2E урсгал + coverage gate
+- [x] T10: E2E урсгал + coverage gate
 
 ### Checkpoint C: Complete
 
