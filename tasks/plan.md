@@ -1,72 +1,73 @@
-# Implementation Plan: identity (V1)
+# Implementation Plan: storefront (V1)
 
-Source spec: [SPEC-identity.md](../SPEC-identity.md) · Module map: [CAPABILITY-MAP.md](../CAPABILITY-MAP.md)
-Статус: done (2026-11-18) — бүх task, checkpoint хаагдсан
+Source spec: [SPEC-storefront.md](../SPEC-storefront.md) · Module map: [CAPABILITY-MAP.md](../CAPABILITY-MAP.md)
+Өмнөх модуль: [tasks/identity/](identity/plan.md) (дууссан)
+Статус: approved (2026-11-18)
 
 ## Overview
-Хоосон хавтаснаас Next.js төслийг үүсгэж, `identity` модулийг хэрэгжүүлнэ: имэйл болон утас+OTP нэвтрэлт,
-эрхийн шалгалт, нууц үг сэргээх, 2 алхамт бэйкер нээх (данс шифрлэлттэй), админ CLI.
-Ажлыг босоо зүсэлтээр (схем + логик + UI + тест нэг дор) хийнэ.
-
-## Орчин (2026-11-18 шалгасан)
-- Node v24.13.0 (LTS) — spec-ийн "Node 22"-ыг 24 болгож засна.
-- pnpm суугаагүй → `corepack enable pnpm` (Task 1).
-- Docker 29 байгаа → Postgres-ийг `docker compose`-оор ажиллуулна. Git байгаа, хавтас repo биш → `git init` (Task 1).
+Батлагдсан бэйкер бүрт `/b/<slug>` нийтийн хуудас: танилцуулга, портфолио, custom тортын үнийн тооцоолуур,
+бэлэн бүтээгдэхүүн, хүргэлтийн нөхцөл. Боовчин бүгдийг `/dashboard/storefront/*`-ээс тохируулна.
+Нүүр хуудсанд бэйкерүүдийг дүүрэг, арга хэмжээгээр шүүнэ. Зураг локал дискэнд, `sharp`-аар EXIF арилгаж хадгална.
 
 ## Architecture Decisions
-1. **Auth.js-ийн оронд өөрийн session (spec-ийн өөрчлөлт — батлах шаардлагатай).**
-   Auth.js v5-ийн Credentials provider нь database session дэмждэггүй (зөвхөн JWT). Харин spec нь
-   "нууц үг сэргээсний дараа бусад session хүчингүй болно" гэж шаардана. Иймд энгийн DB session хэрэгжүүлнэ:
-   санамсаргүй 32 байт токен → `httpOnly; Secure; SameSite=Lax` cookie, DB-д зөвхөн SHA-256 hash,
-   30 хоногийн хугацаа. Нэг dependency-ээр цөөрч, бүх нэвтрэх арга нэг замаар явна.
-2. **Rate limit Postgres хүснэгтэд** (fixed window, `key + windowStart`). Redis нэмэхгүй; олон instance дээр ч зөв ажиллана.
-3. **Гадны үйлчилгээ интерфэйсийн ард:** `SmsSender`, `EmailSender` — dev/test-д console/in-memory fake.
-4. **Шифрлэлт:** AES-256-GCM, `DATA_ENCRYPTION_KEY` (32 байт base64), хадгалах формат `v1:<iv>:<tag>:<ciphertext>` — хожмын rotation-д зориулж хувилбартай.
-5. **Integration тест** жинхэнэ Postgres-ийн тусдаа `bakery_test` DB дээр, тест бүр transaction rollback.
+1. **Модулийн хил ба `Bakery` хүснэгт.** `Bakery`-г `identity` эзэмшинэ. `storefront`-ийн хүснэгтүүд `bakeryId`-аар
+   холбогдоно. Нийтийн жагсаалт, хуудас Prisma relation-оор `Bakery`-гийн **зөвхөн нийтийн баганууд**
+   (`id, slug, name, phone, status, address`)-ыг уншина — нэг `PUBLIC_BAKERY_SELECT` тогтмолоор. Регистр, данс,
+   эзний мэдээллийг storefront хэзээ ч select хийхгүй (тест шалгана). Эрхийн шалгалт `identity` index-ээр (`requireBakeryOwner`).
+2. **Өгөгдлийн загвар.**
+   - `StorefrontProfile` (1:1 bakery): about, hours, district, eventTypes[], logoKey, coverKey, minLeadDays,
+     pickupEnabled, deliveryEnabled, deliveryFee, deliveryDistricts[].
+   - `CakeSize` (name, servings, basePrice, position) · `OptionGroup` (name, multi, position) · `CakeOption` (name, extraPrice).
+   - `PortfolioItem` (imageKey, caption, eventType, sizeLabel?, approxPrice?, position).
+   - `Product` (name, description, price, available, leadDays, imageKeys[], position).
+   - `District`, `EventType` нь Prisma enum. Мөнгө `Int` (₮).
+3. **Зураг.** `ImageStore` интерфэйс; V1 `LocalDiskImageStore` (`UPLOAD_DIR`, default `.uploads/`), `/media/<key>`
+   route (`Cache-Control: immutable`, key нь санамсаргүй). Upload: эхний байтаар төрөл шалгах → `sharp` WebP ≤1600px,
+   metadata арилгах. Server Action-ийн body хязгаарыг 6 MB болгоно (`experimental.serverActions.bodySizeLimit`).
+4. **Үнэ.** `quoteCustomCake` цэвэр функц (тохиргоо + сонголт → Quote) + DB-ээс уншдаг wrapper. Клиент тооцоолуур
+   ижил цэвэр функцийг ашиглаж шууд дүн харуулна; албан ёсны дүнг сервер дахин тооцно.
+5. **Урьдчилан харах.** `/b/<slug>` нь approved бол бүгдэд; бусад төлөвт зөвхөн эзэнд (туузтай), бусдад 404.
 
 ## Dependency graph
 ```
-scaffold ─→ lib primitives ─→ session + email auth ─┬→ guards + seed ─→ open bakery ─→ bakery profile ─→ approve CLI + payout API
-                                                     ├→ password reset
-                                                     └→ phone OTP
-                                                                                     all ─→ E2E + coverage gate
+S1 schema + images ─┬→ S2 intro settings ─→ S3 public page ─┬→ S5 pricing UI ─→ S6 calculator
+                    │                                      ├→ S7 portfolio
+S4 quote logic ─────┘                                      ├→ S8 products
+                                                           └→ S9 fulfillment ─→ S10 discovery ─→ S11 E2E + gate
 ```
 
 ## Task List
-Дэлгэрэнгүй (acceptance, verify, files): [tasks/todo.md](todo.md)
+Дэлгэрэнгүй: [tasks/todo.md](todo.md)
 
-### Phase 1: Foundation
-- [x] T1: Төслийн суурь (Next.js, Prisma, Postgres, Vitest, Playwright, env)
-- [x] T2: Нийтлэг primitives (Result, hash, encrypt, rate limit, SMS/email fake)
+### Phase 1: Суурь
+- [ ] S1: Storefront схем + ImageStore (локал диск, sharp, /media)
+- [ ] S2: Танилцуулгын тохиргоо (лого, нүүр зураг, about, цаг, дүүрэг, арга хэмжээ)
+- [ ] S3: Нийтийн `/b/<slug>` хуудас (танилцуулга) + approved/урьдчилан харах дүрэм
 
 ### Checkpoint A
-### Phase 2: Нэвтрэлт
-- [x] T3: Имэйлээр бүртгүүлэх / нэвтрэх / гарах (session)
-- [x] T4: Эрхийн guard-ууд + admin seed
-- [x] T5: Нууц үг сэргээх
-- [x] T6: Утас + SMS OTP нэвтрэлт
-- [x] T6b: OTP-ээр баталгаажсан бүртгэл + нууц үгээр нэвтрэлт (spec rev 4)
+### Phase 2: Үнэ ба агуулга
+- [ ] S4: Үнийн загвар + `quoteCustomCake` (цэвэр логик)
+- [ ] S5: Үнийн тохиргооны самбар (хэмжээ, нэмэлтийн бүлэг, хугацаа)
+- [ ] S6: Нийтийн үнийн тооцоолуур
+- [ ] S7: Портфолио (upload, удирдах, нийтэд шүүх)
 
 ### Checkpoint B
-### Phase 3: Бэйкер
-- [x] T7: Бэйкер нээх (алхам 1, draft)
-- [x] T8: Бэйкерийн профайл + данс (алхам 2, pending)
-- [x] T9: `bakery:approve` CLI + `getBakeryPayoutAccount`
-- [x] T10: E2E урсгал + coverage gate
+### Phase 3: Бүтээгдэхүүн, хүргэлт, хайлт
+- [ ] S8: Бэлэн бүтээгдэхүүн (CRUD + нийтэд)
+- [ ] S9: Хүргэлтийн тохиргоо + `getFulfillment`
+- [ ] S10: Нүүр хуудасны жагсаалт + шүүлтүүр + хуудаслалт
+- [ ] S11: E2E journey + storefront coverage ≥ 85%
 
 ### Checkpoint C: Complete
-
-## Parallelization
-T5 ба T6 нь T3/T4-ийн дараа бие биеэс хамааралгүй, гэхдээ хоёулаа `prisma/schema.prisma`-д migration нэмэх тул
-дараалан хийнэ. Бусад бүх task дараалсан.
 
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Өөрийн session бичих нь аюулгүй байдлын алдаа гаргах | High | Токен hash, cookie flag, session fixation (login бүрт шинэ токен), CSRF-д Server Actions-ийн origin шалгалт; T3-т тусгай тест |
-| Монгол регистр / IBAN дүрэм буруу | Med | Validation-ийг жижиг функцэд тусгаарлаж, жинхэнэ жишээгээр unit тест; буруу бол засахад хялбар |
-| Windows дээр argon2 native build | Low | `@node-rs/argon2` prebuilt binary-тэй; T2-т эхлээд шалгана |
-| SMS үйлчилгээ үзүүлэгч сонгогдоогүй | Low | Интерфэйсийн ард; production-оос өмнө шийднэ |
+| `sharp` Windows дээр native суулгалт | Med | Prebuilt binary-тэй; S1-ийн эхэнд шалгана, бүтэлгүйтвэл зогсоож асууна |
+| Server Action 1 MB body хязгаар | Med | 6 MB болгоно; клиент талд мөн 5 MB шалгана |
+| Нийтийн хуудсаар хувийн мэдээлэл задрах | High | `PUBLIC_BAKERY_SELECT`; HTML-д регистр/данс/эзний утас байхгүйг E2E шалгана |
+| Локал диск production-д тохирохгүй | Med | `ImageStore` интерфэйсийн ард; deploy-оос өмнө OQ1 шийднэ |
+| Хортой файл (зураг гэж нэрлэсэн) | High | Эхний байт шалгах + sharp дахин encode; эх файлыг хэзээ ч үзүүлэхгүй |
 
 ## Open Questions
-- ~~Architecture Decision 1~~ — батлагдсан 2026-11-18, SPEC-identity.md шинэчлэгдсэн.
+- Зураг хадгалах production үйлчилгээ (spec OQ1) — S1-ийг хаахгүй, deploy-оос өмнө.

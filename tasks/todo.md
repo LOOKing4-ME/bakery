@@ -1,125 +1,108 @@
-# Tasks: identity (V1)
+# Tasks: storefront (V1)
 
-Spec: [SPEC-identity.md](../SPEC-identity.md) · Plan: [plan.md](plan.md)
+Spec: [SPEC-storefront.md](../SPEC-storefront.md) · Plan: [plan.md](plan.md)
 Бүх task-д: эхлээд тест (TDD), дуусахад `pnpm lint && pnpm typecheck && pnpm test` ногоон.
 
 ---
 
-## Phase 1: Foundation
+## Phase 1: Суурь
 
-- [x] **T1: Төслийн суурь** — M
+- [ ] **S1: Storefront схем + ImageStore** — M
   - Acceptance:
-    - `git init`, `corepack enable pnpm`; Next.js 15 + TS strict + Tailwind + ESLint
-    - `docker-compose.yml` (Postgres 16, `bakery_dev` + `bakery_test`), Prisma init, `src/lib/db.ts`
-    - `src/lib/env.ts` zod-оор env шалгана (`DATABASE_URL`, `DATA_ENCRYPTION_KEY`, ...); `.env.example`, `.gitignore`-д `.env`
-    - Vitest (unit + integration config, test DB rollback helper), Playwright тохиргоо; scripts: dev, build, lint, typecheck, test, test:e2e, db:seed, cli
-  - Verify: `docker compose up -d db && pnpm prisma migrate dev && pnpm test && pnpm build` ногоон; нэг smoke тест
-  - Files: `package.json`, `docker-compose.yml`, `prisma/schema.prisma`, `src/lib/{db,env}.ts`, `vitest.config.ts`, `playwright.config.ts`
+    - `sharp` нэмэх (spec-ээр батлагдсан); Windows дээр ажиллахыг шалгах
+    - Prisma: `District`, `EventType` enum, `StorefrontProfile` (1:1 Bakery)
+    - `ImageStore` + `LocalDiskImageStore`; `processUpload(bytes)`: эхний байтаар JPEG/PNG/WebP, ≤5 MB, WebP ≤1600px, metadata арилгана
+    - `/media/[...key]` route: зөвхөн санамсаргүй key-тэй, path traversal хориглоно, immutable cache
+    - Server Action body ≤ 6 MB
+  - Verify: unit (төрөл таних, хэмжээ) + integration (GPS-тэй JPEG → EXIF-гүй WebP; traversal 404)
+  - Files: `prisma/schema.prisma`, `src/lib/images/*`, `src/app/media/[...key]/route.ts`, `next.config.ts`
   - Deps: —
 
-- [x] **T2: Нийтлэг primitives** — M
+- [ ] **S2: Танилцуулгын тохиргоо** — M
   - Acceptance:
-    - `Result` (`ok`/`err`); argon2id `hashSecret`/`verifySecret`
-    - AES-256-GCM `encrypt`/`decrypt` (`v1:` формат), буруу түлхүүр/эвдэрсэн өгөгдөлд алдаа
-    - Postgres rate limiter `consume(key, limit, windowSec)` (`RateLimit` хүснэгт)
-    - `SmsSender`/`EmailSender` интерфэйс + console + in-memory fake
-  - Verify: unit (hash, crypto round-trip) + integration (rate limit window) тест
-  - Files: `src/lib/{result,hash,crypto,rate-limit,sms,email}.ts` + тестүүд, `prisma/schema.prisma`
-  - Deps: T1
+    - `/dashboard/storefront` (эзэн л): about ≤2000, ажлын цаг, дүүрэг, арга хэмжээний төрлүүд, лого, нүүр зураг
+    - Зураг солиход хуучныг устгана; хадгалалт `requireBakeryOwner`-тэй
+  - Verify: integration (хадгалах, хязгаар, эрх) + гараар upload
+  - Files: `src/modules/storefront/{profile,schemas}.ts` + тест, `src/app/dashboard/storefront/*`
+  - Deps: S1
+
+- [ ] **S3: Нийтийн `/b/<slug>` хуудас** — M
+  - Acceptance:
+    - `getPublicBakery(slug)`: зөвхөн approved; `PUBLIC_BAKERY_SELECT` ашиглана
+    - Эзэн өөрийн approved биш дэлгүүрийг "Урьдчилан харах" туузтай харна; бусдад 404
+    - HTML-д регистр, данс, эзний утас байхгүй
+  - Verify: integration (харагдах дүрэм, select-д хувийн багана байхгүй) + E2E (404 / preview / approved)
+  - Files: `src/modules/storefront/public.ts` + тест, `src/app/b/[slug]/page.tsx`, `src/modules/storefront/index.ts`
+  - Deps: S2
 
 ### Checkpoint A
-- [x] Бүх тест, build ногоон · argon2 Windows дээр ажилласан · хүнээр хянуулах
+- [ ] Боовчин танилцуулгаа тохируулж, батлагдсаны дараа `/b/<slug>`-д харагдана · хүнээр хянуулах
 
 ---
 
-## Phase 2: Нэвтрэлт
+## Phase 2: Үнэ ба агуулга
 
-- [x] **T3: Имэйлээр бүртгүүлэх / нэвтрэх / гарах** — M
+- [ ] **S4: Үнийн загвар + `quoteCustomCake`** — S
   - Acceptance:
-    - `User`, `Session` схем; бүртгэл (давхар имэйл case-insensitive татгалзана), login (1 IP 15 минутад >10 бол хаана), logout
-    - Session: 32 байт токен, DB-д hash, `httpOnly/Secure/SameSite=Lax`, login бүрт шинэ токен, 30 хоног
-    - `/register`, `/login` хуудас (Монгол UI)
-  - Verify: integration тест (register/login/logout, rate limit, хугацаа дууссан session); гараар браузерт бүртгүүлж нэвтрэх
-  - Files: `src/modules/identity/{session,register,login}.ts` + тест, `src/app/(public)/{register,login}/page.tsx`, `prisma/schema.prisma`
-  - Deps: T2
+    - `CakeSize`, `OptionGroup` (multi), `CakeOption` хүснэгтүүд
+    - Цэвэр `computeQuote(config, selection)`: суурь + нэмэлтүүд; буруу/өөр бэйкерийн ID, нэг сонголттой бүлэгт хоёр → алдаа
+    - `quoteCustomCake(bakeryId, selection)` DB-ээс уншина; spec жишээ 80,000+5,000+15,000 = 100,000₮
+  - Verify: unit + integration
+  - Files: `src/modules/storefront/{quote,pricing}.ts` + тест, `prisma/schema.prisma`
+  - Deps: S1
 
-- [x] **T4: Эрхийн guard-ууд + admin seed** — S
+- [ ] **S5: Үнийн тохиргооны самбар** — M
   - Acceptance:
-    - `getCurrentUser`, `requireUser`, `requireRole` — role-ийг тооцоолно; `/dashboard/*`, `/admin/*` хамгаалагдсан
-    - `pnpm db:seed` admin үүсгэнэ (env-ээс имэйл/нууц үг); вэбээр admin болох зам байхгүй
-    - `src/modules/identity/index.ts` нийтийн интерфэйс
-  - Verify: integration тест (эрхгүй → 403/redirect); seed дахин ажиллуулахад давхардахгүй
-  - Files: `src/modules/identity/{guards,index}.ts` + тест, `src/middleware.ts`, `scripts/seed.ts`
-  - Deps: T3
+    - `/dashboard/storefront/pricing`: хэмжээ 1–12 (нэр, хүн, суурь үнэ), нэмэлтийн бүлэг/сонголт, хамгийн бага хугацаа 0–60
+    - Дараалал солих, устгах; үнэ бүхэл ₮ ≥ 0
+  - Verify: integration (хязгаар, эрх) + E2E (тохируулах)
+  - Files: `src/modules/storefront/pricing.ts`, `src/app/dashboard/storefront/pricing/*`
+  - Deps: S3, S4
 
-- [x] **T5: Нууц үг сэргээх** — S
-  - Acceptance:
-    - Токен нэг удаагийн, 30 минут, DB-д hash; ашигласны дараа тухайн хэрэглэгчийн бүх session устна
-    - Бүртгэлгүй имэйлд ч ижил хариу (задруулахгүй); rate limit
-  - Verify: integration тест (хугацаа дууссан, дахин ашигласан токен, session хүчингүй); fake email-ээс линк авч гараар шалгах
-  - Files: `src/modules/identity/password-reset.ts` + тест, `src/app/(public)/{forgot,reset}/page.tsx`, `prisma/schema.prisma`
-  - Deps: T4
+- [ ] **S6: Нийтийн үнийн тооцоолуур** — S
+  - Acceptance: `/b/<slug>`-д хэмжээ, нэмэлт сонгоход дүн шууд шинэчлэгдэнэ (`computeQuote`); захиалах товч "Удахгүй"
+  - Verify: E2E (сонголт → 100,000₮)
+  - Files: `src/app/b/[slug]/calculator.tsx`, `src/lib/money.ts` (`formatMnt`) + тест
+  - Deps: S5
 
-- [x] **T6: Утас + SMS OTP** — M
+- [ ] **S7: Портфолио** — M
   - Acceptance:
-    - `normalizePhone`: `88112233`, `8811 2233`, `+97688112233` → `+97688112233`; буруу дугаар татгалзана
-    - `OtpChallenge`: 6 орон, hash, 5 минут, 5 оролдлого, 60 сек завсар, дугаарт цагт ≤5; шинэ дугаар бол нэр асууж бүртгэнэ
-    - Бүртгэл байгаа эсэхийг хариугаар задруулахгүй
-  - Verify: unit (normalize) + integration (бүх хязгаар, fake clock); fake SMS-ээр гараар нэвтрэх
-  - Files: `src/modules/identity/{phone,otp}.ts` + тест, `src/app/(public)/login/phone/page.tsx`, `prisma/schema.prisma`
-  - Deps: T4
+    - ≤ 30 зураг; тайлбар, арга хэмжээ, хэмжээ?, ойролцоо үнэ?; устгахад файл устна
+    - `/b/<slug>`-д арга хэмжээгээр шүүнэ
+  - Verify: integration (хязгаар, эрх, файл устах) + E2E (upload → нийтэд)
+  - Files: `src/modules/storefront/portfolio.ts` + тест, `src/app/dashboard/storefront/portfolio/*`, `src/app/b/[slug]/*`
+  - Deps: S3
 
 ### Checkpoint B
-- [x] Имэйл ба утсаар бүртгүүлж/нэвтэрч/гарах, нууц үг сэргээх ажилладаг · хүнээр хянуулах
-  - Хянахад өөрчлөлт гарсан (spec rev 4): OTP зөвхөн бүртгэлд, нэвтрэлт нууц үгээр → T6b.
-
-- [x] **T6b: OTP-ээр баталгаажсан бүртгэл + нууц үгээр нэвтрэлт (spec rev 4)** — M
-  - Acceptance:
-    - Бүртгэл: нэр + утас + нууц үг (+ имэйл) → OTP → зөв код орсны дараа л хэрэглэгч үүснэ; давхар утас/имэйл татгалзана
-    - Нэвтрэлт: утас эсвэл имэйл + нууц үг; OTP-ээр нэвтрэх, имэйлээр бүртгүүлэх, имэйл холбоосоор сэргээх замуудыг хасна
-    - Сэргээх: утас → OTP → код + шинэ нууц үг → бүх session хүчингүй; бүртгэлгүй дугаар ялгагдахгүй
-    - 60 секундын дахин илгээх хязгаар хэрэглэгч байгаа эсэхээс үл хамаарна (cooldown хүснэгт)
-  - Verify: integration (бүртгэл, нэвтрэлт, сэргээх, хязгаарууд) + E2E (бүртгэл → гарах → утсаар/имэйлээр нэвтрэх; сэргээх)
-  - Files: `src/modules/identity/{otp,register,login,password-reset,actions}.ts` + тест, `src/app/(public)/*`, `prisma/schema.prisma`, `e2e/*`
-  - Deps: T6
+- [ ] Үнийн тооцоолуур ба портфолио нийтийн хуудсанд ажиллана · хүнээр хянуулах
 
 ---
 
-## Phase 3: Бэйкер
+## Phase 3: Бүтээгдэхүүн, хүргэлт, хайлт
 
-- [x] **T7: Бэйкер нээх (алхам 1)** — S
-  - Acceptance:
-    - `Bakery` схем (`draft|pending|approved|suspended`); нэр, slug, утас → `draft`, хэрэглэгч baker болно
-    - Slug `^[a-z0-9-]{3,40}$`, давхардал + хориглосон үг (admin, api, dashboard, b, login, ...) татгалзана; нэг хэрэглэгч ≤1
-    - `requireBakeryOwner`; `/dashboard/bakery/new` хуудас
-  - Verify: unit (slug) + integration (давхар, 2 дахь бэйкер, өөр эзэн 403)
-  - Files: `src/modules/identity/{bakery,slug}.ts` + тест, `src/app/dashboard/bakery/new/page.tsx`, `prisma/schema.prisma`
-  - Deps: T4
+- [ ] **S8: Бэлэн бүтээгдэхүүн** — M
+  - Acceptance: ≤ 50; нэр, тайлбар, үнэ, боломжтой эсэх, бэлтгэх хугацаа, ≤ 4 зураг; `getProduct`; нийтэд зөвхөн боломжтой нь
+  - Verify: integration + E2E
+  - Files: `src/modules/storefront/products.ts` + тест, `src/app/dashboard/storefront/products/*`, `src/app/b/[slug]/*`
+  - Deps: S3
 
-- [x] **T8: Бэйкерийн профайл + данс (алхам 2)** — M
-  - Acceptance:
-    - Хаяг, хуулийн төрөл, регистр (хувь хүн: 2 кирилл + 8 цифр; ХХК: 7 цифр), банк, данс (IBAN mod-97 эсвэл дотоод), эзэмшигч
-    - Дансыг шифрлэж + `accountLast4`; UI-д `•••• 1234`; бүгд бөглөгдвөл `draft → pending`
-    - Данс солиход `bankVerified=false`
-  - Verify: unit (регистр, IBAN) + integration (DB-д ил данс байхгүйг шалгах, төлөвийн шилжилт)
-  - Files: `src/modules/identity/{bakery-profile,register-no,iban}.ts` + тест, `src/app/dashboard/bakery/profile/page.tsx`
-  - Deps: T7
+- [ ] **S9: Хүргэлтийн тохиргоо** — S
+  - Acceptance: очиж авах / хүргэх (тогтмол төлбөр, дүүргүүд); хоёулаа унтраалттай бол татгалзана; `getFulfillment`; нийтэд харагдана
+  - Verify: integration + E2E
+  - Files: `src/modules/storefront/fulfillment.ts` + тест, `src/app/dashboard/storefront/fulfillment/*`
+  - Deps: S3
 
-- [x] **T9: `bakery:approve` CLI + `getBakeryPayoutAccount`** — S
-  - Acceptance:
-    - `pnpm cli bakery:approve <slug>`: профайл дутуу/`draft` бол татгалзана; данс эзэмшигч, регистрийг харуулж баталгаажуулалт асуугаад `approved` + `bankVerified=true`
-    - `getBakeryPayoutAccount` тайлсан данс буцаана (зөвхөн `index.ts`-ээр, payments-д зориулсан)
-  - Verify: integration тест; CLI-г гараар ажиллуулах
-  - Files: `scripts/cli.ts`, `src/modules/identity/{approve,payout-account}.ts` + тест, `index.ts`
-  - Deps: T8
+- [ ] **S10: Нүүр хуудасны жагсаалт** — M
+  - Acceptance: зөвхөн approved; лого, нэр, дүүрэг, хамгийн бага суурь үнэ; дүүрэг ба арга хэмжээгээр шүүх (URL query); 20-оор хуудаслах
+  - Verify: integration (шүүлтүүр query) + E2E ("Хан-Уул" + "Хурим")
+  - Files: `src/modules/storefront/discovery.ts` + тест, `src/app/page.tsx`
+  - Deps: S5, S9
 
-- [x] **T10: E2E + coverage gate** — S
-  - Acceptance:
-    - Playwright: имэйл бүртгэл → бэйкер нээх → профайл → `pending`; OTP нэвтрэлт (fake SMS); эрхгүй хандалт 403
-    - Vitest coverage threshold `src/modules/identity` ≥ 85%
-  - Verify: `pnpm test:e2e && pnpm test -- --coverage && pnpm build`
-  - Files: `e2e/identity.spec.ts`, `vitest.config.ts`
-  - Deps: T5, T6, T9
+- [ ] **S11: E2E journey + coverage gate** — S
+  - Acceptance: боовчин бүгдийг тохируулна → CLI батална → үйлчлүүлэгч шүүж олоод үнэ харна; storefront coverage ≥ 85% босго
+  - Verify: `pnpm test:coverage && pnpm test:e2e && pnpm build`
+  - Files: `e2e/storefront-journey.spec.ts`, `vitest.config.mts`
+  - Deps: S6, S7, S8, S10
 
 ### Checkpoint C: Complete
-- [x] SPEC-identity.md Success Criteria 1–8 бүгд хангагдсан · бүх команд ногоон · хүнээр хянуулах
+- [ ] SPEC-storefront.md Success Criteria 1–7 · бүх команд ногоон · хүнээр хянуулах
