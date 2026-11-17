@@ -3,6 +3,20 @@
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/modules/identity";
 import type { UploadError } from "@/lib/images/process";
+import {
+  addGroup,
+  addOption,
+  addSize,
+  deleteGroup,
+  deleteOption,
+  deleteSize,
+  moveGroup,
+  moveSize,
+  setMinLeadDays,
+  updateGroup,
+  updateOption,
+  updateSize,
+} from "./pricing-admin";
 import { type BrandImage, removeBrandImage, saveIntro, setBrandImage } from "./profile";
 
 export type SettingsState = { error?: string; saved?: boolean; at?: number };
@@ -54,4 +68,45 @@ export async function removeBrandImageAction(form: FormData): Promise<void> {
   const bakeryId = await ownBakeryId();
   await removeBrandImage(bakeryId, brandKind(form));
   revalidatePath("/dashboard/storefront");
+}
+
+// ---------- Custom cake pricing ----------
+
+const PRICING_MESSAGES = {
+  INVALID_INPUT: "Утгаа шалгана уу: нэр 1–60 тэмдэгт, үнэ 0-ээс их бүхэл тоо (₮), хугацаа 0–60 хоног.",
+  NOT_FOUND: "Энэ мөр олдсонгүй. Хуудсаа дахин ачаална уу.",
+  LIMIT_REACHED: "Хязгаарт хүрсэн: хэмжээ 12, бүлэг 10, бүлэг бүрт 20 сонголт хүртэл.",
+} as const;
+
+/** One action for every pricing edit; the form's `op` field says which. */
+export async function pricingAction(_prev: SettingsState, form: FormData): Promise<SettingsState> {
+  const bakeryId = await ownBakeryId();
+  const id = text(form, "id");
+  const dir = text(form, "dir") === "up" ? "up" : "down";
+  const size = { name: text(form, "name"), servings: text(form, "servings"), basePrice: text(form, "price") };
+  const group = { name: text(form, "name"), multi: form.has("multi") };
+  const option = { name: text(form, "name"), extraPrice: text(form, "price") };
+
+  const ops = {
+    addSize: () => addSize(bakeryId, size),
+    updateSize: () => updateSize(bakeryId, id, size),
+    deleteSize: () => deleteSize(bakeryId, id),
+    moveSize: () => moveSize(bakeryId, id, dir),
+    addGroup: () => addGroup(bakeryId, group),
+    updateGroup: () => updateGroup(bakeryId, id, group),
+    deleteGroup: () => deleteGroup(bakeryId, id),
+    moveGroup: () => moveGroup(bakeryId, id, dir),
+    addOption: () => addOption(bakeryId, text(form, "groupId"), option),
+    updateOption: () => updateOption(bakeryId, id, option),
+    deleteOption: () => deleteOption(bakeryId, id),
+    setLeadDays: () => setMinLeadDays(bakeryId, text(form, "days")),
+  } as const;
+
+  const op = text(form, "op") as keyof typeof ops;
+  // hasOwn, not `in`: "toString" and friends must not reach the dispatcher.
+  if (!Object.hasOwn(ops, op)) return { error: PRICING_MESSAGES.INVALID_INPUT };
+  const result = await ops[op]();
+  if (!result.ok) return { error: PRICING_MESSAGES[result.error] };
+  revalidatePath("/dashboard/storefront/pricing");
+  return { saved: true, at: Date.now() };
 }

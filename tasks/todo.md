@@ -51,7 +51,7 @@ Spec: [SPEC-storefront.md](../SPEC-storefront.md) · Plan: [plan.md](plan.md)
   - Files: `src/modules/storefront/{quote,pricing}.ts` + тест, `prisma/schema.prisma`
   - Deps: S1
 
-- [ ] **S5: Үнийн тохиргооны самбар** — M
+- [x] **S5: Үнийн тохиргооны самбар** — M
   - Acceptance:
     - `/dashboard/storefront/pricing`: хэмжээ 1–12 (нэр, хүн, суурь үнэ), нэмэлтийн бүлэг/сонголт, хамгийн бага хугацаа 0–60
     - Дараалал солих, устгах; үнэ бүхэл ₮ ≥ 0

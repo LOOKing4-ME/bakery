@@ -7,6 +7,7 @@ export { getPricingConfig, quoteCustomCake } from "./pricing";
 export { computeQuote, type PricingConfig, type Quote, type QuoteError, type Selection } from "./quote";
 export {
   removeBrandImageAction,
+  pricingAction,
   saveIntroAction,
   uploadBrandImageAction,
   type SettingsState,
