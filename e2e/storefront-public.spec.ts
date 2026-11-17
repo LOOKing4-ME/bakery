@@ -1,25 +1,11 @@
-import { execSync } from "node:child_process";
 import { expect, newClient, test } from "./fixtures";
-import { openBakery, registerUser } from "./helpers";
-
-const approve = (slug: string) =>
-  execSync(`pnpm -s dotenv run -q -f .env.test --override -- tsx scripts/cli.ts bakery:approve ${slug} --yes`, {
-    encoding: "utf8",
-  });
+import { approveBakery, completeProfile, openBakery, registerUser } from "./helpers";
 
 test("a bakery page is a preview for its owner, 404 for others, and public once approved", async ({ page, browser }) => {
   const owner = await registerUser(page, { name: "Номин" });
   const slug = await openBakery(page, "Номины Бялуу");
 
-  await page.goto("/dashboard/bakery/profile");
-  await page.getByLabel("Хаяг").fill("ХУД, 3-р хороо, 12-р байр");
-  await page.getByLabel("Хэлбэр").selectOption("individual");
-  await page.getByLabel("Регистрийн дугаар").fill("УБ12345678");
-  await page.getByLabel("Банк").selectOption("khan");
-  await page.getByLabel("Дансны дугаар").fill("5012345678");
-  await page.getByLabel("Данс эзэмшигчийн нэр").fill("Номин Бат");
-  await page.getByRole("button", { name: "Хадгалах" }).click();
-  await expect(page.getByTestId("bakery-status")).toHaveText("Шалгагдаж байна");
+  await completeProfile(page);
 
   await page.goto("/dashboard/storefront");
   await page.getByLabel("Бидний тухай").fill("Хуримын торт хийдэг.");
@@ -41,7 +27,7 @@ test("a bakery page is a preview for its owner, 404 for others, and public once 
   await expect(tab.getByRole("heading", { name: "Хуудас олдсонгүй" })).toBeVisible();
 
   // Approved: public, no preview banner, nothing private in the HTML.
-  approve(slug);
+  approveBakery(slug);
   const res = await tab.goto(`/b/${slug}`);
   expect(res?.status()).toBe(200);
   await expect(tab.getByTestId("preview-banner")).toHaveCount(0);

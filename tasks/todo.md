@@ -59,7 +59,7 @@ Spec: [SPEC-storefront.md](../SPEC-storefront.md) · Plan: [plan.md](plan.md)
   - Files: `src/modules/storefront/pricing.ts`, `src/app/dashboard/storefront/pricing/*`
   - Deps: S3, S4
 
-- [ ] **S6: Нийтийн үнийн тооцоолуур** — S
+- [x] **S6: Нийтийн үнийн тооцоолуур** — S
   - Acceptance: `/b/<slug>`-д хэмжээ, нэмэлт сонгоход дүн шууд шинэчлэгдэнэ (`computeQuote`); захиалах товч "Удахгүй"
   - Verify: E2E (сонголт → 100,000₮)
   - Files: `src/app/b/[slug]/calculator.tsx`, `src/lib/money.ts` (`formatMnt`) + тест

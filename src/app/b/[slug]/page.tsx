@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { imageUrl } from "@/lib/images/store";
 import { getCurrentUser } from "@/modules/identity";
-import { DISTRICTS, EVENT_TYPES, getBakeryForViewer, getPublicBakery } from "@/modules/storefront";
+import { DISTRICTS, EVENT_TYPES, getBakeryForViewer, getPricingConfig, getPublicBakery } from "@/modules/storefront";
+import { Calculator } from "./calculator";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -24,6 +25,7 @@ export default async function BakeryPage({ params }: Props) {
   if (!found) notFound();
   const { bakery, preview } = found;
   const sf = bakery.storefront;
+  const pricing = await getPricingConfig(bakery.id);
 
   return (
     <main className="mx-auto max-w-3xl pb-16">
@@ -103,6 +105,8 @@ export default async function BakeryPage({ params }: Props) {
             )}
           </dl>
         </section>
+
+        {pricing.sizes.length > 0 && <Calculator config={pricing} />}
 
         <p className="mt-8 rounded-lg bg-stone-100 p-4 text-center text-sm text-stone-600">
           Онлайн захиалга удахгүй нээгдэнэ. Одоохондоо утсаар холбогдоорой.

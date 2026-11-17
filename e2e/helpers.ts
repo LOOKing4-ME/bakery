@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process";
 import { type Page, expect } from "@playwright/test";
 import { lastMessageTo } from "./outbox";
 
@@ -50,4 +51,24 @@ export async function openBakery(page: Page, name = "Сайхан Бялуу") {
   await page.getByRole("button", { name: "Бэйкер нээх" }).click();
   await expect(page.getByTestId("bakery-status")).toHaveText("Ноорог");
   return slug;
+}
+
+/** Fills the bakery profile so it moves to pending review. */
+export async function completeProfile(page: Page, holder = "Номин Бат") {
+  await page.goto("/dashboard/bakery/profile");
+  await page.getByLabel("Хаяг").fill("ХУД, 3-р хороо, 12-р байр");
+  await page.getByLabel("Хэлбэр").selectOption("individual");
+  await page.getByLabel("Регистрийн дугаар").fill("УБ12345678");
+  await page.getByLabel("Банк").selectOption("khan");
+  await page.getByLabel("Дансны дугаар").fill("5012345678");
+  await page.getByLabel("Данс эзэмшигчийн нэр").fill(holder);
+  await page.getByRole("button", { name: "Хадгалах" }).click();
+  await expect(page.getByTestId("bakery-status")).toHaveText("Шалгагдаж байна");
+}
+
+/** Approves a bakery through the admin CLI against the test database. */
+export function approveBakery(slug: string): string {
+  return execSync(`pnpm -s dotenv run -q -f .env.test --override -- tsx scripts/cli.ts bakery:approve ${slug} --yes`, {
+    encoding: "utf8",
+  });
 }
