@@ -1,6 +1,6 @@
 import type { User } from "@prisma/client";
 import { describe, expect, it } from "vitest";
-import { authorize, deriveRoles } from "./authorize";
+import { authorize, authorizeBakeryOwner, deriveRoles } from "./authorize";
 
 const baseUser: User = {
   id: "u1",
@@ -47,5 +47,17 @@ describe("authorize", () => {
   it("allows users with the role", () => {
     expect(authorize(admin, "admin")).toBe("ok");
     expect(authorize(customer, "customer")).toBe("ok");
+  });
+});
+
+describe("authorizeBakeryOwner", () => {
+  it("requires a user", () => {
+    expect(authorizeBakeryOwner(null, "b1")).toBe("unauthenticated");
+  });
+
+  it("allows the owner only", () => {
+    expect(authorizeBakeryOwner({ bakeryId: "b1" }, "b1")).toBe("ok");
+    expect(authorizeBakeryOwner({ bakeryId: "b2" }, "b1")).toBe("forbidden");
+    expect(authorizeBakeryOwner({ bakeryId: null }, "b1")).toBe("forbidden");
   });
 });

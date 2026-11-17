@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { verifySecret } from "@/lib/hash";
 import { resetDatabase } from "../../../test/db";
 import { createUser } from "../../../test/factories";
-import { seedAdmin } from "./admin-seed";
+import { seedAdmin, seedTestUser } from "./admin-seed";
 
 describe("seedAdmin", () => {
   beforeEach(resetDatabase);
@@ -36,5 +36,28 @@ describe("seedAdmin", () => {
     expect(await seedAdmin({ email: "", password: "very-secret-pass" })).toEqual({ ok: false, error: "INVALID_INPUT" });
     expect(await seedAdmin({ email: "a@example.mn", password: "short" })).toEqual({ ok: false, error: "INVALID_INPUT" });
     expect(await db.user.count()).toBe(0);
+  });
+});
+
+describe("seedTestUser", () => {
+  beforeEach(resetDatabase);
+
+  it("creates a phone user who can log in, idempotently", async () => {
+    expect(await seedTestUser({ phone: "9900 0001", password: "dev-password-1" })).toEqual({
+      ok: true,
+      value: { created: true },
+    });
+    expect(await seedTestUser({ phone: "+97699000001", password: "other-password" })).toEqual({
+      ok: true,
+      value: { created: false },
+    });
+    const user = await db.user.findUniqueOrThrow({ where: { phone: "+97699000001" } });
+    expect(user.isAdmin).toBe(false);
+    expect(await verifySecret(user.passwordHash!, "dev-password-1")).toBe(true);
+  });
+
+  it("rejects a bad phone or short password", async () => {
+    expect((await seedTestUser({ phone: "1", password: "dev-password-1" })).ok).toBe(false);
+    expect((await seedTestUser({ phone: "99000001", password: "short" })).ok).toBe(false);
   });
 });

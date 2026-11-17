@@ -31,6 +31,7 @@ model User {
   isAdmin      Boolean   @default(false)
   createdAt    DateTime  @default(now())
   sessions     Session[]
+  bakery       Bakery?
   // CHECK ("email" IS NOT NULL OR "phone" IS NOT NULL) is added in the migration SQL.
 }
 
@@ -62,4 +63,24 @@ model OtpChallenge {
   createdAt DateTime   @default(now())
 
   @@index([phone, purpose, createdAt])
+}
+
+enum BakeryStatus {
+  draft // opened, profile incomplete
+  pending // profile complete, waiting for admin review
+  approved // publicly visible
+  suspended
+}
+
+/// Owned by the identity module (spec: SPEC-identity.md). storefront adds its own tables.
+model Bakery {
+  id        String       @id @default(cuid())
+  ownerId   String       @unique // one bakery per user in V1
+  owner     User         @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  name      String
+  slug      String       @unique // public address /b/<slug>
+  phone     String // contact number, E.164
+  status    BakeryStatus @default(draft)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
 }

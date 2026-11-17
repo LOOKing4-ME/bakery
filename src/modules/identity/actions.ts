@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { openBakery } from "./bakery";
+import { requireUser } from "./guards";
 import { loginWithPassword } from "./login";
 import { requestPasswordReset, resetPassword } from "./password-reset";
 import { completeRegistration, resendRegistrationCode, startRegistration } from "./register";
@@ -122,4 +124,28 @@ export async function logoutAction(): Promise<void> {
   if (token) await invalidateSession(token);
   await deleteSessionCookie();
   redirect("/");
+}
+
+// ---------- Open a bakery (step 1) ----------
+
+export type OpenBakeryState = { error?: string; values?: { name: string; slug: string; phone: string } };
+
+const BAKERY_MESSAGES = {
+  INVALID_INPUT: "Бэйкерийн нэрийг оруулна уу (80 тэмдэгтээс ихгүй).",
+  INVALID_PHONE: MESSAGES.INVALID_PHONE,
+  INVALID_SLUG: "Хаяг 3-40 тэмдэгт, зөвхөн латин жижиг үсэг, тоо, зураас (-) байна.",
+  SLUG_RESERVED: "Энэ хаягийг ашиглах боломжгүй. Өөр хаяг сонгоно уу.",
+  SLUG_TAKEN: "Энэ хаягийг өөр бэйкер ашиглаж байна.",
+  ALREADY_OWNER: "Та аль хэдийн бэйкер нээсэн байна.",
+} as const;
+
+export async function openBakeryAction(_prev: OpenBakeryState, form: FormData): Promise<OpenBakeryState> {
+  const user = await requireUser();
+  const values = { name: field(form, "name"), slug: field(form, "slug"), phone: field(form, "phone") };
+  const result = await openBakery(user.id, values);
+  if (!result.ok) {
+    if (result.error === "ALREADY_OWNER") redirect("/dashboard");
+    return { values, error: BAKERY_MESSAGES[result.error] };
+  }
+  redirect("/dashboard");
 }

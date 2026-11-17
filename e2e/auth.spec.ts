@@ -37,6 +37,7 @@ test("register with an SMS code, then log in with phone or email and the passwor
 test("wrong password shows an error and keeps the identifier", async ({ page }) => {
   const user = await registerUser(page);
   await page.getByRole("button", { name: "Гарах" }).click();
+  await expect(page.getByRole("link", { name: "Нэвтрэх" })).toBeVisible(); // logout finished
   await login(page, user.local, "wrong-password");
   await expect(page.getByTestId("form-error")).toHaveText("Утас/имэйл эсвэл нууц үг буруу байна.");
   await expect(page.getByLabel("Утас эсвэл имэйл")).toHaveValue(user.local);

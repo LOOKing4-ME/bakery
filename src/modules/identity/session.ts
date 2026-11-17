@@ -6,7 +6,8 @@ export const SESSION_TTL_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const TTL_MS = SESSION_TTL_DAYS * DAY_MS;
 
-export type ValidatedSession = { user: User; expiresAt: Date; renewed: boolean };
+/** `bakeryId` is the bakery the user owns, if any (drives the baker role). */
+export type ValidatedSession = { user: User; bakeryId: string | null; expiresAt: Date; renewed: boolean };
 
 /** Creates a session and returns the raw token for the cookie. Only its hash is stored. */
 export async function createSession(userId: string, now = new Date()) {
@@ -22,8 +23,13 @@ export async function createSession(userId: string, now = new Date()) {
  * `renewed` tells the caller to refresh the cookie.
  */
 export async function validateSessionToken(token: string, now = new Date()): Promise<ValidatedSession | null> {
-  const session = await db.session.findUnique({ where: { tokenHash: sha256(token) }, include: { user: true } });
+  const session = await db.session.findUnique({
+    where: { tokenHash: sha256(token) },
+    include: { user: { include: { bakery: { select: { id: true } } } } },
+  });
   if (!session) return null;
+  const { bakery, ...user } = session.user;
+  const bakeryId = bakery?.id ?? null;
 
   if (session.expiresAt.getTime() <= now.getTime()) {
     await db.session.deleteMany({ where: { id: session.id } });
@@ -33,10 +39,10 @@ export async function validateSessionToken(token: string, now = new Date()): Pro
   if (session.expiresAt.getTime() - now.getTime() < TTL_MS / 2) {
     const expiresAt = new Date(now.getTime() + TTL_MS);
     await db.session.update({ where: { id: session.id }, data: { expiresAt } });
-    return { user: session.user, expiresAt, renewed: true };
+    return { user, bakeryId, expiresAt, renewed: true };
   }
 
-  return { user: session.user, expiresAt: session.expiresAt, renewed: false };
+  return { user, bakeryId, expiresAt: session.expiresAt, renewed: false };
 }
 
 export async function invalidateSession(token: string): Promise<void> {

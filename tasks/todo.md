@@ -87,7 +87,7 @@ Spec: [SPEC-identity.md](../SPEC-identity.md) · Plan: [plan.md](plan.md)
 
 ## Phase 3: Бэйкер
 
-- [ ] **T7: Бэйкер нээх (алхам 1)** — S
+- [x] **T7: Бэйкер нээх (алхам 1)** — S
   - Acceptance:
     - `Bakery` схем (`draft|pending|approved|suspended`); нэр, slug, утас → `draft`, хэрэглэгч baker болно
     - Slug `^[a-z0-9-]{3,40}$`, давхардал + хориглосон үг (admin, api, dashboard, b, login, ...) татгалзана; нэг хэрэглэгч ≤1

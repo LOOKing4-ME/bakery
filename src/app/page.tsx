@@ -8,7 +8,10 @@ export default async function Home() {
       <header className="mb-12 flex items-center justify-between">
         <span className="text-lg font-semibold">Бэйкерийн захиалга</span>
         {user ? (
-          <form action={logoutAction} className="flex items-center gap-3 text-sm">
+          <form action={logoutAction} className="flex flex-wrap items-center justify-end gap-3 text-sm">
+            <Link href="/dashboard" className="rounded-lg px-3 py-1.5 font-medium text-amber-800 hover:bg-amber-50">
+              {user.bakeryId ? "Миний бэйкер" : "Бэйкер нээх"}
+            </Link>
             <span data-testid="current-user">{user.name}</span>
             <button type="submit" className="rounded-lg border border-stone-300 px-3 py-1.5 hover:bg-stone-100">
               Гарах

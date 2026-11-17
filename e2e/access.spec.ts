@@ -19,13 +19,13 @@ test("a stale session cookie is treated as signed out", async ({ page, context }
   await expect(page).toHaveURL("/login?next=%2Fdashboard");
 });
 
-test("customers get 403 on admin and baker pages", async ({ page }) => {
+test("customers get 403 on admin pages and are sent to open a bakery from the dashboard", async ({ page }) => {
   await registerUser(page, { name: "Энгийн Хэрэглэгч" });
 
   const admin = await page.goto("/admin");
   expect(admin?.status()).toBe(403);
   await expect(page.getByRole("heading", { name: "Хандах эрхгүй байна" })).toBeVisible();
 
-  const dashboard = await page.goto("/dashboard");
-  expect(dashboard?.status()).toBe(403);
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL("/dashboard/bakery/new");
 });
