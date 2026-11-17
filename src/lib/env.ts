@@ -11,6 +11,8 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   // E2E only: when set, SMS and email are appended to <dir>/{sms,email}.jsonl so Playwright can read them.
   OUTBOX_DIR: z.string().min(1).optional(),
+  // Local folder for processed images (V1 ImageStore). Production storage is still an open question.
+  UPLOAD_DIR: z.string().min(1).default(".uploads"),
 }).refine((e) => !(e.NODE_ENV === "production" && e.OUTBOX_DIR), {
   message: "OUTBOX_DIR must not be set in production",
   path: ["OUTBOX_DIR"],

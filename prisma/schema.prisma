@@ -90,9 +90,10 @@ model Bakery {
   accountNoEnc  String? // AES-256-GCM (src/lib/crypto.ts); plaintext is never stored
   accountLast4  String? // for display only
   accountHolder String?
-  bankVerified  Boolean    @default(false) // set by an admin; reset whenever bank details change
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+  bankVerified  Boolean            @default(false) // set by an admin; reset whenever bank details change
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  storefront    StorefrontProfile?
 }
 
 enum LegalType {
@@ -115,4 +116,47 @@ enum BankCode {
   nib
   credit
   chinggis_khaan
+}
+
+// ---------------------------------------------------------------- storefront
+
+/// Ulaanbaatar districts (V1 serves Ulaanbaatar only).
+enum District {
+  baganuur
+  bagakhangai
+  bayangol
+  bayanzurkh
+  nalaikh
+  songinokhairkhan
+  sukhbaatar
+  khan_uul
+  chingeltei
+}
+
+enum EventType {
+  birthday
+  wedding
+  engagement
+  kids
+  corporate
+  anniversary
+  other
+}
+
+/// Public storefront settings of a bakery (module: storefront). One per bakery.
+model StorefrontProfile {
+  bakeryId          String      @id
+  bakery            Bakery      @relation(fields: [bakeryId], references: [id], onDelete: Cascade)
+  about             String      @default("")
+  hours             String      @default("")
+  district          District?
+  eventTypes        EventType[]
+  logoKey           String?
+  coverKey          String?
+  minLeadDays       Int         @default(1)
+  pickupEnabled     Boolean     @default(true)
+  deliveryEnabled   Boolean     @default(false)
+  deliveryFee       Int         @default(0) // ₮
+  deliveryDistricts District[]
+  updatedAt         DateTime    @updatedAt
 }

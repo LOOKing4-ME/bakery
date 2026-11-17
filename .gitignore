@@ -50,3 +50,7 @@ next-env.d.ts
 /.e2e-outbox/
 /.next-build/
 /.next-e2e/
+
+# uploaded images (local ImageStore)
+/.uploads/
+/.uploads-test/

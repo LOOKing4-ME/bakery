@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // Enables forbidden() so guards can answer with a real 403 (src/app/forbidden.tsx).
     authInterrupts: true,
+    // Image uploads go through server actions; the spec allows files up to 5 MB (default limit is 1 MB).
+    serverActions: { bodySizeLimit: "6mb" },
   },
 };
 

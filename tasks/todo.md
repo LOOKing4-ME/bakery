@@ -7,7 +7,7 @@ Spec: [SPEC-storefront.md](../SPEC-storefront.md) · Plan: [plan.md](plan.md)
 
 ## Phase 1: Суурь
 
-- [ ] **S1: Storefront схем + ImageStore** — M
+- [x] **S1: Storefront схем + ImageStore** — M
   - Acceptance:
     - `sharp` нэмэх (spec-ээр батлагдсан); Windows дээр ажиллахыг шалгах
     - Prisma: `District`, `EventType` enum, `StorefrontProfile` (1:1 Bakery)

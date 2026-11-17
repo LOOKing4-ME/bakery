@@ -40,7 +40,7 @@ S4 quote logic ─────┘                                      ├→ S8
 Дэлгэрэнгүй: [tasks/todo.md](todo.md)
 
 ### Phase 1: Суурь
-- [ ] S1: Storefront схем + ImageStore (локал диск, sharp, /media)
+- [x] S1: Storefront схем + ImageStore (локал диск, sharp, /media)
 - [ ] S2: Танилцуулгын тохиргоо (лого, нүүр зураг, about, цаг, дүүрэг, арга хэмжээ)
 - [ ] S3: Нийтийн `/b/<slug>` хуудас (танилцуулга) + approved/урьдчилан харах дүрэм
 
