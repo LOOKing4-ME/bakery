@@ -1,0 +1,80 @@
+// Admin CLI (V1 stand-in for the platform-admin web UI). Imports identity internals directly:
+// the module's index also exports server-only code that cannot load outside Next.
+import { approveBakery, type BakeryReview, reviewBakery } from "@/modules/identity/approve";
+import { BANKS, type BankCode } from "@/modules/identity/legal";
+
+export type CliIO = {
+  print: (line: string) => void;
+  confirm: (question: string) => Promise<boolean>;
+};
+
+const USAGE = [
+  "Хэрэглээ:",
+  "  pnpm cli bakery:review <slug>            Бэйкерийн мэдээллийг харах",
+  "  pnpm cli bakery:approve <slug> [--yes]   Шалгаад батлах (данс баталгаажна)",
+].join("\n");
+
+const LEGAL: Record<string, string> = { individual: "Хувь хүн", llc: "ХХК" };
+const STATUS: Record<string, string> = {
+  draft: "Ноорог",
+  pending: "Шалгагдаж байна",
+  approved: "Нээлттэй",
+  suspended: "Түр хаагдсан",
+};
+
+function printReview(r: BakeryReview, io: CliIO) {
+  const rows: [string, string | null][] = [
+    ["Бэйкер", `${r.name} (/b/${r.slug})`],
+    ["Төлөв", STATUS[r.status] ?? r.status],
+    ["Эзний утас", r.ownerPhone],
+    ["Хаяг", r.address],
+    ["Хэлбэр", r.legalType ? LEGAL[r.legalType] : null],
+    ["Регистр", r.registerNo],
+    ["Банк", r.bank ? BANKS[r.bank as BankCode] : null],
+    ["Данс", r.accountMasked],
+    ["Эзэмшигч", r.accountHolder],
+    ["Данс шалгасан", r.bankVerified ? "Тийм" : "Үгүй"],
+  ];
+  for (const [label, value] of rows) io.print(`  ${label.padEnd(14)} ${value ?? "—"}`);
+}
+
+const MESSAGES = {
+  NOT_FOUND: "Ийм хаягтай бэйкер олдсонгүй.",
+  INCOMPLETE: "Профайл бүрэн бөглөгдөөгүй тул батлах боломжгүй.",
+  SUSPENDED: "Бэйкер түр хаагдсан байна. Батлахаас өмнө шалтгааныг шийднэ үү.",
+  ALREADY_APPROVED: "Бэйкер аль хэдийн батлагдсан, данс баталгаажсан байна.",
+  CHANGED_SINCE_REVIEW: "Таныг харах хооронд эзэн мэдээллээ өөрчилсөн байна. Дахин ажиллуулж шалгана уу.",
+} as const;
+
+/** Runs one admin command. Returns the process exit code. */
+export async function runCli(args: string[], io: CliIO): Promise<number> {
+  const [command, slug, ...flags] = args;
+  if (!command || !slug || !["bakery:review", "bakery:approve"].includes(command)) {
+    io.print(USAGE);
+    return 2;
+  }
+
+  const review = await reviewBakery(slug);
+  if (!review.ok) {
+    io.print(MESSAGES[review.error]);
+    return 1;
+  }
+  printReview(review.value, io);
+  if (command === "bakery:review") return 0;
+
+  io.print("");
+  io.print("Батлахаас өмнө: данс эзэмшигчийн нэр регистртэй (хувь хүн эсвэл компани) таарч байгааг шалгана уу.");
+  const yes = flags.includes("--yes") || (await io.confirm("Батлах уу? [y/N] "));
+  if (!yes) {
+    io.print("Цуцаллаа.");
+    return 1;
+  }
+
+  const result = await approveBakery(slug, review.value.reviewedVersion);
+  if (!result.ok) {
+    io.print(MESSAGES[result.error]);
+    return 1;
+  }
+  io.print("Батлагдлаа: дэлгүүр нээлттэй, данс баталгаажсан.");
+  return 0;
+}

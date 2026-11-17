@@ -46,7 +46,8 @@ pnpm install
 docker compose up -d db && pnpm prisma migrate dev && pnpm db:seed
 pnpm dev
 pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e && pnpm build
-pnpm cli bakery:approve <slug>        # данс шалгаад батлах (V1 түр)
+pnpm cli bakery:review <slug>         # бэйкерийн мэдээллийг харах (данс масктай)
+pnpm cli bakery:approve <slug>        # шалгаад батлах; данс солигдсон бол дахин баталгаажуулна (V1 түр)
 ```
 
 ## Project Structure

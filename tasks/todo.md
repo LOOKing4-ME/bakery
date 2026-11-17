@@ -105,7 +105,7 @@ Spec: [SPEC-identity.md](../SPEC-identity.md) · Plan: [plan.md](plan.md)
   - Files: `src/modules/identity/{bakery-profile,register-no,iban}.ts` + тест, `src/app/dashboard/bakery/profile/page.tsx`
   - Deps: T7
 
-- [ ] **T9: `bakery:approve` CLI + `getBakeryPayoutAccount`** — S
+- [x] **T9: `bakery:approve` CLI + `getBakeryPayoutAccount`** — S
   - Acceptance:
     - `pnpm cli bakery:approve <slug>`: профайл дутуу/`draft` бол татгалзана; данс эзэмшигч, регистрийг харуулж баталгаажуулалт асуугаад `approved` + `bankVerified=true`
     - `getBakeryPayoutAccount` тайлсан данс буцаана (зөвхөн `index.ts`-ээр, payments-д зориулсан)
