@@ -42,7 +42,7 @@ Spec: [SPEC-storefront.md](../SPEC-storefront.md) · Plan: [plan.md](plan.md)
 
 ## Phase 2: Үнэ ба агуулга
 
-- [ ] **S4: Үнийн загвар + `quoteCustomCake`** — S
+- [x] **S4: Үнийн загвар + `quoteCustomCake`** — S
   - Acceptance:
     - `CakeSize`, `OptionGroup` (multi), `CakeOption` хүснэгтүүд
     - Цэвэр `computeQuote(config, selection)`: суурь + нэмэлтүүд; буруу/өөр бэйкерийн ID, нэг сонголттой бүлэгт хоёр → алдаа

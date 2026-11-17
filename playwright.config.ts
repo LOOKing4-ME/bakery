@@ -7,6 +7,8 @@ export default defineConfig({
   fullyParallel: false,
   // The dev server compiles each route on first request, which can exceed the 5 s default.
   expect: { timeout: 10_000 },
+  // Journey tests (two browsers, CLI calls, first-request compiles) can pass 30 s on a busy machine.
+  timeout: 60_000,
   use: { baseURL: "http://localhost:3100", trace: "on-first-retry" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {

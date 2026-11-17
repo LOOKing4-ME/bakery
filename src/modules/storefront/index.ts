@@ -3,6 +3,8 @@
 export { DISTRICTS, EVENT_TYPES } from "./labels";
 export { getStorefrontProfile, type StorefrontSettings } from "./profile";
 export { getBakeryForViewer, getPublicBakery, type PublicBakery } from "./public";
+export { getPricingConfig, quoteCustomCake } from "./pricing";
+export { computeQuote, type PricingConfig, type Quote, type QuoteError, type Selection } from "./quote";
 export {
   removeBrandImageAction,
   saveIntroAction,
