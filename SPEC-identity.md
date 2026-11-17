@@ -98,7 +98,7 @@ Vitest unit (validation, normalize, шифрлэлт) + integration (жинхэ�
 ## Out of Scope (Deferred)
 Google/Facebook нэвтрэлт · OTP-ээр (нууц үггүй) нэвтрэх · имэйлээр нууц үг сэргээх · имэйл verify ·
 утас солих · дансыг банкны API-аар шалгах ·
-бэйкерт олон ажилтан · олон бэйкер эзэмших · админ вэб UI (`platform-admin`) · түлхүүр rotation · 2FA.
+бэйкерт олон ажилтан · олон бэйкер эзэмших · админ вэб UI (`bakery-admin`) · түлхүүр rotation · 2FA.
 
 ## Open Questions
 1. SMS үйлчилгээ үзүүлэгч — production-оос өмнө сонгоно (тэр хүртэл console sender).
