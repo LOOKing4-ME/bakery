@@ -3,12 +3,16 @@ import { hashSecret } from "@/lib/hash";
 
 let n = 0;
 
-export async function createEmailUser(overrides: { email?: string; password?: string; name?: string } = {}) {
+/** A registered user (phone verified, password set, optional email). */
+export async function createUser(
+  overrides: { phone?: string; email?: string | null; password?: string; name?: string } = {},
+) {
   n += 1;
   const password = overrides.password ?? "password123";
   const user = await db.user.create({
     data: {
-      email: overrides.email ?? `user${n}@example.mn`,
+      phone: overrides.phone ?? `+9769${String(n).padStart(7, "0")}`,
+      email: overrides.email === undefined ? `user${n}@example.mn` : overrides.email,
       name: overrides.name ?? `User ${n}`,
       passwordHash: await hashSecret(password),
     },
@@ -16,6 +20,7 @@ export async function createEmailUser(overrides: { email?: string; password?: st
   return { user, password };
 }
 
-export async function createPhoneUser(phone = "+97688112233") {
-  return db.user.create({ data: { phone, name: "Phone User" } });
+/** A user from an older flow with no password (must not be able to log in). */
+export async function createPasswordlessUser(phone = "+97688112233") {
+  return db.user.create({ data: { phone, name: "No Password" } });
 }

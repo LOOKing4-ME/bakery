@@ -1,23 +1,68 @@
 "use client";
 
 import { useActionState } from "react";
-import { forgotPasswordAction, type FormState } from "@/modules/identity/actions";
+import { forgotPasswordAction, type ForgotState } from "@/modules/identity/actions";
 import { Field, FormError, SubmitButton } from "../auth-ui";
 
 export function ForgotForm() {
-  const [state, action, pending] = useActionState<FormState, FormData>(forgotPasswordAction, {});
-  if (state.done) {
+  const [state, action, pending] = useActionState<ForgotState, FormData>(forgotPasswordAction, { step: "phone" });
+
+  if (state.step === "phone") {
     return (
-      <p role="status" data-testid="forgot-done" className="rounded-lg bg-green-50 px-3 py-3 text-sm text-green-800">
-        Хэрэв энэ имэйлээр бүртгэл байгаа бол нууц үг сэргээх холбоос илгээлээ. Имэйлээ шалгана уу (30 минут хүчинтэй).
-      </p>
+      <form action={action} className="space-y-4">
+        <input type="hidden" name="intent" value="send" />
+        <FormError message={state.error} />
+        <Field
+          label="Утасны дугаар"
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel-national"
+          defaultValue={state.phone}
+          hint="Бүртгэлтэй дугаартаа код авна"
+        />
+        <SubmitButton pending={pending}>{pending ? "Илгээж байна…" : "Код авах"}</SubmitButton>
+      </form>
     );
   }
+
   return (
-    <form action={action} className="space-y-4">
-      <FormError message={state.error} />
-      <Field label="Имэйл" name="email" type="email" autoComplete="email" defaultValue={state.values?.email} />
-      <SubmitButton pending={pending}>{pending ? "Илгээж байна…" : "Холбоос илгээх"}</SubmitButton>
-    </form>
+    <div className="space-y-4">
+      <form action={action} className="space-y-4">
+        <input type="hidden" name="intent" value="reset" />
+        <input type="hidden" name="phone" value={state.phone} />
+        {state.notice && !state.error && (
+          <p role="status" data-testid="forgot-sent" className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">
+            {state.notice}
+          </p>
+        )}
+        <FormError message={state.error} />
+        <Field
+          label="Код"
+          name="code"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="\d{6}"
+          maxLength={6}
+          autoFocus
+        />
+        <Field
+          label="Шинэ нууц үг"
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          minLength={8}
+          hint="Хамгийн багадаа 8 тэмдэгт. Шинэчилсний дараа бүх төхөөрөмжөөс гаргана."
+        />
+        <SubmitButton pending={pending}>{pending ? "Хадгалж байна…" : "Нууц үг шинэчлэх"}</SubmitButton>
+      </form>
+      <form action={action}>
+        <input type="hidden" name="intent" value="send" />
+        <input type="hidden" name="phone" value={state.phone} />
+        <button type="submit" disabled={pending} className="text-sm text-stone-600 hover:text-stone-900">
+          Код дахин илгээх
+        </button>
+      </form>
+    </div>
   );
 }

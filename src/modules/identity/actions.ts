@@ -1,21 +1,23 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { loginWithEmail } from "./login";
+import { loginWithPassword } from "./login";
 import { requestPasswordReset, resetPassword } from "./password-reset";
-import { registerWithEmail } from "./register";
+import { completeRegistration, resendRegistrationCode, startRegistration } from "./register";
 import { createSession, invalidateSession } from "./session";
 import { deleteSessionCookie, readSessionToken, setSessionCookie } from "./session-cookie";
 import { clientIp, safeNextPath } from "./request";
 
-export type FormState = { error?: string; done?: boolean; values?: Record<string, string> };
-
 const MESSAGES = {
-  INVALID_INPUT: "Мэдээллээ шалгана уу: имэйл зөв байх, нууц үг 8-128 тэмдэгт байх ёстой.",
-  EMAIL_TAKEN: "Энэ имэйлээр бүртгэл аль хэдийн үүссэн байна. Нэвтэрнэ үү.",
-  INVALID_CREDENTIALS: "Имэйл эсвэл нууц үг буруу байна.",
+  INVALID_INPUT: "Мэдээллээ шалгана уу: нэр хоосон биш, нууц үг 8-128 тэмдэгт, имэйл (бөглөсөн бол) зөв байх ёстой.",
+  INVALID_PHONE: "Утасны дугаар буруу байна. 8 оронтой Монгол дугаар оруулна уу.",
+  PHONE_TAKEN: "Энэ утасны дугаараар бүртгэл аль хэдийн үүссэн байна. Нэвтэрнэ үү.",
+  EMAIL_TAKEN: "Энэ имэйлээр бүртгэл аль хэдийн үүссэн байна.",
+  INVALID_CREDENTIALS: "Утас/имэйл эсвэл нууц үг буруу байна.",
   RATE_LIMITED: "Хэт олон оролдлого хийлээ. Түр хүлээгээд дахин оролдоно уу.",
-  INVALID_TOKEN: "Холбоос хүчингүй эсвэл хугацаа нь дууссан байна. Шинээр хүсэлт гаргана уу.",
+  TOO_SOON: "Код саяхан илгээсэн. 1 минутын дараа дахин илгээж болно.",
+  INVALID_CODE: "Код буруу эсвэл хугацаа нь дууссан байна.",
+  NOT_PENDING: "Бүртгэлийн хугацаа дууссан. Мэдээллээ дахин оруулна уу.",
 } as const;
 
 const field = (form: FormData, name: string) => {
@@ -31,33 +33,84 @@ async function startSession(userId: string) {
   await setSessionCookie(token, expiresAt);
 }
 
-export async function registerAction(_prev: FormState, form: FormData): Promise<FormState> {
-  const input = { email: field(form, "email"), password: field(form, "password"), name: field(form, "name") };
-  const result = await registerWithEmail(input);
-  if (!result.ok) return { error: MESSAGES[result.error], values: { email: input.email, name: input.name } };
-  await startSession(result.value.userId);
-  redirect(safeNextPath(field(form, "next")));
-}
+// ---------- Registration: details → SMS code ----------
 
-export async function loginAction(_prev: FormState, form: FormData): Promise<FormState> {
-  const input = { email: field(form, "email"), password: field(form, "password") };
-  const result = await loginWithEmail(input, await clientIp());
-  if (!result.ok) return { error: MESSAGES[result.error], values: { email: input.email } };
-  await startSession(result.value.userId);
-  redirect(safeNextPath(field(form, "next")));
-}
+export type RegisterState = {
+  step: "details" | "code";
+  phone?: string;
+  values?: { name: string; phone: string; email: string };
+  error?: string;
+  notice?: string;
+};
 
-export async function forgotPasswordAction(_prev: FormState, form: FormData): Promise<FormState> {
-  const email = field(form, "email");
-  const result = await requestPasswordReset({ email }, await clientIp());
-  if (!result.ok) return { error: MESSAGES[result.error], values: { email } };
-  return { done: true };
-}
+export async function registerAction(prev: RegisterState, form: FormData): Promise<RegisterState> {
+  const ip = await clientIp();
+  const intent = field(form, "intent");
 
-export async function resetPasswordAction(_prev: FormState, form: FormData): Promise<FormState> {
-  const result = await resetPassword({ token: field(form, "token"), password: field(form, "password") });
+  if (intent === "details") {
+    const values = { name: field(form, "name"), phone: field(form, "phone"), email: field(form, "email") };
+    const result = await startRegistration({ ...values, password: field(form, "password") }, ip);
+    if (!result.ok) return { step: "details", values, error: MESSAGES[result.error] };
+    return { step: "code", phone: result.value.phone, values, notice: "Баталгаажуулах код илгээлээ." };
+  }
+
+  const phone = field(form, "phone");
+  if (intent === "resend") {
+    const result = await resendRegistrationCode({ phone }, ip);
+    if (!result.ok) {
+      if (result.error === "NOT_PENDING") return { step: "details", values: prev.values, error: MESSAGES.NOT_PENDING };
+      return { ...prev, error: MESSAGES[result.error], notice: undefined };
+    }
+    return { ...prev, error: undefined, notice: "Шинэ код илгээлээ." };
+  }
+
+  const result = await completeRegistration({ phone, code: field(form, "code") }, ip);
   if (!result.ok) {
-    return { error: result.error === "INVALID_INPUT" ? "Нууц үг 8-128 тэмдэгт байх ёстой." : MESSAGES[result.error] };
+    if (result.error === "PHONE_TAKEN" || result.error === "EMAIL_TAKEN") {
+      return { step: "details", values: prev.values, error: MESSAGES[result.error] };
+    }
+    return { ...prev, error: MESSAGES[result.error], notice: undefined };
+  }
+  await startSession(result.value.userId);
+  redirect(safeNextPath(field(form, "next")));
+}
+
+// ---------- Login: phone or email + password ----------
+
+export type LoginState = { error?: string; identifier?: string };
+
+export async function loginAction(_prev: LoginState, form: FormData): Promise<LoginState> {
+  const identifier = field(form, "identifier");
+  const result = await loginWithPassword({ identifier, password: field(form, "password") }, await clientIp());
+  if (!result.ok) {
+    return { identifier, error: result.error === "INVALID_INPUT" ? MESSAGES.INVALID_CREDENTIALS : MESSAGES[result.error] };
+  }
+  await startSession(result.value.userId);
+  redirect(safeNextPath(field(form, "next")));
+}
+
+// ---------- Password reset: phone → SMS code + new password ----------
+
+export type ForgotState = { step: "phone" | "code"; phone?: string; error?: string; notice?: string };
+
+export async function forgotPasswordAction(prev: ForgotState, form: FormData): Promise<ForgotState> {
+  const ip = await clientIp();
+  const phone = field(form, "phone");
+
+  if (field(form, "intent") === "send") {
+    const result = await requestPasswordReset({ phone }, ip);
+    if (!result.ok) return { ...prev, step: prev.step, phone: prev.phone ?? phone, error: MESSAGES[result.error], notice: undefined };
+    return {
+      step: "code",
+      phone: result.value.phone,
+      notice: "Хэрэв энэ дугаараар бүртгэл байгаа бол код илгээлээ.",
+    };
+  }
+
+  const result = await resetPassword({ phone, code: field(form, "code"), password: field(form, "password") }, ip);
+  if (!result.ok) {
+    const error = result.error === "INVALID_INPUT" ? "Нууц үг 8-128 тэмдэгт байх ёстой." : MESSAGES[result.error];
+    return { ...prev, error, notice: undefined };
   }
   // Every session was ended, including any on this device.
   await deleteSessionCookie();

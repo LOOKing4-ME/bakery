@@ -19,16 +19,21 @@ export function Field(props: {
   autoComplete?: string;
   defaultValue?: string;
   minLength?: number;
+  maxLength?: number;
+  pattern?: string;
+  inputMode?: "text" | "tel" | "numeric" | "email";
+  autoFocus?: boolean;
+  optional?: boolean;
   hint?: string;
 }) {
-  const { label, hint, ...input } = props;
+  const { label, hint, optional, ...input } = props;
   return (
     <label className="block">
       <span className="mb-1 block text-sm font-medium">{label}</span>
       <input
         {...input}
         type={input.type ?? "text"}
-        required
+        required={!optional}
         className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-200"
       />
       {hint && <span className="mt-1 block text-xs text-stone-500">{hint}</span>}

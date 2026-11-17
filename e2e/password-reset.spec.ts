@@ -1,64 +1,44 @@
-import { type Page, expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { sql } from "./db";
+import { freshPhone, login, registerUser, smsCode } from "./helpers";
 import { lastMessageTo } from "./outbox";
 
-async function register(page: Page, email: string) {
-  await page.goto("/register");
-  await page.getByLabel("Нэр").fill("Сэргээх Тест");
-  await page.getByLabel("Имэйл").fill(email);
-  await page.getByLabel("Нууц үг").fill("old-password-1");
-  await page.getByRole("button", { name: "Бүртгүүлэх" }).click();
-  await expect(page.getByTestId("current-user")).toBeVisible();
-}
-
-test("reset by email link ends other sessions and the link works once", async ({ page, browser }) => {
-  const email = `reset-${Date.now()}@example.mn`;
-  await register(page, email); // this tab stays signed in with the old password
+test("reset by SMS code ends other sessions; new password works, old does not", async ({ page, browser }) => {
+  const user = await registerUser(page, { password: "old-password-1" }); // this browser stays signed in
+  // Registration just sent a code to this number; let the 60-second resend rule pass.
+  sql(`UPDATE "Cooldown" SET "until" = now() - interval '1 second' WHERE "key" = 'otp:phone:${user.e164}';`);
 
   const other = await browser.newContext();
   const tab = await other.newPage();
   await tab.goto("/login");
   await tab.getByRole("link", { name: "Нууц үгээ мартсан уу?" }).click();
-  await expect(tab).toHaveURL("/forgot"); // both pages have an "Имэйл" field; wait for the right one
-  await tab.getByLabel("Имэйл").fill(email);
-  await tab.getByRole("button", { name: "Холбоос илгээх" }).click();
-  await expect(tab.getByTestId("forgot-done")).toBeVisible();
+  await expect(tab).toHaveURL("/forgot");
+  await tab.getByLabel("Утасны дугаар").fill(user.local);
+  await tab.getByRole("button", { name: "Код авах" }).click();
+  await expect(tab.getByTestId("forgot-sent")).toBeVisible();
 
-  const mail = await lastMessageTo("email", email);
-  const link = mail.text.match(/https?:\/\/\S+\/reset\?token=\S+/)?.[0];
-  expect(link).toBeTruthy();
-  const resetPath = new URL(link!).pathname + new URL(link!).search;
-
-  await tab.goto(resetPath);
+  // The registration SMS went to the same number; wait for the reset one.
+  await expect.poll(async () => (await lastMessageTo("sms", user.e164)).text).toContain("Нууц үг сэргээх код");
+  const code = await smsCode(user.e164);
+  await tab.getByLabel("Код").fill(code);
   await tab.getByLabel("Шинэ нууц үг").fill("new-password-1");
   await tab.getByRole("button", { name: "Нууц үг шинэчлэх" }).click();
   await expect(tab.getByTestId("reset-done")).toBeVisible();
 
-  // The first browser's session was ended.
   await page.reload();
   await expect(page.getByRole("link", { name: "Нэвтрэх" })).toBeVisible();
 
-  // New password works, old one does not.
-  await tab.getByLabel("Имэйл").fill(email);
-  await tab.getByLabel("Нууц үг").fill("old-password-1");
-  await tab.getByRole("button", { name: "Нэвтрэх" }).click();
+  await login(tab, user.local, "old-password-1");
   await expect(tab.getByTestId("form-error")).toBeVisible();
-  await tab.getByLabel("Нууц үг").fill("new-password-1");
-  await tab.getByRole("button", { name: "Нэвтрэх" }).click();
-  await expect(tab.getByTestId("current-user")).toHaveText("Сэргээх Тест");
-
-  // Reusing the link fails.
-  await tab.context().clearCookies();
-  await tab.goto(resetPath);
-  await tab.getByLabel("Шинэ нууц үг").fill("another-password-1");
-  await tab.getByRole("button", { name: "Нууц үг шинэчлэх" }).click();
-  await expect(tab.getByTestId("form-error")).toContainText("хүчингүй");
+  await login(tab, user.local, "new-password-1");
+  await expect(tab.getByTestId("current-user")).toHaveText(user.name);
 
   await other.close();
 });
 
-test("unknown email gets the same confirmation", async ({ page }) => {
+test("unknown number gets the same answer", async ({ page }) => {
   await page.goto("/forgot");
-  await page.getByLabel("Имэйл").fill(`nobody-${Date.now()}@example.mn`);
-  await page.getByRole("button", { name: "Холбоос илгээх" }).click();
-  await expect(page.getByTestId("forgot-done")).toBeVisible();
+  await page.getByLabel("Утасны дугаар").fill(freshPhone().local);
+  await page.getByRole("button", { name: "Код авах" }).click();
+  await expect(page.getByTestId("forgot-sent")).toContainText("Хэрэв энэ дугаараар бүртгэл байгаа бол");
 });

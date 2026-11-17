@@ -8,6 +8,7 @@ export {
   loginAction,
   logoutAction,
   registerAction,
-  resetPasswordAction,
-  type FormState,
+  type ForgotState,
+  type LoginState,
+  type RegisterState,
 } from "./actions";

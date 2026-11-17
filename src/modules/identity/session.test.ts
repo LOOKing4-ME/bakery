@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { sha256 } from "@/lib/crypto";
 import { resetDatabase } from "../../../test/db";
-import { createEmailUser } from "../../../test/factories";
+import { createUser } from "../../../test/factories";
 import {
   SESSION_TTL_DAYS,
   createSession,
@@ -19,7 +19,7 @@ describe("sessions", () => {
   beforeEach(resetDatabase);
 
   it("stores only a hash of the token", async () => {
-    const { user } = await createEmailUser();
+    const { user } = await createUser();
     const { token, expiresAt } = await createSession(user.id, t0);
     const row = await db.session.findFirstOrThrow();
     expect(row.tokenHash).toBe(sha256(token));
@@ -28,7 +28,7 @@ describe("sessions", () => {
   });
 
   it("validates a live token and returns the user", async () => {
-    const { user } = await createEmailUser();
+    const { user } = await createUser();
     const { token } = await createSession(user.id, t0);
     const result = await validateSessionToken(token, after(1));
     expect(result?.user.id).toBe(user.id);
@@ -39,14 +39,14 @@ describe("sessions", () => {
   });
 
   it("rejects and deletes expired sessions", async () => {
-    const { user } = await createEmailUser();
+    const { user } = await createUser();
     const { token } = await createSession(user.id, t0);
     expect(await validateSessionToken(token, after(SESSION_TTL_DAYS + 1))).toBeNull();
     expect(await db.session.count()).toBe(0);
   });
 
   it("extends a session used in its second half", async () => {
-    const { user } = await createEmailUser();
+    const { user } = await createUser();
     const { token } = await createSession(user.id, t0);
     const result = await validateSessionToken(token, after(20));
     expect(result?.renewed).toBe(true);
@@ -55,7 +55,7 @@ describe("sessions", () => {
   });
 
   it("invalidates one session", async () => {
-    const { user } = await createEmailUser();
+    const { user } = await createUser();
     const a = await createSession(user.id, t0);
     const b = await createSession(user.id, t0);
     await invalidateSession(a.token);
@@ -64,7 +64,7 @@ describe("sessions", () => {
   });
 
   it("invalidates all sessions of a user, optionally keeping one", async () => {
-    const { user } = await createEmailUser();
+    const { user } = await createUser();
     const a = await createSession(user.id, t0);
     const b = await createSession(user.id, t0);
     await invalidateUserSessions(user.id, { except: b.token });

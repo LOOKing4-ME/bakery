@@ -1,19 +1,12 @@
-import { type Page, expect, test } from "@playwright/test";
-
-async function register(page: Page) {
-  await page.goto("/register");
-  await page.getByLabel("Нэр").fill("Энгийн Хэрэглэгч");
-  await page.getByLabel("Имэйл").fill(`access-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.mn`);
-  await page.getByLabel("Нууц үг").fill("password123");
-  await page.getByRole("button", { name: "Бүртгүүлэх" }).click();
-  await expect(page.getByTestId("current-user")).toBeVisible();
-}
+import { expect, test } from "@playwright/test";
+import { registerUser } from "./helpers";
 
 test("anonymous visitors are sent to login and returned afterwards", async ({ page }) => {
   await page.goto("/admin");
   await expect(page).toHaveURL("/login?next=%2Fadmin");
 
-  await page.getByLabel("Имэйл").fill("admin@test.example");
+  // The seeded admin has an email and no phone.
+  await page.getByLabel("Утас эсвэл имэйл").fill("admin@test.example");
   await page.getByLabel("Нууц үг").fill("test-only-admin-password");
   await page.getByRole("button", { name: "Нэвтрэх" }).click();
   await expect(page).toHaveURL("/admin");
@@ -27,7 +20,7 @@ test("a stale session cookie is treated as signed out", async ({ page, context }
 });
 
 test("customers get 403 on admin and baker pages", async ({ page }) => {
-  await register(page);
+  await registerUser(page, { name: "Энгийн Хэрэглэгч" });
 
   const admin = await page.goto("/admin");
   expect(admin?.status()).toBe(403);

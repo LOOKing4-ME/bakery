@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { verifySecret } from "@/lib/hash";
 import { resetDatabase } from "../../../test/db";
-import { createEmailUser } from "../../../test/factories";
+import { createUser } from "../../../test/factories";
 import { seedAdmin } from "./admin-seed";
 
 describe("seedAdmin", () => {
@@ -26,7 +26,7 @@ describe("seedAdmin", () => {
   });
 
   it("promotes an existing user to admin", async () => {
-    await createEmailUser({ email: "owner@example.mn" });
+    await createUser({ email: "owner@example.mn" });
     const r = await seedAdmin({ email: "owner@example.mn", password: "very-secret-pass" });
     expect(r).toEqual({ ok: true, value: { created: false } });
     expect((await db.user.findFirstOrThrow()).isAdmin).toBe(true);
