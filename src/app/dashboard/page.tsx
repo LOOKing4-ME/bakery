@@ -73,6 +73,21 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         )}
       </section>
 
+      <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-semibold">Дэлгүүрийн хуудас</h2>
+            <p className="mt-1 text-sm text-stone-600">Лого, нүүр зураг, танилцуулга</p>
+          </div>
+          <Link
+            href="/dashboard/storefront"
+            className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium hover:bg-stone-100"
+          >
+            Тохируулах
+          </Link>
+        </div>
+      </section>
+
       <Link href="/" className="mt-8 inline-block text-sm text-stone-600 hover:text-stone-900">
         ← Нүүр хуудас
       </Link>

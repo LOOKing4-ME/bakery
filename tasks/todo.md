@@ -18,7 +18,7 @@ Spec: [SPEC-storefront.md](../SPEC-storefront.md) · Plan: [plan.md](plan.md)
   - Files: `prisma/schema.prisma`, `src/lib/images/*`, `src/app/media/[...key]/route.ts`, `next.config.ts`
   - Deps: —
 
-- [ ] **S2: Танилцуулгын тохиргоо** — M
+- [x] **S2: Танилцуулгын тохиргоо** — M
   - Acceptance:
     - `/dashboard/storefront` (эзэн л): about ≤2000, ажлын цаг, дүүрэг, арга хэмжээний төрлүүд, лого, нүүр зураг
     - Зураг солиход хуучныг устгана; хадгалалт `requireBakeryOwner`-тэй

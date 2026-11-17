@@ -1,0 +1,44 @@
+import Link from "next/link";
+import { imageUrl } from "@/lib/images/store";
+import { getOwnedBakery, requireRole } from "@/modules/identity";
+import { getStorefrontProfile } from "@/modules/storefront";
+import { BrandImageForm } from "./brand-image-form";
+import { IntroForm } from "./intro-form";
+
+export const metadata = { title: "Дэлгүүрийн хуудас" };
+
+export default async function StorefrontSettingsPage() {
+  const user = await requireRole("baker");
+  const bakery = (await getOwnedBakery(user.id))!;
+  const profile = await getStorefrontProfile(bakery.id);
+
+  return (
+    <div className="mx-auto max-w-xl">
+      <Link href="/dashboard" className="text-sm text-stone-500 hover:text-stone-800">
+        ← Самбар
+      </Link>
+      <h1 className="mt-4 text-2xl font-semibold">Дэлгүүрийн хуудас</h1>
+      <p className="mt-2 mb-8 text-stone-600">
+        Үйлчлүүлэгчид <span className="font-mono">/b/{bakery.slug}</span> хаягаар таны хуудсыг харна. Админ батласны дараа нийтэд нээгдэнэ.
+      </p>
+
+      <section className="space-y-6 rounded-lg border border-stone-200 bg-white p-4">
+        <h2 className="font-semibold">Лого ба нүүр зураг</h2>
+        <BrandImageForm kind="logo" label="Лого" url={profile.logoKey ? imageUrl(profile.logoKey) : null} />
+        <BrandImageForm kind="cover" label="Нүүр зураг" url={profile.coverKey ? imageUrl(profile.coverKey) : null} />
+      </section>
+
+      <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4">
+        <h2 className="mb-4 font-semibold">Танилцуулга</h2>
+        <IntroForm
+          defaults={{
+            about: profile.about,
+            hours: profile.hours,
+            district: profile.district ?? "",
+            eventTypes: profile.eventTypes,
+          }}
+        />
+      </section>
+    </div>
+  );
+}
