@@ -45,3 +45,6 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 !.env.test
+
+# e2e outbox
+/.e2e-outbox/

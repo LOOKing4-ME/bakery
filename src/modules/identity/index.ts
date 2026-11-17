@@ -3,4 +3,11 @@
 // barrel also exports server-only code that must not reach the client bundle.
 export { getCurrentUser, type Role, type SessionUser } from "./current-user";
 export { requireRole, requireUser } from "./guards";
-export { loginAction, logoutAction, registerAction, type FormState } from "./actions";
+export {
+  forgotPasswordAction,
+  loginAction,
+  logoutAction,
+  registerAction,
+  resetPasswordAction,
+  type FormState,
+} from "./actions";

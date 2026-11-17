@@ -9,21 +9,28 @@ const envSchema = z.object({
   SMS_DRIVER: z.enum(["console", "memory"]).default("console"),
   EMAIL_DRIVER: z.enum(["console", "memory"]).default("console"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  // E2E only: when set, SMS and email are appended to <dir>/{sms,email}.jsonl so Playwright can read them.
+  OUTBOX_DIR: z.string().min(1).optional(),
+}).refine((e) => !(e.NODE_ENV === "production" && e.OUTBOX_DIR), {
+  message: "OUTBOX_DIR must not be set in production",
+  path: ["OUTBOX_DIR"],
 });
 
 export type Env = z.infer<typeof envSchema>;
 
 let cached: Env | undefined;
 
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  const parsed = envSchema.safeParse(source);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
+    throw new Error(`Invalid environment: ${issues}`);
+  }
+  return parsed.data;
+}
+
 /** Validated environment. Throws on first access if anything is missing or malformed. */
 export function env(): Env {
-  if (!cached) {
-    const parsed = envSchema.safeParse(process.env);
-    if (!parsed.success) {
-      const issues = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
-      throw new Error(`Invalid environment: ${issues}`);
-    }
-    cached = parsed.data;
-  }
+  cached ??= parseEnv(process.env);
   return cached;
 }

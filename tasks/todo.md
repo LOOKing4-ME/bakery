@@ -52,7 +52,7 @@ Spec: [SPEC-identity.md](../SPEC-identity.md) · Plan: [plan.md](plan.md)
   - Files: `src/modules/identity/{guards,index}.ts` + тест, `src/middleware.ts`, `scripts/seed.ts`
   - Deps: T3
 
-- [ ] **T5: Нууц үг сэргээх** — S
+- [x] **T5: Нууц үг сэргээх** — S
   - Acceptance:
     - Токен нэг удаагийн, 30 минут, DB-д hash; ашигласны дараа тухайн хэрэглэгчийн бүх session устна
     - Бүртгэлгүй имэйлд ч ижил хариу (задруулахгүй); rate limit

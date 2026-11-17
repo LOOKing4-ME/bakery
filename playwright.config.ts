@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { OUTBOX_DIR } from "./e2e/outbox";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -11,5 +12,7 @@ export default defineConfig({
     url: "http://localhost:3100",
     reuseExistingServer: false,
     timeout: 120_000,
+    // Not in .env.test, so --override leaves it alone: the server writes SMS/email where tests can read them.
+    env: { OUTBOX_DIR },
   },
 });

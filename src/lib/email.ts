@@ -1,4 +1,5 @@
 import { env } from "./env";
+import { appendOutbox } from "./outbox";
 
 export type Email = { to: string; subject: string; text: string };
 
@@ -6,7 +7,7 @@ export interface EmailSender {
   send(email: Email): Promise<void>;
 }
 
-/** Keeps messages in memory; used by tests and E2E. */
+/** Keeps messages in memory; used by unit and integration tests. */
 export class MemoryEmailSender implements EmailSender {
   readonly sent: Email[] = [];
   async send(email: Email) {
@@ -24,8 +25,18 @@ export class ConsoleEmailSender implements EmailSender {
   }
 }
 
+/** Writes to a JSON-lines file that Playwright reads (OUTBOX_DIR). */
+export class FileEmailSender implements EmailSender {
+  constructor(private readonly dir: string) {}
+  async send(email: Email) {
+    await appendOutbox(this.dir, "email", email);
+  }
+}
+
 export const memoryEmail = new MemoryEmailSender();
 
 export function emailSender(): EmailSender {
-  return env().EMAIL_DRIVER === "memory" ? memoryEmail : new ConsoleEmailSender();
+  const e = env();
+  if (e.OUTBOX_DIR) return new FileEmailSender(e.OUTBOX_DIR);
+  return e.EMAIL_DRIVER === "memory" ? memoryEmail : new ConsoleEmailSender();
 }
