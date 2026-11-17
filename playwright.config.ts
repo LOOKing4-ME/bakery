@@ -5,6 +5,8 @@ export default defineConfig({
   testDir: "./e2e",
   globalSetup: "./e2e/global-setup.ts",
   fullyParallel: false,
+  // The dev server compiles each route on first request, which can exceed the 5 s default.
+  expect: { timeout: 10_000 },
   use: { baseURL: "http://localhost:3100", trace: "on-first-retry" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {

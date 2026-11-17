@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { registerUser } from "./helpers";
 
 test("anonymous visitors are sent to login and returned afterwards", async ({ page }) => {

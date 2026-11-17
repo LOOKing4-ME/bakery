@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getOwnedBakery, requireUser } from "@/modules/identity";
+import { BANKS, getOwnedBakery, isProfileComplete, requireUser } from "@/modules/identity";
 
 const STATUS: Record<string, { label: string; className: string; note: string }> = {
   draft: {
@@ -17,7 +17,8 @@ const STATUS: Record<string, { label: string; className: string; note: string }>
   suspended: { label: "Түр хаагдсан", className: "bg-red-100 text-red-800", note: "Дэлгэрэнгүйг админаас асууна уу." },
 };
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+  const { saved } = await searchParams;
   const user = await requireUser();
   // Customers come here to open their bakery.
   if (!user.bakeryId) redirect("/dashboard/bakery/new");
@@ -25,6 +26,7 @@ export default async function DashboardPage() {
   const bakery = await getOwnedBakery(user.id);
   if (!bakery) redirect("/dashboard/bakery/new");
   const status = STATUS[bakery.status];
+  const complete = isProfileComplete(bakery);
 
   return (
     <>
@@ -40,7 +42,37 @@ export default async function DashboardPage() {
       <p className="mt-1 text-sm text-stone-600">
         Хаяг: <span className="font-mono">/b/{bakery.slug}</span>
       </p>
+      {saved && (
+        <p role="status" data-testid="profile-saved" className="mt-6 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">
+          Мэдээлэл хадгалагдлаа.
+        </p>
+      )}
       <p className="mt-6 rounded-lg border border-stone-200 bg-white p-4 text-stone-700">{status.note}</p>
+
+      <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-semibold">Бэйкерийн мэдээлэл</h2>
+          <Link
+            href="/dashboard/bakery/profile"
+            className="rounded-lg bg-amber-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-800"
+          >
+            {complete ? "Засах" : "Бөглөх"}
+          </Link>
+        </div>
+        {complete ? (
+          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            <dt className="text-stone-500">Данс</dt>
+            <dd data-testid="bank-account">
+              {BANKS[bakery.bank!]} •••• {bakery.accountLast4}
+            </dd>
+            <dt className="text-stone-500">Шалгалт</dt>
+            <dd data-testid="bank-verified">{bakery.bankVerified ? "Баталгаажсан" : "Админ шалгаагүй"}</dd>
+          </dl>
+        ) : (
+          <p className="mt-2 text-sm text-stone-600">Хаяг, хуулийн мэдээлэл, дансаа бөглөнө үү.</p>
+        )}
+      </section>
+
       <Link href="/" className="mt-8 inline-block text-sm text-stone-600 hover:text-stone-900">
         ← Нүүр хуудас
       </Link>

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, newClient, test } from "./fixtures";
 import { sql } from "./db";
 import { freshPhone, login, registerUser, smsCode } from "./helpers";
 import { lastMessageTo } from "./outbox";
@@ -8,7 +8,7 @@ test("reset by SMS code ends other sessions; new password works, old does not", 
   // Registration just sent a code to this number; let the 60-second resend rule pass.
   sql(`UPDATE "Cooldown" SET "until" = now() - interval '1 second' WHERE "key" = 'otp:phone:${user.e164}';`);
 
-  const other = await browser.newContext();
+  const other = await newClient(browser);
   const tab = await other.newPage();
   await tab.goto("/login");
   await tab.getByRole("link", { name: "Нууц үгээ мартсан уу?" }).click();

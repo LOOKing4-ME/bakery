@@ -96,7 +96,7 @@ Spec: [SPEC-identity.md](../SPEC-identity.md) · Plan: [plan.md](plan.md)
   - Files: `src/modules/identity/{bakery,slug}.ts` + тест, `src/app/dashboard/bakery/new/page.tsx`, `prisma/schema.prisma`
   - Deps: T4
 
-- [ ] **T8: Бэйкерийн профайл + данс (алхам 2)** — M
+- [x] **T8: Бэйкерийн профайл + данс (алхам 2)** — M
   - Acceptance:
     - Хаяг, хуулийн төрөл, регистр (хувь хүн: 2 кирилл + 8 цифр; ХХК: 7 цифр), банк, данс (IBAN mod-97 эсвэл дотоод), эзэмшигч
     - Дансыг шифрлэж + `accountLast4`; UI-д `•••• 1234`; бүгд бөглөгдвөл `draft → pending`

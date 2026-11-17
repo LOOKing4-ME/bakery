@@ -40,3 +40,14 @@ export async function login(page: Page, identifier: string, password: string) {
   await page.getByLabel("Нууц үг").fill(password);
   await page.getByRole("button", { name: "Нэвтрэх" }).click();
 }
+
+/** Opens a draft bakery for the signed-in user; returns its slug. */
+export async function openBakery(page: Page, name = "Сайхан Бялуу") {
+  const slug = `shop-${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
+  await page.goto("/dashboard/bakery/new");
+  await page.getByLabel("Бэйкерийн нэр").fill(name);
+  await page.getByLabel("Дэлгүүрийн хаяг").fill(slug);
+  await page.getByRole("button", { name: "Бэйкер нээх" }).click();
+  await expect(page.getByTestId("bakery-status")).toHaveText("Ноорог");
+  return slug;
+}

@@ -50,7 +50,7 @@ scaffold ─→ lib primitives ─→ session + email auth ─┬→ guards + se
 ### Checkpoint B
 ### Phase 3: Бэйкер
 - [x] T7: Бэйкер нээх (алхам 1, draft)
-- [ ] T8: Бэйкерийн профайл + данс (алхам 2, pending)
+- [x] T8: Бэйкерийн профайл + данс (алхам 2, pending)
 - [ ] T9: `bakery:approve` CLI + `getBakeryPayoutAccount`
 - [ ] T10: E2E урсгал + coverage gate
 

@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { openBakery } from "./bakery";
-import { requireUser } from "./guards";
+import { saveBakeryProfile } from "./bakery-profile";
+import { requireRole, requireUser } from "./guards";
 import { loginWithPassword } from "./login";
 import { requestPasswordReset, resetPassword } from "./password-reset";
 import { completeRegistration, resendRegistrationCode, startRegistration } from "./register";
@@ -148,4 +149,34 @@ export async function openBakeryAction(_prev: OpenBakeryState, form: FormData): 
     return { values, error: BAKERY_MESSAGES[result.error] };
   }
   redirect("/dashboard");
+}
+
+// ---------- Bakery profile (step 2) ----------
+
+export type ProfileState = {
+  error?: string;
+  // Echoed back on error so the form keeps what was typed; the account number never is.
+  values?: { address: string; legalType: string; registerNo: string; bank: string; accountHolder: string };
+};
+
+const PROFILE_MESSAGES = {
+  NO_BAKERY: "Эхлээд бэйкер нээнэ үү.",
+  INVALID_INPUT: "Бүх талбарыг бөглөнө үү (хаяг дор хаяж 5 тэмдэгт).",
+  INVALID_REGISTER_NO: "Регистрийн дугаар буруу байна: хувь хүн бол 2 үсэг + 8 тоо (УБ12345678), ХХК бол 7 тоо.",
+  INVALID_ACCOUNT: "Дансны дугаар буруу байна: 8-16 оронтой дансны дугаар эсвэл MN-ээр эхэлсэн IBAN оруулна уу.",
+  ACCOUNT_REQUIRED: "Дансны дугаараа оруулна уу.",
+} as const;
+
+export async function saveProfileAction(_prev: ProfileState, form: FormData): Promise<ProfileState> {
+  const user = await requireRole("baker");
+  const values = {
+    address: field(form, "address"),
+    legalType: field(form, "legalType"),
+    registerNo: field(form, "registerNo"),
+    bank: field(form, "bank"),
+    accountHolder: field(form, "accountHolder"),
+  };
+  const result = await saveBakeryProfile(user.id, { ...values, accountNumber: field(form, "accountNumber") });
+  if (!result.ok) return { values, error: PROFILE_MESSAGES[result.error] };
+  redirect("/dashboard?saved=1");
 }

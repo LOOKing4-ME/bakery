@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, newClient, test } from "./fixtures";
 import { registerUser } from "./helpers";
 
 const uniqueSuffix = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
@@ -39,7 +39,7 @@ test("taken and reserved addresses are refused with the typed values kept", asyn
   await page.getByRole("button", { name: "Бэйкер нээх" }).click();
   await expect(page).toHaveURL("/dashboard");
 
-  const other = await browser.newContext();
+  const other = await newClient(browser);
   const tab = await other.newPage();
   await registerUser(tab);
   await tab.goto("/dashboard");

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { freshPhone, login, registerUser, smsCode, wrongCode } from "./helpers";
 
 test("register with an SMS code, then log in with phone or email and the password", async ({ page }) => {

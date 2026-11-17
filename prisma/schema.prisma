@@ -74,13 +74,45 @@ enum BakeryStatus {
 
 /// Owned by the identity module (spec: SPEC-identity.md). storefront adds its own tables.
 model Bakery {
-  id        String       @id @default(cuid())
-  ownerId   String       @unique // one bakery per user in V1
-  owner     User         @relation(fields: [ownerId], references: [id], onDelete: Restrict)
-  name      String
-  slug      String       @unique // public address /b/<slug>
-  phone     String // contact number, E.164
-  status    BakeryStatus @default(draft)
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+  id      String       @id @default(cuid())
+  ownerId String       @unique // one bakery per user in V1
+  owner   User         @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  name    String
+  slug    String       @unique // public address /b/<slug>
+  phone   String // contact number, E.164
+  status  BakeryStatus @default(draft)
+
+  // Profile (step 2). All required before the bakery can leave draft.
+  address       String?
+  legalType     LegalType?
+  registerNo    String?
+  bank          BankCode?
+  accountNoEnc  String? // AES-256-GCM (src/lib/crypto.ts); plaintext is never stored
+  accountLast4  String? // for display only
+  accountHolder String?
+  bankVerified  Boolean    @default(false) // set by an admin; reset whenever bank details change
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+enum LegalType {
+  individual
+  llc
+}
+
+/// Keep in sync with BANKS in src/modules/identity/legal.ts.
+enum BankCode {
+  khan
+  golomt
+  tdb
+  xac
+  state
+  capitron
+  bogd
+  mbank
+  arig
+  transport
+  nib
+  credit
+  chinggis_khaan
 }
