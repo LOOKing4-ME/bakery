@@ -43,7 +43,7 @@ Spec: [SPEC-identity.md](../SPEC-identity.md) · Plan: [plan.md](plan.md)
   - Files: `src/modules/identity/{session,register,login}.ts` + тест, `src/app/(public)/{register,login}/page.tsx`, `prisma/schema.prisma`
   - Deps: T2
 
-- [ ] **T4: Эрхийн guard-ууд + admin seed** — S
+- [x] **T4: Эрхийн guard-ууд + admin seed** — S
   - Acceptance:
     - `getCurrentUser`, `requireUser`, `requireRole` — role-ийг тооцоолно; `/dashboard/*`, `/admin/*` хамгаалагдсан
     - `pnpm db:seed` admin үүсгэнэ (env-ээс имэйл/нууц үг); вэбээр admin болох зам байхгүй

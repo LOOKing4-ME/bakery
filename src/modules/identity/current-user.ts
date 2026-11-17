@@ -1,10 +1,11 @@
 import "server-only";
 import { cache } from "react";
 import type { User } from "@prisma/client";
+import { type Role, deriveRoles } from "./authorize";
 import { validateSessionToken } from "./session";
 import { readSessionToken, setSessionCookie } from "./session-cookie";
 
-export type Role = "customer" | "baker" | "admin";
+export type { Role };
 
 export type SessionUser = {
   id: string;
@@ -15,12 +16,15 @@ export type SessionUser = {
   bakeryId: string | null;
 };
 
-/** Roles are derived, never stored: everyone is a customer; bakery owners are bakers; isAdmin adds admin. */
 export function toSessionUser(user: User, bakeryId: string | null): SessionUser {
-  const roles: Role[] = ["customer"];
-  if (bakeryId) roles.push("baker");
-  if (user.isAdmin) roles.push("admin");
-  return { id: user.id, name: user.name, email: user.email, phone: user.phone, roles, bakeryId };
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    roles: deriveRoles(user, bakeryId),
+    bakeryId,
+  };
 }
 
 /** The signed-in user for this request, or null. Cached per request. */
