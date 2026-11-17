@@ -17,6 +17,12 @@ import {
   updateOption,
   updateSize,
 } from "./pricing-admin";
+import {
+  type PortfolioError,
+  addPortfolioItem,
+  deletePortfolioItem,
+  updatePortfolioItem,
+} from "./portfolio";
 import { type BrandImage, removeBrandImage, saveIntro, setBrandImage } from "./profile";
 
 export type SettingsState = { error?: string; saved?: boolean; at?: number };
@@ -109,4 +115,44 @@ export async function pricingAction(_prev: SettingsState, form: FormData): Promi
   if (!result.ok) return { error: PRICING_MESSAGES[result.error] };
   revalidatePath("/dashboard/storefront/pricing");
   return { saved: true, at: Date.now() };
+}
+
+// ---------- Portfolio ----------
+
+const PORTFOLIO_MESSAGES: Record<PortfolioError, string> = {
+  ...UPLOAD_MESSAGES,
+  INVALID_INPUT: "Арга хэмжээг сонгоно уу; тайлбар 200, хэмжээ 60 тэмдэгтээс ихгүй, үнэ бүхэл тоо.",
+  NOT_FOUND: "Энэ зураг олдсонгүй. Хуудсаа дахин ачаална уу.",
+  LIMIT_REACHED: "Портфолио 30 зураг хүртэл. Шинийг нэмэхийн өмнө хуучнаас устгана уу.",
+};
+
+const portfolioMeta = (form: FormData) => ({
+  eventType: text(form, "eventType"),
+  caption: text(form, "caption"),
+  sizeLabel: text(form, "sizeLabel"),
+  approxPrice: text(form, "approxPrice"),
+});
+
+export async function addPortfolioAction(_prev: SettingsState, form: FormData): Promise<SettingsState> {
+  const bakeryId = await ownBakeryId();
+  const file = form.get("image");
+  const bytes = file instanceof File ? new Uint8Array(await file.arrayBuffer()) : new Uint8Array();
+  const result = await addPortfolioItem(bakeryId, bytes, portfolioMeta(form));
+  if (!result.ok) return { error: PORTFOLIO_MESSAGES[result.error] };
+  revalidatePath("/dashboard/storefront/portfolio");
+  return { saved: true, at: Date.now() };
+}
+
+export async function updatePortfolioAction(_prev: SettingsState, form: FormData): Promise<SettingsState> {
+  const bakeryId = await ownBakeryId();
+  const result = await updatePortfolioItem(bakeryId, text(form, "id"), portfolioMeta(form));
+  if (!result.ok) return { error: PORTFOLIO_MESSAGES[result.error] };
+  revalidatePath("/dashboard/storefront/portfolio");
+  return { saved: true, at: Date.now() };
+}
+
+export async function deletePortfolioAction(form: FormData): Promise<void> {
+  const bakeryId = await ownBakeryId();
+  await deletePortfolioItem(bakeryId, text(form, "id"));
+  revalidatePath("/dashboard/storefront/portfolio");
 }

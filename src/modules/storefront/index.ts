@@ -5,10 +5,14 @@ export { getStorefrontProfile, type StorefrontSettings } from "./profile";
 export { getBakeryForViewer, getPublicBakery, type PublicBakery } from "./public";
 export { getPricingConfig, quoteCustomCake } from "./pricing";
 export { computeQuote, type PricingConfig, type Quote, type QuoteError, type Selection } from "./quote";
+export { PORTFOLIO_LIMIT, listPortfolio, portfolioEventTypes } from "./portfolio";
 export {
   removeBrandImageAction,
+  addPortfolioAction,
+  deletePortfolioAction,
   pricingAction,
   saveIntroAction,
+  updatePortfolioAction,
   uploadBrandImageAction,
   type SettingsState,
 } from "./actions";

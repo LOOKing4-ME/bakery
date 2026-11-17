@@ -96,6 +96,7 @@ model Bakery {
   storefront    StorefrontProfile?
   cakeSizes     CakeSize[]
   optionGroups  OptionGroup[]
+  portfolio     PortfolioItem[]
 }
 
 enum LegalType {
@@ -198,4 +199,20 @@ model CakeOption {
   position   Int         @default(0)
 
   @@index([groupId, position])
+}
+
+/// A photo of past work shown on the public page (module: storefront). ≤ 30 per bakery.
+model PortfolioItem {
+  id          String    @id @default(cuid())
+  bakeryId    String
+  bakery      Bakery    @relation(fields: [bakeryId], references: [id], onDelete: Cascade)
+  imageKey    String // ImageStore key
+  caption     String    @default("")
+  eventType   EventType
+  sizeLabel   String? // e.g. "3 давхар, 4 кг"
+  approxPrice Int? // ₮, shown as "~"
+  createdAt   DateTime  @default(now())
+
+  @@index([bakeryId, createdAt])
+  @@index([bakeryId, eventType])
 }

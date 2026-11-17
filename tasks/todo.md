@@ -65,7 +65,7 @@ Spec: [SPEC-storefront.md](../SPEC-storefront.md) · Plan: [plan.md](plan.md)
   - Files: `src/app/b/[slug]/calculator.tsx`, `src/lib/money.ts` (`formatMnt`) + тест
   - Deps: S5
 
-- [ ] **S7: Портфолио** — M
+- [x] **S7: Портфолио** — M
   - Acceptance:
     - ≤ 30 зураг; тайлбар, арга хэмжээ, хэмжээ?, ойролцоо үнэ?; устгахад файл устна
     - `/b/<slug>`-д арга хэмжээгээр шүүнэ

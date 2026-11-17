@@ -4,10 +4,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { imageUrl } from "@/lib/images/store";
 import { getCurrentUser } from "@/modules/identity";
-import { DISTRICTS, EVENT_TYPES, getBakeryForViewer, getPricingConfig, getPublicBakery } from "@/modules/storefront";
+import type { EventType } from "@prisma/client";
+import {
+  DISTRICTS,
+  EVENT_TYPES,
+  getBakeryForViewer,
+  getPricingConfig,
+  getPublicBakery,
+  listPortfolio,
+  portfolioEventTypes,
+} from "@/modules/storefront";
 import { Calculator } from "./calculator";
+import { Portfolio } from "./portfolio";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ event?: string }> };
 
 /** +97688001122 → 8800 1122 */
 const localPhone = (e164: string) => e164.replace(/^\+976(\d{4})(\d{4})$/, "$1 $2");
@@ -18,14 +28,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: bakery.name, description: bakery.storefront.about.slice(0, 160) || undefined };
 }
 
-export default async function BakeryPage({ params }: Props) {
+export default async function BakeryPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const viewer = await getCurrentUser();
   const found = await getBakeryForViewer(slug, viewer?.bakeryId ?? null);
   if (!found) notFound();
   const { bakery, preview } = found;
   const sf = bakery.storefront;
-  const pricing = await getPricingConfig(bakery.id);
+  const { event } = await searchParams;
+  // hasOwn, not `in`: ?event=toString must not reach the query.
+  const activeEvent = event && Object.hasOwn(EVENT_TYPES, event) ? (event as EventType) : null;
+  const [pricing, portfolio, portfolioTypes] = await Promise.all([
+    getPricingConfig(bakery.id),
+    listPortfolio(bakery.id, activeEvent ?? undefined),
+    portfolioEventTypes(bakery.id),
+  ]);
 
   return (
     <main className="mx-auto max-w-3xl pb-16">
@@ -105,6 +122,10 @@ export default async function BakeryPage({ params }: Props) {
             )}
           </dl>
         </section>
+
+        {portfolioTypes.length > 0 && (
+          <Portfolio slug={bakery.slug} items={portfolio} eventTypes={portfolioTypes} active={activeEvent} />
+        )}
 
         {pricing.sizes.length > 0 && <Calculator config={pricing} />}
 

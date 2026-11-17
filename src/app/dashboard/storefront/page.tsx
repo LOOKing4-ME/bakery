@@ -41,6 +41,19 @@ export default async function StorefrontSettingsPage() {
         </Link>
       </section>
 
+      <section className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 bg-white p-4">
+        <div>
+          <h2 className="font-semibold">Портфолио</h2>
+          <p className="mt-1 text-sm text-stone-600">Өмнө хийсэн ажлын зураг</p>
+        </div>
+        <Link
+          href="/dashboard/storefront/portfolio"
+          className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium hover:bg-stone-100"
+        >
+          Зураг оруулах
+        </Link>
+      </section>
+
       <section className="space-y-6 rounded-lg border border-stone-200 bg-white p-4">
         <h2 className="font-semibold">Лого ба нүүр зураг</h2>
         <BrandImageForm kind="logo" label="Лого" url={profile.logoKey ? imageUrl(profile.logoKey) : null} />
