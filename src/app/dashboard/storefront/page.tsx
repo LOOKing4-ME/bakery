@@ -21,6 +21,12 @@ export default async function StorefrontSettingsPage() {
       <p className="mt-2 mb-8 text-stone-600">
         Үйлчлүүлэгчид <span className="font-mono">/b/{bakery.slug}</span> хаягаар таны хуудсыг харна. Админ батласны дараа нийтэд нээгдэнэ.
       </p>
+      <Link
+        href={`/b/${bakery.slug}`}
+        className="-mt-4 mb-8 inline-block rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium hover:bg-stone-100"
+      >
+        Хуудсаа харах →
+      </Link>
 
       <section className="space-y-6 rounded-lg border border-stone-200 bg-white p-4">
         <h2 className="font-semibold">Лого ба нүүр зураг</h2>

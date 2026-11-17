@@ -1,0 +1,53 @@
+import type { BakeryStatus } from "@prisma/client";
+import { db } from "@/lib/db";
+import { type StorefrontSettings, getStorefrontProfile } from "./profile";
+
+/**
+ * The only Bakery columns storefront may read (Bakery belongs to identity). Register number,
+ * bank details and the owner are deliberately absent, so they cannot reach a public page.
+ */
+export const PUBLIC_BAKERY_SELECT = {
+  id: true,
+  slug: true,
+  name: true,
+  phone: true,
+  address: true,
+  status: true,
+} as const;
+
+export type PublicBakery = {
+  id: string;
+  slug: string;
+  name: string;
+  phone: string;
+  address: string | null;
+  status: BakeryStatus;
+  storefront: StorefrontSettings;
+};
+
+async function load(slug: string): Promise<PublicBakery | null> {
+  const bakery = await db.bakery.findUnique({ where: { slug: slug.toLowerCase() }, select: PUBLIC_BAKERY_SELECT });
+  if (!bakery) return null;
+  return { ...bakery, storefront: await getStorefrontProfile(bakery.id) };
+}
+
+/** A bakery's public page data, only once an admin has approved it. */
+export async function getPublicBakery(slug: string): Promise<PublicBakery | null> {
+  const bakery = await load(slug);
+  return bakery?.status === "approved" ? bakery : null;
+}
+
+/**
+ * What a given visitor may see at /b/<slug>: everyone sees approved bakeries; the owner also sees
+ * their own bakery in any other state, marked as a preview.
+ */
+export async function getBakeryForViewer(
+  slug: string,
+  viewerBakeryId: string | null,
+): Promise<{ bakery: PublicBakery; preview: boolean } | null> {
+  const bakery = await load(slug);
+  if (!bakery) return null;
+  if (bakery.status === "approved") return { bakery, preview: false };
+  if (viewerBakeryId && viewerBakeryId === bakery.id) return { bakery, preview: true };
+  return null;
+}

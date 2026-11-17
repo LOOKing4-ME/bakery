@@ -26,7 +26,7 @@ Spec: [SPEC-storefront.md](../SPEC-storefront.md) · Plan: [plan.md](plan.md)
   - Files: `src/modules/storefront/{profile,schemas}.ts` + тест, `src/app/dashboard/storefront/*`
   - Deps: S1
 
-- [ ] **S3: Нийтийн `/b/<slug>` хуудас** — M
+- [x] **S3: Нийтийн `/b/<slug>` хуудас** — M
   - Acceptance:
     - `getPublicBakery(slug)`: зөвхөн approved; `PUBLIC_BAKERY_SELECT` ашиглана
     - Эзэн өөрийн approved биш дэлгүүрийг "Урьдчилан харах" туузтай харна; бусдад 404
