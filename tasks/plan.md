@@ -41,7 +41,7 @@ scaffold ─→ lib primitives ─→ session + email auth ─┬→ guards + se
 
 ### Checkpoint A
 ### Phase 2: Нэвтрэлт
-- [ ] T3: Имэйлээр бүртгүүлэх / нэвтрэх / гарах (session)
+- [x] T3: Имэйлээр бүртгүүлэх / нэвтрэх / гарах (session)
 - [ ] T4: Эрхийн guard-ууд + admin seed
 - [ ] T5: Нууц үг сэргээх
 - [ ] T6: Утас + SMS OTP нэвтрэлт

@@ -34,7 +34,7 @@ Spec: [SPEC-identity.md](../SPEC-identity.md) · Plan: [plan.md](plan.md)
 
 ## Phase 2: Нэвтрэлт
 
-- [ ] **T3: Имэйлээр бүртгүүлэх / нэвтрэх / гарах** — M
+- [x] **T3: Имэйлээр бүртгүүлэх / нэвтрэх / гарах** — M
   - Acceptance:
     - `User`, `Session` схем; бүртгэл (давхар имэйл case-insensitive татгалзана), login (1 IP 15 минутад >10 бол хаана), logout
     - Session: 32 байт токен, DB-д hash, `httpOnly/Secure/SameSite=Lax`, login бүрт шинэ токен, 30 хоног

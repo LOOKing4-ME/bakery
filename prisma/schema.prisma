@@ -15,3 +15,26 @@ model RateLimit {
   @@id([key, windowStart])
   @@index([windowStart])
 }
+
+model User {
+  id           String    @id @default(cuid())
+  email        String?   @unique // lowercase
+  phone        String?   @unique // E.164, e.g. +97688112233
+  passwordHash String? // email users only
+  name         String
+  isAdmin      Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+  // CHECK ("email" IS NOT NULL OR "phone" IS NOT NULL) is added in the migration SQL.
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique // sha256 of the cookie token; the token itself is never stored
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
