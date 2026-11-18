@@ -62,7 +62,11 @@ test("registration ignores an external next path", async ({ page }) => {
   await page.getByLabel("Утасны дугаар").fill(phone.local);
   await page.getByLabel("Нууц үг").fill("password123");
   await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
-  await page.getByLabel("Код").fill(await smsCode(phone.e164));
+  // Wait for the code step to settle (as registerUser does) so the typed code is not lost.
+  await expect(page.getByTestId("otp-phone")).toHaveText(phone.e164);
+  const code = page.getByLabel("Код");
+  await code.fill(await smsCode(phone.e164));
+  await expect(code).not.toHaveValue("");
   await page.getByRole("button", { name: "Баталгаажуулах" }).click();
   await expect(page).toHaveURL("/");
 });

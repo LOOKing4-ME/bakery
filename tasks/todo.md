@@ -1,108 +1,81 @@
-# Tasks: storefront (V1)
+# Tasks: bakery-admin (V1)
 
-Spec: [SPEC-storefront.md](../SPEC-storefront.md) · Plan: [plan.md](plan.md)
+Spec: [SPEC-bakery-admin.md](../SPEC-bakery-admin.md) · Plan: [plan.md](plan.md)
 Бүх task-д: эхлээд тест (TDD), дуусахад `pnpm lint && pnpm typecheck && pnpm test` ногоон.
 
 ---
 
-## Phase 1: Суурь
+## Phase 1: Суурь интерфэйсүүд
 
-- [x] **S1: Storefront схем + ImageStore** — M
+- [ ] **A1: identity — түр хаах / дахин нээх / жагсаалт** — M
   - Acceptance:
-    - `sharp` нэмэх (spec-ээр батлагдсан); Windows дээр ажиллахыг шалгах
-    - Prisma: `District`, `EventType` enum, `StorefrontProfile` (1:1 Bakery)
-    - `ImageStore` + `LocalDiskImageStore`; `processUpload(bytes)`: эхний байтаар JPEG/PNG/WebP, ≤5 MB, WebP ≤1600px, metadata арилгана
-    - `/media/[...key]` route: зөвхөн санамсаргүй key-тэй, path traversal хориглоно, immutable cache
-    - Server Action body ≤ 6 MB
-  - Verify: unit (төрөл таних, хэмжээ) + integration (GPS-тэй JPEG → EXIF-гүй WebP; traversal 404)
-  - Files: `prisma/schema.prisma`, `src/lib/images/*`, `src/app/media/[...key]/route.ts`, `next.config.ts`
+    - `Bakery.suspendedReason`; `suspendBakery(slug, reason, tx?)` (5–500 тэмдэгт; `approved`/`pending` → `suspended`),
+      `unsuspendBakery(slug, tx?)` (профайл бүрэн → `approved`, эс бөгөөс `pending`; шалтгаан арилна)
+    - `listBakeriesForAdmin({ status?, q?, queue?: "review" | "reverify", page })` — 20-оор, хайлт нэр/slug
+    - `approveBakery`-д `tx` нэмэх; батлах/дахин нээх/түр хаах SMS-ийг транзакцийн дараа илгээх туслах
+    - Эзний самбарт түр хаагдсан тууз + шалтгаан
+  - Verify: integration (шилжилтүүд, буруу төлөв, шалтгааны урт, жагсаалт/хайлт) + memory SMS
+  - Files: `prisma/schema.prisma`, `src/modules/identity/{suspension,admin-list}.ts` + тест, `src/modules/identity/index.ts`, `src/app/dashboard/page.tsx`
   - Deps: —
 
-- [x] **S2: Танилцуулгын тохиргоо** — M
+- [ ] **A2: storefront — зураг нуух** — M
   - Acceptance:
-    - `/dashboard/storefront` (эзэн л): about ≤2000, ажлын цаг, дүүрэг, арга хэмжээний төрлүүд, лого, нүүр зураг
-    - Зураг солиход хуучныг устгана; хадгалалт `requireBakeryOwner`-тэй
-  - Verify: integration (хадгалах, хязгаар, эрх) + гараар upload
-  - Files: `src/modules/storefront/{profile,schemas}.ts` + тест, `src/app/dashboard/storefront/*`
-  - Deps: S1
-
-- [x] **S3: Нийтийн `/b/<slug>` хуудас** — M
-  - Acceptance:
-    - `getPublicBakery(slug)`: зөвхөн approved; `PUBLIC_BAKERY_SELECT` ашиглана
-    - Эзэн өөрийн approved биш дэлгүүрийг "Урьдчилан харах" туузтай харна; бусдад 404
-    - HTML-д регистр, данс, эзний утас байхгүй
-  - Verify: integration (харагдах дүрэм, select-д хувийн багана байхгүй) + E2E (404 / preview / approved)
-  - Files: `src/modules/storefront/public.ts` + тест, `src/app/b/[slug]/page.tsx`, `src/modules/storefront/index.ts`
-  - Deps: S2
+    - `HiddenImage { imageKey @id, bakeryId, hiddenAt }`; `listBakeryImages(bakeryId)` (лого, нүүр, портфолио, бүтээгдэхүүн; нуусан эсэх),
+      `setImageHidden(bakeryId, key, hidden, tx?)` — зөвхөн тухайн бэйкерийн зураг
+    - Нийтийн бүх query болон `/media` нуусан key-г алгасна (404); эзний самбарт "Админ нуусан" тэмдэг
+    - Эзэн зургаа устгахад `HiddenImage` мөр устна
+  - Verify: integration (query бүр) + `/media` route тест
+  - Files: `prisma/schema.prisma`, `src/modules/storefront/{moderation,public,portfolio,products,profile,discovery}.ts`, `src/app/media/[...key]/route.ts`, самбарын хуудсууд
+  - Deps: —
 
 ### Checkpoint A
-- [ ] Боовчин танилцуулгаа тохируулж, батлагдсаны дараа `/b/<slug>`-д харагдана · хүнээр хянуулах
+- [ ] Шинэ интерфэйсүүд тесттэй, нуусан зураг хаана ч харагдахгүй · хүнээр хянуулах
 
 ---
 
-## Phase 2: Үнэ ба агуулга
+## Phase 2: Админ модуль ба хуудсууд
 
-- [x] **S4: Үнийн загвар + `quoteCustomCake`** — S
+- [ ] **A3: bakery-admin — audit + action-ууд** — M
   - Acceptance:
-    - `CakeSize`, `OptionGroup` (multi), `CakeOption` хүснэгтүүд
-    - Цэвэр `computeQuote(config, selection)`: суурь + нэмэлтүүд; буруу/өөр бэйкерийн ID, нэг сонголттой бүлэгт хоёр → алдаа
-    - `quoteCustomCake(bakeryId, selection)` DB-ээс уншина; spec жишээ 80,000+5,000+15,000 = 100,000₮
-  - Verify: unit + integration
-  - Files: `src/modules/storefront/{quote,pricing}.ts` + тест, `prisma/schema.prisma`
-  - Deps: S1
+    - `AdminAction` хүснэгт; `approve`, `reverifyBank`, `suspend`, `unsuspend`, `hideImage`, `unhideImage` — тус бүр нэг транзакцид үйлдэл + audit
+    - Audit мөр засагдах/устгагдах замгүй; `listActions(bakeryId)` шинэ нь эхэнд
+    - Бүх action `requireRole("admin")`
+  - Verify: integration (транзакц rollback, audit нэг мөр) + action тест (admin биш → 403)
+  - Files: `src/modules/bakery-admin/{audit,actions,index}.ts` + тест, `prisma/schema.prisma`
+  - Deps: A1, A2
 
-- [x] **S5: Үнийн тохиргооны самбар** — M
-  - Acceptance:
-    - `/dashboard/storefront/pricing`: хэмжээ 1–12 (нэр, хүн, суурь үнэ), нэмэлтийн бүлэг/сонголт, хамгийн бага хугацаа 0–60
-    - Дараалал солих, устгах; үнэ бүхэл ₮ ≥ 0
-  - Verify: integration (хязгаар, эрх) + E2E (тохируулах)
-  - Files: `src/modules/storefront/pricing.ts`, `src/app/dashboard/storefront/pricing/*`
-  - Deps: S3, S4
+- [ ] **A4: `/admin` дараалал** — S
+  - Acceptance: "Шалгах" ба "Данс дахин шалгах" хэсэг тоотой; бүх бэйкер — төлвийн шүүлт, хайлт, хуудаслалт (GET маягт)
+  - Verify: E2E
+  - Files: `src/app/admin/page.tsx`
+  - Deps: A3
 
-- [x] **S6: Нийтийн үнийн тооцоолуур** — S
-  - Acceptance: `/b/<slug>`-д хэмжээ, нэмэлт сонгоход дүн шууд шинэчлэгдэнэ (`computeQuote`); захиалах товч "Удахгүй"
-  - Verify: E2E (сонголт → 100,000₮)
-  - Files: `src/app/b/[slug]/calculator.tsx`, `src/lib/money.ts` (`formatMnt`) + тест
-  - Deps: S5
-
-- [x] **S7: Портфолио** — M
-  - Acceptance:
-    - ≤ 30 зураг; тайлбар, арга хэмжээ, хэмжээ?, ойролцоо үнэ?; устгахад файл устна
-    - `/b/<slug>`-д арга хэмжээгээр шүүнэ
-  - Verify: integration (хязгаар, эрх, файл устах) + E2E (upload → нийтэд)
-  - Files: `src/modules/storefront/portfolio.ts` + тест, `src/app/dashboard/storefront/portfolio/*`, `src/app/b/[slug]/*`
-  - Deps: S3
+- [ ] **A5: `/admin/bakeries/<slug>` дэлгэрэнгүй** — M
+  - Acceptance: шалгах мэдээлэл (данс масктай), урьдчилан харах холбоос, үйлдлүүд (батлах `reviewedVersion`-тэй, түр хаах шалтгаантай,
+    дахин нээх), зургийн жагсаалт нуух/харуулах, түүх; `/b/<slug>` админд ямар ч төлөвт
+  - Verify: E2E
+  - Files: `src/app/admin/bakeries/[slug]/*`, `src/app/b/[slug]/page.tsx`
+  - Deps: A4
 
 ### Checkpoint B
-- [ ] Үнийн тооцоолуур ба портфолио нийтийн хуудсанд ажиллана · хүнээр хянуулах
+- [ ] Админ вэбээр бүх үйлдлийг хийж, түүх харагдана · хүнээр хянуулах
 
 ---
 
-## Phase 3: Бүтээгдэхүүн, хүргэлт, хайлт
+## Phase 3
 
-- [x] **S8: Бэлэн бүтээгдэхүүн** — M
-  - Acceptance: ≤ 50; нэр, тайлбар, үнэ, боломжтой эсэх, бэлтгэх хугацаа, ≤ 4 зураг; `getProduct`; нийтэд зөвхөн боломжтой нь
-  - Verify: integration + E2E
-  - Files: `src/modules/storefront/products.ts` + тест, `src/app/dashboard/storefront/products/*`, `src/app/b/[slug]/*`
-  - Deps: S3
+- [ ] **A6: CLI `admin:add` / `admin:remove`** — S
+  - Acceptance: имэйл эсвэл утсаар бүртгэлтэй хэрэглэгчийг admin болгох/хасах; сүүлийн admin-ыг хасахгүй; олдохгүй бол тайлбартай алдаа
+  - Verify: `scripts/cli-core.test.ts`
+  - Files: `scripts/cli-core.ts` + тест, `src/modules/identity/admin-seed.ts`
+  - Deps: —
 
-- [x] **S9: Хүргэлтийн тохиргоо** — S
-  - Acceptance: очиж авах / хүргэх (тогтмол төлбөр, дүүргүүд); хоёулаа унтраалттай бол татгалзана; `getFulfillment`; нийтэд харагдана
-  - Verify: integration + E2E
-  - Files: `src/modules/storefront/fulfillment.ts` + тест, `src/app/dashboard/storefront/fulfillment/*`
-  - Deps: S3
-
-- [x] **S10: Нүүр хуудасны жагсаалт** — M
-  - Acceptance: зөвхөн approved; лого, нэр, дүүрэг, хамгийн бага суурь үнэ; дүүрэг ба арга хэмжээгээр шүүх (URL query); 20-оор хуудаслах
-  - Verify: integration (шүүлтүүр query) + E2E ("Хан-Уул" + "Хурим")
-  - Files: `src/modules/storefront/discovery.ts` + тест, `src/app/page.tsx`
-  - Deps: S5, S9
-
-- [ ] **S11: E2E journey + coverage gate** — S
-  - Acceptance: боовчин бүгдийг тохируулна → CLI батална → үйлчлүүлэгч шүүж олоод үнэ харна; storefront coverage ≥ 85% босго
+- [ ] **A7: E2E journey + coverage gate** — S
+  - Acceptance: админ дараалал → батлах (SMS) → зураг нуух (нийт, `/media` 404) → түр хаах (404, SMS, эзний тууз) → дахин нээх; түүхэнд мөрүүд;
+    `src/modules/bakery-admin` coverage ≥ 85% босго
   - Verify: `pnpm test:coverage && pnpm test:e2e && pnpm build`
-  - Files: `e2e/storefront-journey.spec.ts`, `vitest.config.mts`
-  - Deps: S6, S7, S8, S10
+  - Files: `e2e/bakery-admin-journey.spec.ts`, `vitest.config.mts`
+  - Deps: A5, A6
 
 ### Checkpoint C: Complete
-- [ ] SPEC-storefront.md Success Criteria 1–7 · бүх команд ногоон · хүнээр хянуулах
+- [ ] SPEC-bakery-admin.md Success Criteria 1–8 · бүх команд ногоон · хүнээр хянуулах
