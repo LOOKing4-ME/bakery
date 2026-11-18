@@ -94,3 +94,30 @@ describe("admin CLI", () => {
     expect(lines.at(-1)).toContain("олдсонгүй");
   });
 });
+
+describe("admin:add / admin:remove", () => {
+  beforeEach(resetDatabase);
+
+  it("grants and revokes admin, but keeps the last one", async () => {
+    await createUser({ email: "root@example.mn", name: "Root" });
+    await createUser({ phone: "+97699001100", email: null, name: "Туяа" });
+    const { io, lines } = fakeIO();
+
+    expect(await runCli(["admin:add", "root@example.mn"], io)).toBe(0);
+    expect(await runCli(["admin:add", "9900 1100"], io)).toBe(0);
+    expect(lines.at(-1)).toBe("Туяа: админ боллоо.");
+    expect(await runCli(["admin:add", "9900 1100"], io)).toBe(0);
+    expect(lines.at(-1)).toContain("аль хэдийн админ");
+
+    expect(await runCli(["admin:remove", "root@example.mn"], io)).toBe(0);
+    expect(await runCli(["admin:remove", "+97699001100"], io)).toBe(1);
+    expect(lines.at(-1)).toContain("сүүлийн админ");
+    expect(await db.user.count({ where: { isAdmin: true } })).toBe(1);
+
+    expect(await runCli(["admin:add", "nobody@example.mn"], io)).toBe(1);
+    expect(lines.at(-1)).toContain("олдсонгүй");
+    expect(await runCli(["admin:add", "hello"], io)).toBe(1);
+    expect(await runCli(["admin:add"], io)).toBe(2);
+    expect(lines.at(-1)).toContain("admin:add");
+  });
+});

@@ -43,7 +43,7 @@ A6 CLI admin:add/remove (бие даасан) ───────┘
 
 ### Checkpoint B
 ### Phase 3
-- [ ] A6: CLI `admin:add` / `admin:remove` (сүүлийн admin-ыг хамгаална)
+- [x] A6: CLI `admin:add` / `admin:remove` (сүүлийн admin-ыг хамгаална)
 - [ ] A7: E2E journey + `bakery-admin` coverage ≥ 85%
 
 ### Checkpoint C: Complete

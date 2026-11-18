@@ -65,7 +65,7 @@ Spec: [SPEC-bakery-admin.md](../SPEC-bakery-admin.md) · Plan: [plan.md](plan.md
 
 ## Phase 3
 
-- [ ] **A6: CLI `admin:add` / `admin:remove`** — S
+- [x] **A6: CLI `admin:add` / `admin:remove`** — S
   - Acceptance: имэйл эсвэл утсаар бүртгэлтэй хэрэглэгчийг admin болгох/хасах; сүүлийн admin-ыг хасахгүй; олдохгүй бол тайлбартай алдаа
   - Verify: `scripts/cli-core.test.ts`
   - Files: `scripts/cli-core.ts` + тест, `src/modules/identity/admin-seed.ts`

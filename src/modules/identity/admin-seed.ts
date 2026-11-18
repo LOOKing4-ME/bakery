@@ -54,3 +54,32 @@ export async function seedTestUser(input: {
   await db.user.create({ data: { phone, name, passwordHash: await hashSecret(password) } });
   return ok({ created: true });
 }
+
+export type SetAdminError = "INVALID_INPUT" | "NOT_FOUND" | "LAST_ADMIN";
+
+/**
+ * Grants or revokes admin for a registered user, found by email or phone (CLI only).
+ * The last admin cannot be removed, so the platform is never left without one.
+ */
+export async function setAdmin(
+  identifier: string,
+  isAdmin: boolean,
+): Promise<Result<{ name: string; changed: boolean }, SetAdminError>> {
+  const id = identifier.trim();
+  const where = id.includes("@") ? emailSchema.safeParse(id) : phoneSchema.safeParse(id);
+  if (!where.success) return err("INVALID_INPUT");
+  const key = id.includes("@") ? { email: where.data } : { phone: where.data };
+
+  // Serializable, so two admins removing each other at once cannot both succeed.
+  return db.$transaction(
+    async (tx) => {
+      const user = await tx.user.findUnique({ where: key, select: { id: true, name: true, isAdmin: true } });
+      if (!user) return err("NOT_FOUND");
+      if (user.isAdmin === isAdmin) return ok({ name: user.name, changed: false });
+      if (!isAdmin && (await tx.user.count({ where: { isAdmin: true } })) <= 1) return err("LAST_ADMIN");
+      await tx.user.update({ where: { id: user.id }, data: { isAdmin } });
+      return ok({ name: user.name, changed: true });
+    },
+    { isolationLevel: "Serializable" },
+  );
+}

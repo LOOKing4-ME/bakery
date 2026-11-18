@@ -1,5 +1,6 @@
 // Admin CLI (fallback next to the bakery-admin web UI). Imports identity internals directly:
 // the module's index also exports server-only code that cannot load outside Next.
+import { setAdmin } from "@/modules/identity/admin-seed";
 import { approveBakery, type BakeryReview, reviewBakery } from "@/modules/identity/approve";
 import { BANKS, type BankCode } from "@/modules/identity/legal";
 import { notifyBakeryOpened } from "@/modules/identity/notices";
@@ -13,7 +14,27 @@ const USAGE = [
   "Хэрэглээ:",
   "  pnpm cli bakery:review <slug>            Бэйкерийн мэдээллийг харах",
   "  pnpm cli bakery:approve <slug> [--yes]   Шалгаад батлах (данс баталгаажна)",
+  "  pnpm cli admin:add <имэйл|утас>          Бүртгэлтэй хэрэглэгчийг админ болгох",
+  "  pnpm cli admin:remove <имэйл|утас>       Админ эрхийг хасах (сүүлийн админыг хасахгүй)",
 ].join("\n");
+
+const ADMIN_MESSAGES = {
+  INVALID_INPUT: "Имэйл эсвэл Монгол утасны дугаар оруулна уу.",
+  NOT_FOUND: "Ийм имэйл/утастай бүртгэл олдсонгүй. Эхлээд вэбээр бүртгүүлсэн байх ёстой.",
+  LAST_ADMIN: "Энэ бол сүүлийн админ тул хасах боломжгүй. Эхлээд өөр админ нэмнэ үү.",
+} as const;
+
+async function runAdminCommand(command: "admin:add" | "admin:remove", identifier: string, io: CliIO) {
+  const grant = command === "admin:add";
+  const r = await setAdmin(identifier, grant);
+  if (!r.ok) {
+    io.print(ADMIN_MESSAGES[r.error]);
+    return 1;
+  }
+  if (!r.value.changed) io.print(`${r.value.name}: ${grant ? "аль хэдийн админ байна" : "админ биш байна"}.`);
+  else io.print(`${r.value.name}: ${grant ? "админ боллоо" : "админ эрх хасагдлаа"}.`);
+  return 0;
+}
 
 const LEGAL: Record<string, string> = { individual: "Хувь хүн", llc: "ХХК" };
 const STATUS: Record<string, string> = {
@@ -50,6 +71,7 @@ const MESSAGES = {
 /** Runs one admin command. Returns the process exit code. */
 export async function runCli(args: string[], io: CliIO): Promise<number> {
   const [command, slug, ...flags] = args;
+  if ((command === "admin:add" || command === "admin:remove") && slug) return runAdminCommand(command, slug, io);
   if (!command || !slug || !["bakery:review", "bakery:approve"].includes(command)) {
     io.print(USAGE);
     return 2;
