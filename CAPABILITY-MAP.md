@@ -12,12 +12,13 @@ custom торт захиалга авдаг, төлбөр нь платформ�
 |---|---|---|---|
 | `identity` | Бүртгэл, нэвтрэлт, эрх (customer / baker / admin) | — | [SPEC-identity.md](SPEC-identity.md) |
 | `storefront` | Тогоочийн дэлгүүрийн хуудас, бүтээгдэхүүн, суурь үнийн тооцоолуур, хүргэлтийн тохиргоо; танилцуулга (лого, нүүр зураг, бидний тухай) ба өмнөх ажлын портфолио; бэлэн бүтээгдэхүүний каталог | identity | [SPEC-storefront.md](SPEC-storefront.md) |
-| `custom-order` | Захиалгын хүсэлт (зураг, огноо, хэмжээ), үнийн санал, бэлэн бүтээгдэхүүний захиалга, захиалгын төлөв, мэдэгдэл | identity, storefront | — |
+| `custom-order` | Захиалгын хүсэлт (зураг, огноо, хэмжээ), үнийн санал, бэлэн бүтээгдэхүүний захиалга, захиалгын төлөв, мэдэгдэл | identity, storefront | [SPEC-custom-order.md](SPEC-custom-order.md) |
 | `payments` | QPay нэхэмжлэх, урьдчилгаа/үлдэгдэл, webhook, ledger, тогоочид шилжүүлэх | custom-order | — |
 | `bakery-admin` | Админ вэб: шалгагдаж буй бэйкериудын жагсаалт, дэлгэрэнгүй, батлах / данс дахин баталгаажуулах, түр хаах; зохисгүй зураг нуух (CLI-г орлоно) | identity, storefront | [SPEC-bakery-admin.md](SPEC-bakery-admin.md) |
+| `reviews` | Google Maps маягийн сэтгэгдэл: хүлээлгэж өгсөн захиалга бүрт 1–5 од, сэтгэгдэл, зураг; профайлд дундаж од; тогоочийн хариу | custom-order, storefront | — |
 | `platform-admin` | Шилжүүлэг хянах, маргаан шийдэх | identity, payments | — |
 
-Хийх дараалал: identity → storefront → bakery-admin → custom-order → payments → platform-admin
+Хийх дараалал: identity → storefront → bakery-admin → custom-order → payments → reviews → platform-admin
 
 `bakery-admin` нь 2026-11-18-нд `platform-admin`-аас салсан: бэйкери батлах нь зөвхөн `identity`/`storefront`-оос
 хамаардаг тул төлбөрийн модулийг хүлээлгүй, платформ нээгдэхээс өмнө вэбээр хийгдэх боломжтой.

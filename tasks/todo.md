@@ -1,91 +1,112 @@
-# Tasks: bakery-admin (V1)
+# Tasks: custom-order (V1)
 
-Spec: [SPEC-bakery-admin.md](../SPEC-bakery-admin.md) · Plan: [plan.md](plan.md)
+Spec: [SPEC-custom-order.md](../SPEC-custom-order.md) · Plan: [plan.md](plan.md)
 Бүх task-д: эхлээд тест (TDD), дуусахад `pnpm lint && pnpm typecheck && pnpm test` ногоон.
 
 ---
 
-## Phase 1: Суурь интерфэйсүүд
+## Phase 1: Суурь
 
-- [x] **A1: identity — түр хаах / дахин нээх / жагсаалт** — M
+- [x] **O1: Загварууд, урьдчилгааны тохиргоо, хувийн сан** — M
   - Acceptance:
-    - `Bakery.suspendedReason`; `suspendBakery(slug, reason, tx?)` (5–500 тэмдэгт; `approved`/`pending` → `suspended`),
-      `unsuspendBakery(slug, tx?)` (профайл бүрэн → `approved`, эс бөгөөс `pending`; шалтгаан арилна)
-    - Тэмдэглэл: `getSuspension` тусдаа хэрэггүй болсон — эзний самбар `getOwnedBakery`-ийн `suspendedReason`-ийг уншина
-    - `listBakeriesForAdmin({ status?, q?, queue?: "review" | "reverify", page })` — 20-оор, хайлт нэр/slug
-    - `approveBakery`-д `tx` нэмэх; батлах/дахин нээх/түр хаах SMS-ийг транзакцийн дараа илгээх туслах
-    - Эзний самбарт түр хаагдсан тууз + шалтгаан
-  - Verify: integration (шилжилтүүд, буруу төлөв, шалтгааны урт, жагсаалт/хайлт) + memory SMS
-  - Files: `prisma/schema.prisma`, `src/modules/identity/{suspension,admin-list}.ts` + тест, `src/modules/identity/index.ts`, `src/app/dashboard/page.tsx`
+    - Migration: `Order` (+ `code @unique`, `depositDueAt`), `OrderItem`, `Quote`, `OrderEvent`, `OrderMessage`, `OrderRead`;
+      enum `OrderKind`, `OrderStatus`, `Fulfillment`; индексүүд (`bakeryId,status`, `customerId,createdAt`)
+    - `StorefrontProfile.depositPercent Int @default(50)`; хүргэлтийн тохиргооны формд талбар, 50–100 шалгалт
+    - `imageStore("private")` → `PRIVATE_UPLOAD_DIR` (анхдагч `.uploads-private`, gitignore, E2E setup цэвэрлэнэ);
+      `/media` зөвхөн нийтийн санг уншина
+    - Захиалгын `code` үүсгэгч (8 тэмдэгт, андуурагдах тэмдэгтгүй алфавит, давхцвал дахин)
+  - Verify: unit (code), integration (depositPercent хязгаар), `/media` private key-д 404
+  - Files: `prisma/schema.prisma`, `src/lib/images/store.ts`, `src/lib/env.ts`, `src/modules/storefront/fulfillment.ts` + форм, `src/modules/custom-order/code.ts`
   - Deps: —
 
-- [x] **A2: storefront — зураг нуух** — M
+- [ ] **O2: Төлвийн машин (цэвэр)** — S
   - Acceptance:
-    - `HiddenImage { imageKey @id, bakeryId, hiddenAt }`; `listBakeryImages(bakeryId)` (лого, нүүр, портфолио, бүтээгдэхүүн; нуусан эсэх),
-      `setImageHidden(bakeryId, key, hidden, tx?)` — зөвхөн тухайн бэйкерийн зураг
-    - Нийтийн бүх query болон `/media` нуусан key-г алгасна (404); эзний самбарт "Админ нуусан" тэмдэг
-    - Эзэн зургаа устгахад `HiddenImage` мөр устна
-  - Verify: integration (query бүр) + `/media` route тест
-  - Files: `prisma/schema.prisma`, `src/modules/storefront/{moderation,public,portfolio,products,profile,discovery}.ts`, `src/app/media/[...key]/route.ts`, самбарын хуудсууд
-  - Deps: —
+    - `transition(order, actor, command, now)` — spec-ийн диаграммын бүх зөвшөөрөгдөх/үл зөвшөөрөгдөх шилжилт
+      (`quote`, `requote`, `decline`, `accept`, `cancel`, `acceptProducts`, `expire`), хэн хийж болох (хэрэглэгч/тогооч/систем)
+    - `depositFor(total, percent)` = ⌈total × percent / 100⌉; `balance`
+    - `earliestDate(now, leadDays)` UB цагаар; `isDue(order, now)` (огноо өнгөрсөн эсвэл `depositDueAt` өнгөрсөн)
+    - `chatOpen(order, now)` — хаагдсанаас хойш 7 хоног
+  - Verify: хүснэгтэн unit тест, UB шөнө дундын хил
+  - Files: `src/modules/custom-order/{state,rules}.ts` + тест
+  - Deps: O1 (enum-ууд)
 
-### Checkpoint A
-- [x] Шинэ интерфэйсүүд тесттэй, нуусан зураг хаана ч харагдахгүй · хүнээр хянуулах
+### Checkpoint A: Суурь
+- [ ] Тест, lint, typecheck ногоон; `prisma migrate reset` цэвэр; хувийн зураг `/media`-д 404
 
----
+## Phase 2: Custom тортын урсгал
 
-## Phase 2: Админ модуль ба хуудсууд
-
-- [x] **A3: bakery-admin — audit + action-ууд** — M
+- [ ] **O3: Custom хүсэлт илгээх** — M
   - Acceptance:
-    - `AdminAction` хүснэгт; `approve`, `reverifyBank`, `suspend`, `unsuspend`, `hideImage`, `unhideImage` — тус бүр нэг транзакцид үйлдэл + audit
-    - Audit мөр засагдах/устгагдах замгүй; `listActions(bakeryId)` шинэ нь эхэнд
-    - Бүх action `requireRole("admin")`
-  - Verify: integration (транзакц rollback, audit нэг мөр) + action тест (admin биш → 403)
-  - Files: `src/modules/bakery-admin/{audit,actions,index}.ts` + тест, `prisma/schema.prisma`
-  - Deps: A1, A2
+    - `createCustomOrder(customerId, slug, input)`: нэвтэрсэн, бэйкери `approved`, өөрийнх биш; сонголтыг серверт
+      дахин тооцож snapshot; огноо ≥ өнөөдөр + `minLeadDays`; хүргэлтийн дүүрэг жагсаалтад; зураг ≤ 5 (хувийн сан);
+      тайлбар ≤ 2000; rate limit 5/цаг; `OrderEvent(→ requested)`; commit-ийн дараа тогоочид SMS
+    - `identity`: `notifyUser(userId, text)`, `notifyBakeryOwner(bakeryId, text)` (баталгаажсан утас, алдааг log)
+    - `/b/<slug>/order?size=…&opt=…` форм (тооцоолуураас урьдчилан бөглөгдсөн); тооцоолуурын "Захиалах — удахгүй" → холбоос;
+      нэвтрээгүй бол `/login?next=…`; амжилттай бол `/orders/<code>`
+  - Verify: integration (клиентийн үнийг үл тоох, бүх татгалзал, snapshot, SMS), action тест (нэвтрээгүй → login)
+  - Files: `src/modules/custom-order/{create,actions,index}.ts` + тест, `src/modules/identity/notices.ts`, `src/app/b/[slug]/order/*`, `src/app/b/[slug]/calculator.tsx`
+  - Deps: O1, O2
 
-- [x] **A4: `/admin` дараалал** — S
-  - Acceptance: "Шалгах" ба "Данс дахин шалгах" хэсэг тоотой; бүх бэйкер — төлвийн шүүлт, хайлт, хуудаслалт (GET маягт)
-  - Verify: E2E
-  - Files: `src/app/admin/page.tsx`
-  - Deps: A3
+- [ ] **O4: Хэрэглэгчийн захиалгын хуудсууд** — M
+  - Acceptance:
+    - `loadOrderFor(viewer, code)` — оролцогч биш бол `null`; lazy expiry энд
+    - `/orders` (шинэ нь эхэнд, төлөвийн шошго), `/orders/<code>` (snapshot, огноо, хүргэлт, санал: нийт/урьдчилгаа/үлдэгдэл,
+      `OrderEvent` түүх, загварын зургууд); толгойн цэсэнд "Миний захиалга"
+    - `/orders/media/<key>` — тухайн захиалгын зураг бол оролцогчид, `private, no-store`; бусдад 404
+  - Verify: IDOR integration (өөр хэрэглэгч, өөр тогооч → 404 хуудас ба media), expiry жагсаалт/дэлгэрэнгүйд
+  - Files: `src/modules/custom-order/{access,queries}.ts` + тест, `src/app/orders/**`, `src/app/layout.tsx`/толгой
+  - Deps: O3
 
-- [x] **A5: `/admin/bakeries/<slug>` дэлгэрэнгүй** — M
-  - Acceptance: шалгах мэдээлэл (данс масктай), урьдчилан харах холбоос, үйлдлүүд (батлах `reviewedVersion`-тэй, түр хаах шалтгаантай,
-    дахин нээх), зургийн жагсаалт нуух/харуулах, түүх; `/b/<slug>` админд ямар ч төлөвт
-  - Verify: E2E
-  - Files: `src/app/admin/bakeries/[slug]/*`, `src/app/b/[slug]/page.tsx`
-  - Deps: A4
+- [ ] **O5: Тогоочийн inbox ба санал** — M
+  - Acceptance:
+    - `/dashboard/orders` — табууд *Шинэ · Санал илгээсэн · Урьдчилгаа хүлээж буй · Хаагдсан*, тоотой, огноогоор; самбарт холбоос + шинэ тоо
+    - `/dashboard/orders/<code>` — дэлгэрэнгүй; `sendQuote(cakePrice, note)` (тооцоолсноос өөр бол note заавал;
+      урьдчилгаа = бэйкерийн `depositPercent`; `requested`/`quoted` дээр, шинэ нь `currentQuoteId`), `decline(reason)` (5–500)
+    - SMS: санал/шинэчилсэн санал → хэрэглэгч, татгалзсан → хэрэглэгч (шалтгаантай)
+  - Verify: integration (шилжилт, note дүрэм, урьдчилгааны тооцоо, бусдын захиалга 404), SMS
+  - Files: `src/modules/custom-order/{quote,baker}.ts` + тест, `src/app/dashboard/orders/**`, `src/app/dashboard/page.tsx`
+  - Deps: O3 (O4-тэй зэрэг хийж болно)
 
-### Checkpoint B
-- [x] Админ вэбээр бүх үйлдлийг хийж, түүх харагдана · хүнээр хянуулах
+- [ ] **O6: Зөвшөөрөх, цуцлах, хугацаа** — S
+  - Acceptance:
+    - `acceptQuote(code, quoteId)` — зөвхөн одоогийн санал; → `awaiting_deposit`, `depositDueAt = now + 24ц`; SMS хоёуланд
+    - `cancelOrder(code)` хэрэглэгч (`awaiting_deposit` хүртэл) → SMS тогоочид
+    - Expiry: огноо эсвэл `depositDueAt` өнгөрвөл `expired` (`OrderEvent` actor=system); хуудсанд үлдсэн хугацаа
+    - Зэрэг "санал шинэчлэх ↔ зөвшөөрөх" — нэг нь л амжилттай
+  - Verify: integration (хуучин санал, зэрэг, 24 цагийн хил, огнооны хил), action тест
+  - Files: `src/modules/custom-order/{customer,expiry}.ts` + тест, `src/app/orders/[code]/*`
+  - Deps: O4, O5
 
----
+### Checkpoint B: Custom торт гараар
+- [ ] Бүх команд ногоон; dev дээр хэрэглэгч → тогооч → хэрэглэгч урсгал гараар; хэрэглэгч хянах
 
-## Phase 3
+## Phase 3: Бүтээгдэхүүн, чат, баталгаажуулалт
 
-- [x] **A6: CLI `admin:add` / `admin:remove`** — S
-  - Acceptance: имэйл эсвэл утсаар бүртгэлтэй хэрэглэгчийг admin болгох/хасах; сүүлийн admin-ыг хасахгүй; олдохгүй бол тайлбартай алдаа
-  - Verify: `scripts/cli-core.test.ts`
-  - Files: `scripts/cli-core.ts` + тест, `src/modules/identity/admin-seed.ts`
-  - Deps: —
+- [ ] **O7: Бэлэн бүтээгдэхүүний захиалга** — M
+  - Acceptance:
+    - `/b/<slug>` бүтээгдэхүүнд тоо (1–20) сонгох → "Захиалах" (нэг бэйкери); `createProductOrder` — зөвхөн `available`
+      бүтээгдэхүүн, серверийн үнэ, `OrderItem` snapshot, огноо ≥ өнөөдөр + max(`leadDays`), хүргэлтийн дүрэм O3-тай ижил
+    - Тогооч `acceptProducts` → шууд `awaiting_deposit` (+24ц), эсвэл `decline`; SMS
+  - Verify: integration (байхгүй/боломжгүй бүтээгдэхүүн, үнэ snapshot, leadDays, хүлээж авах), хуудсууд O4/O5-д бүтээгдэхүүний мөр
+  - Files: `src/modules/custom-order/products.ts` + тест, `src/app/b/[slug]/products.tsx`, `src/app/b/[slug]/order/*`, O4/O5 хуудсууд
+  - Deps: O6
 
-- [x] **A7: E2E journey + coverage gate** — S
-  - Acceptance: админ дараалал → батлах (SMS) → зураг нуух (нийт, `/media` 404) → түр хаах (404, SMS, эзний тууз) → дахин нээх; түүхэнд мөрүүд;
-    `src/modules/bakery-admin` coverage ≥ 85% босго
+- [ ] **O8: Захиалгын чат** — M
+  - Acceptance:
+    - `postMessage(viewer, code, body, images)` — ≤ 1000 тэмдэгт, зураг ≤ 3 (хувийн сан), rate limit 30/10 мин,
+      хаагдсанаас 7 хоногийн дараа татгалзана; засах/устгахгүй; SMS байхгүй
+    - Дэлгэрэнгүй хуудсуудад thread (хуучнаас шинэ), уншихад `OrderRead` шинэчлэгдэнэ; уншаагүй тоо `/orders`, inbox, самбарт
+  - Verify: integration (IDOR, урт, 7 хоног, уншаагүй тоо хоёр талд), чатын зураг `/media`-д 404, `/orders/media`-д оролцогчид 200
+  - Files: `src/modules/custom-order/chat.ts` + тест, `src/app/orders/[code]/*`, `src/app/dashboard/orders/[code]/*`
+  - Deps: O4, O5
+
+- [ ] **O9: E2E + coverage gate** — S
+  - Acceptance: spec-ийн E2E (тооцоолуур → хүсэлт зурагтай → тогооч SMS/inbox → чат хоёр тийш → өөр үнээр санал →
+    зөвшөөрөх → хоёул "Урьдчилгаа хүлээж байна"; бүтээгдэхүүний захиалга → хүлээж авах; бусдын захиалга 404; 375px);
+    `src/modules/custom-order/**` coverage ≥ 85% босго
   - Verify: `pnpm test:coverage && pnpm test:e2e && pnpm build`
-  - Files: `e2e/bakery-admin-journey.spec.ts`, `vitest.config.mts`
-  - Deps: A5, A6
+  - Files: `e2e/order-*.spec.ts`, `e2e/helpers.ts`, `vitest.config.mts`
+  - Deps: O6, O7, O8
 
 ### Checkpoint C: Complete
-- [x] SPEC-bakery-admin.md Success Criteria 1–8 (2026-11-18 шалгав):
-  1. 403 / `/login` — `actions.test.ts`, `e2e/access.spec.ts`, `e2e/admin-detail.spec.ts`
-  2. Хоёр дараалал, тоо, хайлт, шүүлт — `admin-list.test.ts`, `e2e/admin-queue.spec.ts`
-  3. Харснаас хойш өөрчилсөн бол татгалзана — `approve.test.ts`, `cli-core.test.ts`
-  4. Түр хаах / дахин нээх — `suspension.test.ts`, `decisions.test.ts`, `e2e/bakery-admin-journey.spec.ts`
-  5. Нуусан зураг нийтэд ба `/media`-д алга, буцааж гарна — `moderation-public.test.ts`, `media/route.test.ts`, journey E2E
-  6. Үйлдэл бүрт нэг audit мөр, rollback — `decisions.test.ts`, journey E2E-ийн түүх
-  7. `admin:add` / `admin:remove`, сүүлийн админ — `admin-seed.test.ts`, `cli-core.test.ts`
-  8. lint · typecheck · 356 unit · 31 E2E · build ногоон; `bakery-admin` coverage 100% (босго 85%)
-- [x] Хүнээр хянуулсан: хэрэглэгч баталсан (2026-11-18)
+- [ ] SPEC-custom-order.md Success Criteria 1–9 · бүх команд ногоон · хэрэглэгч батлах
