@@ -86,7 +86,7 @@ Spec: [SPEC-storefront.md](../SPEC-storefront.md) · Plan: [plan.md](plan.md)
   - Files: `src/modules/storefront/products.ts` + тест, `src/app/dashboard/storefront/products/*`, `src/app/b/[slug]/*`
   - Deps: S3
 
-- [ ] **S9: Хүргэлтийн тохиргоо** — S
+- [x] **S9: Хүргэлтийн тохиргоо** — S
   - Acceptance: очиж авах / хүргэх (тогтмол төлбөр, дүүргүүд); хоёулаа унтраалттай бол татгалзана; `getFulfillment`; нийтэд харагдана
   - Verify: integration + E2E
   - Files: `src/modules/storefront/fulfillment.ts` + тест, `src/app/dashboard/storefront/fulfillment/*`

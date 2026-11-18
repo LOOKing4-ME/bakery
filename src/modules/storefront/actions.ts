@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/modules/identity";
 import type { UploadError } from "@/lib/images/process";
+import { type FulfillmentError, saveFulfillment } from "./fulfillment";
 import {
   addGroup,
   addOption,
@@ -222,4 +223,31 @@ export async function deleteProductAction(form: FormData): Promise<void> {
   const bakeryId = await ownBakeryId();
   await deleteProduct(bakeryId, text(form, "id"));
   revalidatePath("/dashboard/storefront/products");
+}
+
+// ---------- Fulfillment ----------
+
+const FULFILLMENT_MESSAGES: Record<FulfillmentError, string> = {
+  INVALID_INPUT: "Хүргэлтийн төлбөр 0-ээс их бүхэл тоо байх ёстой.",
+  NONE_ENABLED: "Очиж авах эсвэл хүргэлтийн аль нэгийг асаана уу.",
+  NO_DISTRICTS: "Хүргэх дүүргээ дор хаяж нэгийг сонгоно уу.",
+};
+
+export type FulfillmentState = SettingsState & {
+  // What was submitted, so the form can show it again after React resets the form.
+  values?: { pickupEnabled: boolean; deliveryEnabled: boolean; deliveryFee: string; deliveryDistricts: string[] };
+};
+
+export async function saveFulfillmentAction(_prev: FulfillmentState, form: FormData): Promise<FulfillmentState> {
+  const bakeryId = await ownBakeryId();
+  const values = {
+    pickupEnabled: form.has("pickupEnabled"),
+    deliveryEnabled: form.has("deliveryEnabled"),
+    deliveryFee: text(form, "deliveryFee") || "0",
+    deliveryDistricts: form.getAll("deliveryDistricts").filter((v): v is string => typeof v === "string"),
+  };
+  const result = await saveFulfillment(bakeryId, values);
+  if (!result.ok) return { values, error: FULFILLMENT_MESSAGES[result.error], at: Date.now() };
+  revalidatePath("/dashboard/storefront/fulfillment");
+  return { values, saved: true, at: Date.now() };
 }

@@ -54,7 +54,7 @@ S4 quote logic ─────┘                                      ├→ S8
 ### Checkpoint B
 ### Phase 3: Бүтээгдэхүүн, хүргэлт, хайлт
 - [x] S8: Бэлэн бүтээгдэхүүн (CRUD + нийтэд)
-- [ ] S9: Хүргэлтийн тохиргоо + `getFulfillment`
+- [x] S9: Хүргэлтийн тохиргоо + `getFulfillment`
 - [ ] S10: Нүүр хуудасны жагсаалт + шүүлтүүр + хуудаслалт
 - [ ] S11: E2E journey + storefront coverage ≥ 85%
 

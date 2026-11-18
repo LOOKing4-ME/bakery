@@ -3,10 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { imageUrl } from "@/lib/images/store";
+import { formatMnt } from "@/lib/money";
 import { getCurrentUser } from "@/modules/identity";
 import type { EventType } from "@prisma/client";
 import {
   DISTRICTS,
+  DISTRICT_CODES,
   EVENT_TYPES,
   getBakeryForViewer,
   getPricingConfig,
@@ -123,6 +125,16 @@ export default async function BakeryPage({ params, searchParams }: Props) {
                 <dd>{bakery.address}</dd>
               </>
             )}
+            <dt className="text-stone-500">Хүргэлт</dt>
+            <dd data-testid="delivery-info">
+              {sf.deliveryEnabled
+                ? `${sf.deliveryFee > 0 ? formatMnt(sf.deliveryFee) : "Үнэгүй"} · ${DISTRICT_CODES.filter((d) =>
+                    sf.deliveryDistricts.includes(d),
+                  )
+                    .map((d) => DISTRICTS[d])
+                    .join(", ")}`
+                : "Хүргэлтгүй, зөвхөн очиж авна"}
+            </dd>
           </dl>
         </section>
 

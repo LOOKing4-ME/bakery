@@ -1,12 +1,13 @@
 // Public interface of the storefront module. Other modules and app routes import only from here.
 // Exception: the module's own client components import ./actions and ./labels directly.
-export { DISTRICTS, EVENT_TYPES } from "./labels";
+export { DISTRICTS, DISTRICT_CODES, EVENT_TYPES } from "./labels";
 export { getStorefrontProfile, type StorefrontSettings } from "./profile";
 export { getBakeryForViewer, getPublicBakery, type PublicBakery } from "./public";
 export { getPricingConfig, quoteCustomCake } from "./pricing";
 export { computeQuote, type PricingConfig, type Quote, type QuoteError, type Selection } from "./quote";
 export { PORTFOLIO_LIMIT, listPortfolio, portfolioEventTypes } from "./portfolio";
 export { PRODUCT_LIMITS, getProduct, listProducts } from "./products";
+export { getFulfillment, type Fulfillment } from "./fulfillment";
 export {
   removeBrandImageAction,
   addPortfolioAction,
@@ -14,6 +15,7 @@ export {
   addProductImagesAction,
   deleteProductAction,
   removeProductImageAction,
+  saveFulfillmentAction,
   updateProductAction,
   deletePortfolioAction,
   pricingAction,
