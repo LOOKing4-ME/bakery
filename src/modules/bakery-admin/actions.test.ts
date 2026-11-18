@@ -88,4 +88,37 @@ describe("bakery-admin actions", () => {
     expect(log.map((a) => a.action)).toEqual(["unsuspend", "suspend", "approve"]);
     expect(log[0].adminLabel).toBe("Туяа · tuyaa@example.mn");
   });
+
+  it("cover the remaining outcomes: re-verify, pending reopen, refusals, image toggles, phone-only admins", async () => {
+    const id = await pendingBakery();
+    const { user } = await createUser({ phone: "+97699887766", name: "Болд" });
+    await db.user.update({ where: { id: user.id }, data: { isAdmin: true, email: null } });
+    await signIn(user.id);
+
+    // Reopening a suspended shop whose profile is no longer complete sends it back to the queue, not open.
+    await actions.suspendAction({}, form({ slug: "act-admin", reason: "Шалгаж байна" }));
+    expect((await actions.approveAction({}, form({ slug: "act-admin", version: await version() }))).error).toContain("Түр хаагдсан");
+    const { address } = await db.bakery.update({ where: { id }, data: { address: null }, select: { address: true } });
+    expect(address).toBeNull();
+    expect((await actions.unsuspendAction({}, form({ slug: "act-admin" }))).notice).toContain("дараалалд");
+    await db.bakery.update({ where: { id }, data: { address: "БЗД, 26-р хороо" } });
+    expect((await actions.unsuspendAction({}, form({ slug: "act-admin" }))).error).toContain("төлөвт");
+    expect((await actions.suspendAction({}, form({ slug: "missing-shop", reason: "Шалгаж байна" }))).error).toContain("олдсонгүй");
+    // A form without fields reads as empty strings.
+    expect((await actions.suspendAction({}, new FormData())).error).toBeDefined();
+
+    // Approve, then a bank change is re-verified with a different notice.
+    await actions.approveAction({}, form({ slug: "act-admin", version: await version() }));
+    await db.bakery.update({ where: { id }, data: { bankVerified: false } });
+    expect((await actions.approveAction({}, form({ slug: "act-admin", version: await version() }))).notice).toContain("Данс баталгаажлаа");
+
+    // Hide and show a real image.
+    await db.portfolioItem.create({ data: { bakeryId: id, imageKey: "pf/a.webp", caption: "Хурим", eventType: "wedding" } });
+    expect((await actions.setImageHiddenAction({}, form({ slug: "act-admin", key: "pf/a.webp", hidden: "1" }))).notice).toContain("нуугдлаа");
+    expect((await actions.setImageHiddenAction({}, form({ slug: "act-admin", key: "pf/a.webp", hidden: "0" }))).notice).toContain("дахин харагдана");
+
+    const log = await listActions(id);
+    expect(log.map((a) => a.action)).toEqual(["unhide_image", "hide_image", "reverify_bank", "approve", "unsuspend", "suspend"]);
+    expect(log[0].adminLabel).toBe("Болд · +97699887766");
+  });
 });

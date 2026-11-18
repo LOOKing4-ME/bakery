@@ -12,10 +12,11 @@ export default defineConfig({
       provider: "v8",
       include: ["src/modules/**", "src/lib/**"],
       exclude: ["**/*.test.ts"],
-      // Spec gates (SPEC-identity.md, SPEC-storefront.md): each module stays at or above 85%.
+      // Spec gates (SPEC-identity.md, SPEC-storefront.md, SPEC-bakery-admin.md): each module stays at or above 85%.
       thresholds: {
         "src/modules/identity/**": { lines: 85, statements: 85, functions: 85, branches: 85 },
         "src/modules/storefront/**": { lines: 85, statements: 85, functions: 85, branches: 85 },
+        "src/modules/bakery-admin/**": { lines: 85, statements: 85, functions: 85, branches: 85 },
       },
     },
   },

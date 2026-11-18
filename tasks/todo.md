@@ -71,7 +71,7 @@ Spec: [SPEC-bakery-admin.md](../SPEC-bakery-admin.md) · Plan: [plan.md](plan.md
   - Files: `scripts/cli-core.ts` + тест, `src/modules/identity/admin-seed.ts`
   - Deps: —
 
-- [ ] **A7: E2E journey + coverage gate** — S
+- [x] **A7: E2E journey + coverage gate** — S
   - Acceptance: админ дараалал → батлах (SMS) → зураг нуух (нийт, `/media` 404) → түр хаах (404, SMS, эзний тууз) → дахин нээх; түүхэнд мөрүүд;
     `src/modules/bakery-admin` coverage ≥ 85% босго
   - Verify: `pnpm test:coverage && pnpm test:e2e && pnpm build`
