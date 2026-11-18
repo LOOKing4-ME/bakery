@@ -46,7 +46,7 @@ A6 CLI admin:add/remove (бие даасан) ───────┘
 - [x] A6: CLI `admin:add` / `admin:remove` (сүүлийн admin-ыг хамгаална)
 - [x] A7: E2E journey + `bakery-admin` coverage ≥ 85%
 
-### Checkpoint C: Complete
+### Checkpoint C: Complete — шалгуур 1–8 хангагдсан (2026-11-18), хэрэглэгч баталсан
 
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |

@@ -79,4 +79,13 @@ Spec: [SPEC-bakery-admin.md](../SPEC-bakery-admin.md) · Plan: [plan.md](plan.md
   - Deps: A5, A6
 
 ### Checkpoint C: Complete
-- [ ] SPEC-bakery-admin.md Success Criteria 1–8 · бүх команд ногоон · хүнээр хянуулах
+- [x] SPEC-bakery-admin.md Success Criteria 1–8 (2026-11-18 шалгав):
+  1. 403 / `/login` — `actions.test.ts`, `e2e/access.spec.ts`, `e2e/admin-detail.spec.ts`
+  2. Хоёр дараалал, тоо, хайлт, шүүлт — `admin-list.test.ts`, `e2e/admin-queue.spec.ts`
+  3. Харснаас хойш өөрчилсөн бол татгалзана — `approve.test.ts`, `cli-core.test.ts`
+  4. Түр хаах / дахин нээх — `suspension.test.ts`, `decisions.test.ts`, `e2e/bakery-admin-journey.spec.ts`
+  5. Нуусан зураг нийтэд ба `/media`-д алга, буцааж гарна — `moderation-public.test.ts`, `media/route.test.ts`, journey E2E
+  6. Үйлдэл бүрт нэг audit мөр, rollback — `decisions.test.ts`, journey E2E-ийн түүх
+  7. `admin:add` / `admin:remove`, сүүлийн админ — `admin-seed.test.ts`, `cli-core.test.ts`
+  8. lint · typecheck · 356 unit · 31 E2E · build ногоон; `bakery-admin` coverage 100% (босго 85%)
+- [x] Хүнээр хянуулсан: хэрэглэгч баталсан (2026-11-18)
