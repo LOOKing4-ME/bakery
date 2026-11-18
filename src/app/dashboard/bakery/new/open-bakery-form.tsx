@@ -69,7 +69,7 @@ export function OpenBakeryForm({ defaultPhone }: { defaultPhone: string }) {
         />
       </label>
 
-      <SubmitButton pending={pending}>{pending ? "Нээж байна…" : "Бэйкер нээх"}</SubmitButton>
+      <SubmitButton pending={pending}>{pending ? "Нээж байна…" : "Бэйкери нээх"}</SubmitButton>
     </form>
   );
 }

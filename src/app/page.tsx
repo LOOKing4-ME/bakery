@@ -39,7 +39,7 @@ export default async function Home({ searchParams }: Props) {
         {user ? (
           <form action={logoutAction} className="flex flex-wrap items-center justify-end gap-3 text-sm">
             <Link href="/dashboard" className="rounded-lg px-3 py-1.5 font-medium text-amber-800 hover:bg-amber-50">
-              {user.bakeryId ? "Миний бэйкер" : "Бэйкер нээх"}
+              {user.bakeryId ? "Миний бэйкери" : "Бэйкери нээх"}
             </Link>
             <span data-testid="current-user">{user.name}</span>
             <button type="submit" className="rounded-lg border border-stone-300 px-3 py-1.5 hover:bg-stone-100">
@@ -59,7 +59,7 @@ export default async function Home({ searchParams }: Props) {
       </header>
 
       <h1 className="text-3xl font-semibold">Арга хэмжээндээ тохирсон тортоо захиалаарай</h1>
-      <p className="mt-2 text-stone-600">Улаанбаатарын боовчдоос сонгож, тортныхоо үнийг шууд тооцоолоорой.</p>
+      <p className="mt-2 text-stone-600">Улаанбаатарын тогоочдоос сонгож, тортныхоо үнийг шууд тооцоолоорой.</p>
 
       {/* A plain GET form: filters work without JavaScript and the URL can be shared. */}
       <form method="get" action="/" className="mt-6 flex flex-wrap items-end gap-3" aria-label="Шүүлтүүр">
@@ -96,12 +96,12 @@ export default async function Home({ searchParams }: Props) {
       </form>
 
       <p className="mt-6 text-sm text-stone-600" data-testid="result-count">
-        {result.total} бэйкер
+        {result.total} бэйкери
       </p>
 
       {result.items.length === 0 ? (
         <p className="mt-4 rounded-lg bg-stone-100 p-6 text-center text-stone-600">
-          {filtered ? "Энэ шүүлтүүрт тохирох бэйкер одоогоор алга." : "Боовчид удахгүй энд дэлгүүрээ нээнэ."}
+          {filtered ? "Энэ шүүлтүүрт тохирох бэйкери одоогоор алга." : "Тогоочид удахгүй энд дэлгүүрээ нээнэ."}
         </p>
       ) : (
         <ul className="mt-3 grid gap-3 sm:grid-cols-2">

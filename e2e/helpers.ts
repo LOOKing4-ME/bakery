@@ -48,7 +48,7 @@ export async function openBakery(page: Page, name = "Сайхан Бялуу") {
   await page.goto("/dashboard/bakery/new");
   await page.getByLabel("Бэйкерийн нэр").fill(name);
   await page.getByLabel("Дэлгүүрийн хаяг").fill(slug);
-  await page.getByRole("button", { name: "Бэйкер нээх" }).click();
+  await page.getByRole("button", { name: "Бэйкери нээх" }).click();
   await expect(page.getByTestId("bakery-status")).toHaveText("Ноорог");
   return slug;
 }

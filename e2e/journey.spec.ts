@@ -4,7 +4,7 @@ import { openBakery, registerUser } from "./helpers";
 
 /** SPEC-identity success criteria end to end: verified sign-up → bakery → profile → admin approval. */
 test("a new user opens a bakery that an admin approves", async ({ page }) => {
-  await registerUser(page, { name: "Боовчин Номин" });
+  await registerUser(page, { name: "Тогооч Номин" });
   const slug = await openBakery(page, "Номины Бялуу");
 
   await page.getByRole("link", { name: "Бөглөх" }).click();

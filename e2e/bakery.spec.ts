@@ -4,9 +4,9 @@ import { registerUser } from "./helpers";
 const uniqueSuffix = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
 
 test("a customer opens a draft bakery and becomes a baker", async ({ page }) => {
-  const user = await registerUser(page, { name: "Боовчин Сараа" });
+  const user = await registerUser(page, { name: "Тогооч Сараа" });
 
-  await page.getByRole("link", { name: "Бэйкер нээх" }).click();
+  await page.getByRole("link", { name: "Бэйкери нээх" }).click();
   await expect(page).toHaveURL("/dashboard/bakery/new");
   await expect(page.getByLabel("Холбоо барих утас")).toHaveValue(user.e164);
 
@@ -16,7 +16,7 @@ test("a customer opens a draft bakery and becomes a baker", async ({ page }) => 
 
   const slug = `saikhan-${uniqueSuffix()}`;
   await page.getByLabel("Дэлгүүрийн хаяг").fill(slug);
-  await page.getByRole("button", { name: "Бэйкер нээх" }).click();
+  await page.getByRole("button", { name: "Бэйкери нээх" }).click();
 
   await expect(page).toHaveURL("/dashboard");
   await expect(page.getByTestId("bakery-name")).toHaveText("Сайхан Бялуу");
@@ -27,7 +27,7 @@ test("a customer opens a draft bakery and becomes a baker", async ({ page }) => 
   await page.goto("/dashboard/bakery/new");
   await expect(page).toHaveURL("/dashboard");
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Миний бэйкер" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Миний бэйкери" })).toBeVisible();
 });
 
 test("taken and reserved addresses are refused with the typed values kept", async ({ page, browser }) => {
@@ -36,7 +36,7 @@ test("taken and reserved addresses are refused with the typed values kept", asyn
   await page.goto("/dashboard/bakery/new");
   await page.getByLabel("Бэйкерийн нэр").fill("Анхны");
   await page.getByLabel("Дэлгүүрийн хаяг").fill(slug);
-  await page.getByRole("button", { name: "Бэйкер нээх" }).click();
+  await page.getByRole("button", { name: "Бэйкери нээх" }).click();
   await expect(page).toHaveURL("/dashboard");
 
   const other = await newClient(browser);
@@ -46,12 +46,12 @@ test("taken and reserved addresses are refused with the typed values kept", asyn
   await expect(tab).toHaveURL("/dashboard/bakery/new");
   await tab.getByLabel("Бэйкерийн нэр").fill("Хоёр дахь");
   await tab.getByLabel("Дэлгүүрийн хаяг").fill(slug);
-  await tab.getByRole("button", { name: "Бэйкер нээх" }).click();
-  await expect(tab.getByTestId("form-error")).toContainText("өөр бэйкер ашиглаж");
+  await tab.getByRole("button", { name: "Бэйкери нээх" }).click();
+  await expect(tab.getByTestId("form-error")).toContainText("өөр бэйкери ашиглаж");
   await expect(tab.getByLabel("Бэйкерийн нэр")).toHaveValue("Хоёр дахь");
 
   await tab.getByLabel("Дэлгүүрийн хаяг").fill("admin");
-  await tab.getByRole("button", { name: "Бэйкер нээх" }).click();
+  await tab.getByRole("button", { name: "Бэйкери нээх" }).click();
   await expect(tab.getByTestId("form-error")).toContainText("ашиглах боломжгүй");
   await other.close();
 });

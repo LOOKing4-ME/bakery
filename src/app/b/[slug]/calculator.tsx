@@ -121,7 +121,7 @@ export function Calculator({ config }: { config: PricingConfig }) {
             </span>
           </p>
           <p className="mt-2 text-xs text-stone-500">
-            Эцсийн үнийг боовчин таны загвар, хүсэлтийг харж санал болгоно.
+            Эцсийн үнийг тогооч таны загвар, хүсэлтийг харж санал болгоно.
             {quote.value.minLeadDays > 0 && ` Хамгийн багадаа ${quote.value.minLeadDays} хоногийн өмнө захиална уу.`}
           </p>
         </div>

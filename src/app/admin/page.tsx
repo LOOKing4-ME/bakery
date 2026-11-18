@@ -14,7 +14,7 @@ const STATUS: Record<BakeryStatus, { label: string; className: string }> = {
 const TABS: { key: AdminQueue | "all"; label: string }[] = [
   { key: "review", label: "Шалгах" },
   { key: "reverify", label: "Данс дахин шалгах" },
-  { key: "all", label: "Бүх бэйкер" },
+  { key: "all", label: "Бүх бэйкери" },
 ];
 
 type Props = { searchParams: Promise<{ tab?: string; status?: string; q?: string; page?: string }> };
@@ -105,14 +105,14 @@ export default async function AdminPage({ searchParams }: Props) {
       {tab !== "all" && (
         <p className="mt-4 text-sm text-stone-600">
           {tab === "review"
-            ? "Профайлаа бөглөсөн, шалгалт хүлээж буй бэйкерүүд. Эрт ирсэн нь эхэнд."
-            : "Нээлттэй боловч дансаа сольсон бэйкерүүд. Шилжүүлэг хийхээс өмнө шалгана."}
+            ? "Профайлаа бөглөсөн, шалгалт хүлээж буй бэйкериуд. Эрт ирсэн нь эхэнд."
+            : "Нээлттэй боловч дансаа сольсон бэйкериуд. Шилжүүлэг хийхээс өмнө шалгана."}
         </p>
       )}
 
       {result.items.length === 0 ? (
         <p className="mt-6 rounded-lg bg-stone-100 p-6 text-center text-stone-600" data-testid="empty">
-          Энд одоогоор бэйкер алга.
+          Энд одоогоор бэйкери алга.
         </p>
       ) : (
         <ul className="mt-4 divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">

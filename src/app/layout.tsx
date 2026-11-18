@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Бэйкерийн захиалга",
-  description: "Арга хэмжээндээ зориулсан custom тортыг боовчноос шууд захиалаарай",
+  description: "Арга хэмжээндээ зориулсан custom тортыг тогоочоос шууд захиалаарай",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

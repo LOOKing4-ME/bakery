@@ -7,7 +7,7 @@ import { type Admin, adminApprove, adminSetImageHidden, adminSuspend, adminUnsus
 export type AdminState = { error?: string; notice?: string; at?: number };
 
 const MESSAGES: Record<ApproveError | SuspendError, string> = {
-  NOT_FOUND: "Бэйкер олдсонгүй.",
+  NOT_FOUND: "Бэйкери олдсонгүй.",
   INCOMPLETE: "Профайл бүрэн бөглөгдөөгүй тул батлах боломжгүй.",
   SUSPENDED: "Түр хаагдсан бэйкерийг батлахгүй — эхлээд дахин нээнэ үү.",
   ALREADY_APPROVED: "Аль хэдийн батлагдсан, данс баталгаажсан байна.",

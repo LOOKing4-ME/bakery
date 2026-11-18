@@ -30,7 +30,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <p className="text-sm text-stone-500">Боовчны самбар</p>
+      <p className="text-sm text-stone-500">Тогоочийн самбар</p>
       <div className="mt-1 flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold" data-testid="bakery-name">
           {bakery.name}

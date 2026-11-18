@@ -136,8 +136,8 @@ const BAKERY_MESSAGES = {
   INVALID_PHONE: MESSAGES.INVALID_PHONE,
   INVALID_SLUG: "Хаяг 3-40 тэмдэгт, зөвхөн латин жижиг үсэг, тоо, зураас (-) байна.",
   SLUG_RESERVED: "Энэ хаягийг ашиглах боломжгүй. Өөр хаяг сонгоно уу.",
-  SLUG_TAKEN: "Энэ хаягийг өөр бэйкер ашиглаж байна.",
-  ALREADY_OWNER: "Та аль хэдийн бэйкер нээсэн байна.",
+  SLUG_TAKEN: "Энэ хаягийг өөр бэйкери ашиглаж байна.",
+  ALREADY_OWNER: "Та аль хэдийн бэйкери нээсэн байна.",
 } as const;
 
 export async function openBakeryAction(_prev: OpenBakeryState, form: FormData): Promise<OpenBakeryState> {
@@ -160,7 +160,7 @@ export type ProfileState = {
 };
 
 const PROFILE_MESSAGES = {
-  NO_BAKERY: "Эхлээд бэйкер нээнэ үү.",
+  NO_BAKERY: "Эхлээд бэйкери нээнэ үү.",
   INVALID_INPUT: "Бүх талбарыг бөглөнө үү (хаяг дор хаяж 5 тэмдэгт).",
   INVALID_REGISTER_NO: "Регистрийн дугаар буруу байна: хувь хүн бол 2 үсэг + 8 тоо (УБ12345678), ХХК бол 7 тоо.",
   INVALID_ACCOUNT: "Дансны дугаар буруу байна: 8-16 оронтой дансны дугаар эсвэл MN-ээр эхэлсэн IBAN оруулна уу.",

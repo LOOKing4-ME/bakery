@@ -46,7 +46,7 @@ const STATUS: Record<string, string> = {
 
 function printReview(r: BakeryReview, io: CliIO) {
   const rows: [string, string | null][] = [
-    ["Бэйкер", `${r.name} (/b/${r.slug})`],
+    ["Бэйкери", `${r.name} (/b/${r.slug})`],
     ["Төлөв", STATUS[r.status] ?? r.status],
     ["Эзний утас", r.ownerPhone],
     ["Хаяг", r.address],
@@ -61,10 +61,10 @@ function printReview(r: BakeryReview, io: CliIO) {
 }
 
 const MESSAGES = {
-  NOT_FOUND: "Ийм хаягтай бэйкер олдсонгүй.",
+  NOT_FOUND: "Ийм хаягтай бэйкери олдсонгүй.",
   INCOMPLETE: "Профайл бүрэн бөглөгдөөгүй тул батлах боломжгүй.",
-  SUSPENDED: "Бэйкер түр хаагдсан байна. Батлахаас өмнө шалтгааныг шийднэ үү.",
-  ALREADY_APPROVED: "Бэйкер аль хэдийн батлагдсан, данс баталгаажсан байна.",
+  SUSPENDED: "Бэйкери түр хаагдсан байна. Батлахаас өмнө шалтгааныг шийднэ үү.",
+  ALREADY_APPROVED: "Бэйкери аль хэдийн батлагдсан, данс баталгаажсан байна.",
   CHANGED_SINCE_REVIEW: "Таныг харах хооронд эзэн мэдээллээ өөрчилсөн байна. Дахин ажиллуулж шалгана уу.",
 } as const;
 
