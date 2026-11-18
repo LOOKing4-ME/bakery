@@ -36,7 +36,7 @@ Spec: [SPEC-bakery-admin.md](../SPEC-bakery-admin.md) · Plan: [plan.md](plan.md
 
 ## Phase 2: Админ модуль ба хуудсууд
 
-- [ ] **A3: bakery-admin — audit + action-ууд** — M
+- [x] **A3: bakery-admin — audit + action-ууд** — M
   - Acceptance:
     - `AdminAction` хүснэгт; `approve`, `reverifyBank`, `suspend`, `unsuspend`, `hideImage`, `unhideImage` — тус бүр нэг транзакцид үйлдэл + audit
     - Audit мөр засагдах/устгагдах замгүй; `listActions(bakeryId)` шинэ нь эхэнд

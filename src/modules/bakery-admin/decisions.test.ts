@@ -1,0 +1,115 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { db } from "@/lib/db";
+import { memorySms } from "@/lib/sms";
+import { resetDatabase } from "../../../test/db";
+import { createUser } from "../../../test/factories";
+import { reviewBakery } from "../identity/approve";
+import { openBakery } from "../identity/bakery";
+import { saveBakeryProfile } from "../identity/bakery-profile";
+import { type Admin, adminApprove, adminSetImageHidden, adminSuspend, adminUnsuspend, listActions } from "./decisions";
+
+const profile = {
+  address: "БЗД, 26-р хороо",
+  legalType: "individual",
+  registerNo: "УБ12345678",
+  bank: "khan",
+  accountNumber: "5012345678",
+  accountHolder: "Бат Болд",
+};
+
+let admin: Admin;
+
+async function pendingBakery(slug = "adm-shop") {
+  const { user } = await createUser({ phone: "+97699110000" });
+  const r = await openBakery(user.id, { name: "Сайхан", slug, phone: "88110000" });
+  if (!r.ok) throw new Error(r.error);
+  await saveBakeryProfile(user.id, profile);
+  return { id: r.value.id, owner: user };
+}
+
+const version = async (slug: string) => {
+  const r = await reviewBakery(slug);
+  if (!r.ok) throw new Error(r.error);
+  return r.value.reviewedVersion;
+};
+
+beforeEach(async () => {
+  await resetDatabase();
+  memorySms.clear();
+  const { user } = await createUser({ email: "admin@example.mn", phone: null, name: "Админ Туяа" });
+  await db.user.update({ where: { id: user.id }, data: { isAdmin: true } });
+  admin = { id: user.id, label: "Админ Туяа" };
+});
+
+describe("admin decisions", () => {
+  it("approve: opens the shop, logs it, texts the owner", async () => {
+    const { id } = await pendingBakery();
+    expect(await adminApprove(admin, "adm-shop", await version("adm-shop"))).toEqual({ ok: true, value: { opened: true } });
+    expect((await db.bakery.findUniqueOrThrow({ where: { id } })).status).toBe("approved");
+    expect((await listActions(id)).map((a) => [a.action, a.adminLabel])).toEqual([["approve", "Админ Туяа"]]);
+    expect(memorySms.sent).toEqual([expect.objectContaining({ to: "+97699110000", text: expect.stringContaining("нээгдлээ") })]);
+  });
+
+  it("re-verifying bank details is logged as such, without an SMS", async () => {
+    const { id, owner } = await pendingBakery();
+    await adminApprove(admin, "adm-shop", await version("adm-shop"));
+    await saveBakeryProfile(owner.id, { ...profile, accountNumber: "9988776655" });
+    memorySms.clear();
+    expect(await adminApprove(admin, "adm-shop", await version("adm-shop"))).toEqual({ ok: true, value: { opened: false } });
+    expect((await listActions(id)).map((a) => a.action)).toEqual(["reverify_bank", "approve"]);
+    expect(memorySms.sent).toEqual([]);
+  });
+
+  it("a refused decision writes no audit row and sends nothing", async () => {
+    const { id, owner } = await pendingBakery();
+    const stale = await version("adm-shop");
+    await new Promise((r) => setTimeout(r, 5));
+    await saveBakeryProfile(owner.id, { ...profile, accountHolder: "Өөр Хүн" });
+    expect(await adminApprove(admin, "adm-shop", stale)).toEqual({ ok: false, error: "CHANGED_SINCE_REVIEW" });
+    expect(await adminSuspend(admin, "adm-shop", "x")).toEqual({ ok: false, error: "INVALID_REASON" });
+    expect(await listActions(id)).toEqual([]);
+    expect(memorySms.sent).toEqual([]);
+  });
+
+  it("if the audit row cannot be written, the decision is rolled back", async () => {
+    const { id } = await pendingBakery();
+    const ghost = { id: "no-such-admin", label: "?" };
+    await expect(adminSuspend(ghost, "adm-shop", "Шалтгаан байна")).rejects.toThrow();
+    expect((await db.bakery.findUniqueOrThrow({ where: { id } })).status).toBe("pending");
+    expect(memorySms.sent).toEqual([]);
+  });
+
+  it("suspend and unsuspend: reason logged, owner texted both times", async () => {
+    const { id } = await pendingBakery();
+    await adminApprove(admin, "adm-shop", await version("adm-shop"));
+    memorySms.clear();
+
+    expect(await adminSuspend(admin, "adm-shop", "Зохисгүй зураг")).toEqual({ ok: true, value: undefined });
+    expect(memorySms.sent[0].text).toContain("Шалтгаан: Зохисгүй зураг");
+    expect(await adminUnsuspend(admin, "adm-shop")).toEqual({ ok: true, value: { status: "approved" } });
+    expect(memorySms.sent[1].text).toContain("нээгдлээ");
+
+    const actions = await listActions(id);
+    expect(actions.map((a) => [a.action, a.reason])).toEqual([
+      ["unsuspend", null],
+      ["suspend", "Зохисгүй зураг"],
+      ["approve", null],
+    ]);
+  });
+
+  it("hiding images is logged with the key; repeating it is not", async () => {
+    const { id } = await pendingBakery();
+    const key = "k".repeat(22) + ".webp";
+    await db.storefrontProfile.create({ data: { bakeryId: id, logoKey: key } });
+
+    expect(await adminSetImageHidden(admin, "adm-shop", key, true)).toEqual({ ok: true, value: { changed: true } });
+    expect(await adminSetImageHidden(admin, "adm-shop", key, true)).toEqual({ ok: true, value: { changed: false } });
+    expect(await adminSetImageHidden(admin, "adm-shop", key, false)).toEqual({ ok: true, value: { changed: true } });
+    expect((await listActions(id)).map((a) => [a.action, a.detail])).toEqual([
+      ["unhide_image", key],
+      ["hide_image", key],
+    ]);
+    expect(await adminSetImageHidden(admin, "nope", key, true)).toEqual({ ok: false, error: "NOT_FOUND" });
+    expect(await adminSetImageHidden(admin, "adm-shop", "other.webp", true)).toEqual({ ok: false, error: "NOT_FOUND" });
+  });
+});

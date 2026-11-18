@@ -5,6 +5,7 @@ import { type Result, err, ok } from "@/lib/result";
 import { isProfileComplete } from "./bakery-profile";
 
 export type BakeryReview = {
+  id: string;
   slug: string;
   name: string;
   status: BakeryStatus;
@@ -26,6 +27,7 @@ export async function reviewBakery(slug: string): Promise<Result<BakeryReview, "
   const b = await db.bakery.findUnique({ where: { slug }, include: { owner: { select: { phone: true } } } });
   if (!b) return err("NOT_FOUND");
   return ok({
+    id: b.id,
     slug: b.slug,
     name: b.name,
     status: b.status,
