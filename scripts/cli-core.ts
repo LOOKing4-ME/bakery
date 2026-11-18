@@ -1,7 +1,8 @@
-// Admin CLI (V1 stand-in for the platform-admin web UI). Imports identity internals directly:
+// Admin CLI (fallback next to the bakery-admin web UI). Imports identity internals directly:
 // the module's index also exports server-only code that cannot load outside Next.
 import { approveBakery, type BakeryReview, reviewBakery } from "@/modules/identity/approve";
 import { BANKS, type BankCode } from "@/modules/identity/legal";
+import { notifyBakeryOpened } from "@/modules/identity/notices";
 
 export type CliIO = {
   print: (line: string) => void;
@@ -76,5 +77,6 @@ export async function runCli(args: string[], io: CliIO): Promise<number> {
     return 1;
   }
   io.print("Батлагдлаа: дэлгүүр нээлттэй, данс баталгаажсан.");
+  if (result.value.opened && (await notifyBakeryOpened(result.value.bakeryId))) io.print("Эзэнд SMS илгээлээ.");
   return 0;
 }

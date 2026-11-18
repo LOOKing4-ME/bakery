@@ -58,7 +58,7 @@ describe("approveBakery", () => {
 
   it("approves a pending bakery and verifies its bank details", async () => {
     const { slug } = await bakery();
-    expect(await approveBakery(slug)).toEqual({ ok: true, value: { status: "approved", bankVerified: true } });
+    expect(await approveBakery(slug)).toMatchObject({ ok: true, value: { status: "approved", bankVerified: true, opened: true } });
     expect(await db.bakery.findUniqueOrThrow({ where: { slug } })).toMatchObject({
       status: "approved",
       bankVerified: true,
@@ -76,7 +76,7 @@ describe("approveBakery", () => {
     await approveBakery(slug);
     await saveBakeryProfile(user.id, { ...profile, accountNumber: "9988776655" });
     expect((await db.bakery.findUniqueOrThrow({ where: { slug } })).bankVerified).toBe(false);
-    expect(await approveBakery(slug)).toEqual({ ok: true, value: { status: "approved", bankVerified: true } });
+    expect(await approveBakery(slug)).toMatchObject({ ok: true, value: { status: "approved", bankVerified: true, opened: false } });
   });
 
   it("refuses when the owner changed the details after the admin reviewed them", async () => {

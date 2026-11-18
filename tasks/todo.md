@@ -7,10 +7,11 @@ Spec: [SPEC-bakery-admin.md](../SPEC-bakery-admin.md) · Plan: [plan.md](plan.md
 
 ## Phase 1: Суурь интерфэйсүүд
 
-- [ ] **A1: identity — түр хаах / дахин нээх / жагсаалт** — M
+- [x] **A1: identity — түр хаах / дахин нээх / жагсаалт** — M
   - Acceptance:
     - `Bakery.suspendedReason`; `suspendBakery(slug, reason, tx?)` (5–500 тэмдэгт; `approved`/`pending` → `suspended`),
       `unsuspendBakery(slug, tx?)` (профайл бүрэн → `approved`, эс бөгөөс `pending`; шалтгаан арилна)
+    - Тэмдэглэл: `getSuspension` тусдаа хэрэггүй болсон — эзний самбар `getOwnedBakery`-ийн `suspendedReason`-ийг уншина
     - `listBakeriesForAdmin({ status?, q?, queue?: "review" | "reverify", page })` — 20-оор, хайлт нэр/slug
     - `approveBakery`-д `tx` нэмэх; батлах/дахин нээх/түр хаах SMS-ийг транзакцийн дараа илгээх туслах
     - Эзний самбарт түр хаагдсан тууз + шалтгаан

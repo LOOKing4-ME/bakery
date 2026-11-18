@@ -7,6 +7,11 @@ export { getOwnedBakery } from "./bakery";
 export { isProfileComplete } from "./bakery-profile";
 /** Spec boundary: only the payments module may call this. */
 export { getBakeryPayoutAccount, type PayoutAccount } from "./payout-account";
+// Admin (bakery-admin module): review, decisions and owner notices.
+export { approveBakery, reviewBakery, type ApproveError, type BakeryReview } from "./approve";
+export { suspendBakery, unsuspendBakery, type SuspendError } from "./suspension";
+export { notifyBakeryOpened, notifyBakerySuspended } from "./notices";
+export { ADMIN_PAGE_SIZE, adminQueueCounts, listBakeriesForAdmin, type AdminBakeryRow, type AdminQueue } from "./admin-list";
 export { BANKS, type BankCode, type LegalType } from "./legal";
 export {
   forgotPasswordAction,

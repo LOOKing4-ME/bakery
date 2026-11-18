@@ -1,5 +1,6 @@
 import type { BakeryStatus } from "@prisma/client";
 import { db } from "@/lib/db";
+import type { DbClient } from "@/lib/db-client";
 import { type Result, err, ok } from "@/lib/result";
 import { isProfileComplete } from "./bakery-profile";
 
@@ -50,8 +51,9 @@ export type ApproveError = "NOT_FOUND" | "INCOMPLETE" | "SUSPENDED" | "ALREADY_A
 export async function approveBakery(
   slug: string,
   reviewedVersion?: Date,
-): Promise<Result<{ status: "approved"; bankVerified: true }, ApproveError>> {
-  const b = await db.bakery.findUnique({ where: { slug } });
+  tx: DbClient = db,
+): Promise<Result<{ status: "approved"; bankVerified: true; bakeryId: string; opened: boolean }, ApproveError>> {
+  const b = await tx.bakery.findUnique({ where: { slug } });
   if (!b) return err("NOT_FOUND");
   if (b.status === "suspended") return err("SUSPENDED");
   if (!isProfileComplete(b)) return err("INCOMPLETE");
@@ -59,10 +61,11 @@ export async function approveBakery(
 
   // Approve exactly the version the admin reviewed: the owner may be editing at the same time.
   const version = reviewedVersion ?? b.updatedAt;
-  const updated = await db.bakery.updateMany({
+  const updated = await tx.bakery.updateMany({
     where: { id: b.id, updatedAt: version },
     data: { status: "approved", bankVerified: true },
   });
   if (updated.count !== 1) return err("CHANGED_SINCE_REVIEW");
-  return ok({ status: "approved", bankVerified: true });
+  // `opened`: the shop just became public (worth telling the owner), as opposed to a bank re-check.
+  return ok({ status: "approved", bankVerified: true, bakeryId: b.id, opened: b.status !== "approved" });
 }

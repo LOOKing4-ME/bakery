@@ -2,7 +2,7 @@
 
 Source spec: [SPEC-bakery-admin.md](../SPEC-bakery-admin.md) · Module map: [CAPABILITY-MAP.md](../CAPABILITY-MAP.md)
 Өмнөх модулиуд: [identity](identity/plan.md), [storefront](storefront/plan.md) (дууссан)
-Статус: proposed
+Статус: approved (2026-11-18)
 
 ## Overview
 `/admin` вэб хэсэг: шалгах дараалал, бэйкерийн дэлгэрэнгүй, батлах / данс дахин баталгаажуулах, түр хаах (шалтгаан + SMS),
@@ -32,7 +32,7 @@ A6 CLI admin:add/remove (бие даасан) ───────┘
 Дэлгэрэнгүй: [tasks/todo.md](todo.md)
 
 ### Phase 1: Суурь интерфэйсүүд
-- [ ] A1: identity — түр хаах / дахин нээх / админ жагсаалт + SMS + эзний самбарын тууз
+- [x] A1: identity — түр хаах / дахин нээх / админ жагсаалт + SMS + эзний самбарын тууз
 - [ ] A2: storefront — зураг нуух (`HiddenImage`), нийтийн query ба `/media` шүүлт, эзэнд тэмдэг
 
 ### Checkpoint A

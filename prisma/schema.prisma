@@ -83,21 +83,22 @@ model Bakery {
   status  BakeryStatus @default(draft)
 
   // Profile (step 2). All required before the bakery can leave draft.
-  address       String?
-  legalType     LegalType?
-  registerNo    String?
-  bank          BankCode?
-  accountNoEnc  String? // AES-256-GCM (src/lib/crypto.ts); plaintext is never stored
-  accountLast4  String? // for display only
-  accountHolder String?
-  bankVerified  Boolean            @default(false) // set by an admin; reset whenever bank details change
-  createdAt     DateTime           @default(now())
-  updatedAt     DateTime           @updatedAt
-  storefront    StorefrontProfile?
-  cakeSizes     CakeSize[]
-  optionGroups  OptionGroup[]
-  portfolio     PortfolioItem[]
-  products      Product[]
+  address         String?
+  legalType       LegalType?
+  registerNo      String?
+  bank            BankCode?
+  accountNoEnc    String? // AES-256-GCM (src/lib/crypto.ts); plaintext is never stored
+  accountLast4    String? // for display only
+  accountHolder   String?
+  bankVerified    Boolean            @default(false) // set by an admin; reset whenever bank details change
+  suspendedReason String? // shown to the owner while suspended; cleared on reopening
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  storefront      StorefrontProfile?
+  cakeSizes       CakeSize[]
+  optionGroups    OptionGroup[]
+  portfolio       PortfolioItem[]
+  products        Product[]
 }
 
 enum LegalType {

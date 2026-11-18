@@ -47,7 +47,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           Мэдээлэл хадгалагдлаа.
         </p>
       )}
-      <p className="mt-6 rounded-lg border border-stone-200 bg-white p-4 text-stone-700">{status.note}</p>
+      {bakery.status === "suspended" && bakery.suspendedReason ? (
+        <div role="alert" data-testid="suspended-banner" className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-red-900">
+          <p className="font-medium">Таны дэлгүүр түр хаагдсан байна. Үйлчлүүлэгчид харах боломжгүй.</p>
+          <p className="mt-1 text-sm">Шалтгаан: {bakery.suspendedReason}</p>
+          <p className="mt-1 text-sm">Засварласны дараа админтай холбогдоно уу.</p>
+        </div>
+      ) : (
+        <p className="mt-6 rounded-lg border border-stone-200 bg-white p-4 text-stone-700">{status.note}</p>
+      )}
 
       <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
