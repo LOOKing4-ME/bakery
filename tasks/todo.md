@@ -45,7 +45,7 @@ Spec: [SPEC-bakery-admin.md](../SPEC-bakery-admin.md) · Plan: [plan.md](plan.md
   - Files: `src/modules/bakery-admin/{audit,actions,index}.ts` + тест, `prisma/schema.prisma`
   - Deps: A1, A2
 
-- [ ] **A4: `/admin` дараалал** — S
+- [x] **A4: `/admin` дараалал** — S
   - Acceptance: "Шалгах" ба "Данс дахин шалгах" хэсэг тоотой; бүх бэйкер — төлвийн шүүлт, хайлт, хуудаслалт (GET маягт)
   - Verify: E2E
   - Files: `src/app/admin/page.tsx`

@@ -38,7 +38,7 @@ A6 CLI admin:add/remove (бие даасан) ───────┘
 ### Checkpoint A
 ### Phase 2: Админ модуль ба хуудсууд
 - [x] A3: bakery-admin — `AdminAction` audit + админ action-ууд (транзакцтай)
-- [ ] A4: `/admin` дараалал, хайлт, төлвийн шүүлт, хуудаслалт
+- [x] A4: `/admin` дараалал, хайлт, төлвийн шүүлт, хуудаслалт
 - [ ] A5: `/admin/bakeries/<slug>` дэлгэрэнгүй, үйлдлүүд, зургууд, түүх
 
 ### Checkpoint B
