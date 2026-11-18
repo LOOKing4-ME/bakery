@@ -17,6 +17,7 @@ const DEFAULTS: StorefrontSettings = {
   logoKey: null,
   coverKey: null,
   minLeadDays: 1,
+  depositPercent: 50,
   pickupEnabled: true,
   deliveryEnabled: false,
   deliveryFee: 0,

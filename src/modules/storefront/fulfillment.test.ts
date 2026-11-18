@@ -23,6 +23,7 @@ describe("fulfillment", () => {
     expect(await getFulfillment(id)).toEqual({
       pickup: { enabled: true, address: "ХУД, 3-р хороо" },
       delivery: { enabled: false, fee: 0, districts: [] },
+      depositPercent: 50,
     });
   });
 
@@ -46,6 +47,17 @@ describe("fulfillment", () => {
     });
     expect(await saveFulfillment(id, { ...both, deliveryDistricts: [] })).toEqual({ ok: false, error: "NO_DISTRICTS" });
     expect((await getFulfillment(id)).delivery.enabled).toBe(false); // nothing changed
+  });
+
+  it("saves the deposit share between 50% and 100%, and keeps it when the form leaves it out", async () => {
+    const id = await bakeryId();
+    expect((await saveFulfillment(id, { ...both, depositPercent: "70" })).ok).toBe(true);
+    expect((await getFulfillment(id)).depositPercent).toBe(70);
+    for (const bad of ["49", "101", "62.5", "x"]) {
+      expect(await saveFulfillment(id, { ...both, depositPercent: bad })).toEqual({ ok: false, error: "INVALID_DEPOSIT" });
+    }
+    expect((await saveFulfillment(id, both)).ok).toBe(true);
+    expect((await getFulfillment(id)).depositPercent).toBe(70);
   });
 
   it.each([

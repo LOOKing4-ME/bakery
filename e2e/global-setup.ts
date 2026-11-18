@@ -17,6 +17,7 @@ END $$;`;
 export default function globalSetup() {
   rmSync(OUTBOX_DIR, { recursive: true, force: true });
   rmSync(".uploads-test", { recursive: true, force: true });
+  rmSync(".uploads-private-test", { recursive: true, force: true });
   execSync(withTestEnv("prisma db execute --stdin --schema prisma/schema.prisma"), {
     input: EMPTY_DATABASE,
     stdio: ["pipe", "ignore", "inherit"],

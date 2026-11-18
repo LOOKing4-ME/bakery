@@ -229,13 +229,20 @@ export async function deleteProductAction(form: FormData): Promise<void> {
 
 const FULFILLMENT_MESSAGES: Record<FulfillmentError, string> = {
   INVALID_INPUT: "Хүргэлтийн төлбөр 0-ээс их бүхэл тоо байх ёстой.",
+  INVALID_DEPOSIT: "Урьдчилгаа 50–100% хооронд бүхэл тоо байна.",
   NONE_ENABLED: "Очиж авах эсвэл хүргэлтийн аль нэгийг асаана уу.",
   NO_DISTRICTS: "Хүргэх дүүргээ дор хаяж нэгийг сонгоно уу.",
 };
 
 export type FulfillmentState = SettingsState & {
   // What was submitted, so the form can show it again after React resets the form.
-  values?: { pickupEnabled: boolean; deliveryEnabled: boolean; deliveryFee: string; deliveryDistricts: string[] };
+  values?: {
+    pickupEnabled: boolean;
+    deliveryEnabled: boolean;
+    deliveryFee: string;
+    deliveryDistricts: string[];
+    depositPercent: string;
+  };
 };
 
 export async function saveFulfillmentAction(_prev: FulfillmentState, form: FormData): Promise<FulfillmentState> {
@@ -245,8 +252,10 @@ export async function saveFulfillmentAction(_prev: FulfillmentState, form: FormD
     deliveryEnabled: form.has("deliveryEnabled"),
     deliveryFee: text(form, "deliveryFee") || "0",
     deliveryDistricts: form.getAll("deliveryDistricts").filter((v): v is string => typeof v === "string"),
+    depositPercent: text(form, "depositPercent"),
   };
-  const result = await saveFulfillment(bakeryId, values);
+  // An empty deposit field keeps the saved share.
+  const result = await saveFulfillment(bakeryId, { ...values, depositPercent: values.depositPercent || undefined });
   if (!result.ok) return { values, error: FULFILLMENT_MESSAGES[result.error], at: Date.now() };
   revalidatePath("/dashboard/storefront/fulfillment");
   return { values, saved: true, at: Date.now() };

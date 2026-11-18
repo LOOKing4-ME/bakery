@@ -17,6 +17,11 @@ describe("env", () => {
     expect(() => parseEnv({ ...base, DATA_ENCRYPTION_KEY: Buffer.alloc(16).toString("base64") })).toThrow(/32 bytes/);
   });
 
+  it("keeps private order images in their own folder", () => {
+    expect(parseEnv(base).PRIVATE_UPLOAD_DIR).toBe(".uploads-private");
+    expect(() => parseEnv({ ...base, UPLOAD_DIR: "same", PRIVATE_UPLOAD_DIR: "./same/" })).toThrow(/PRIVATE_UPLOAD_DIR/);
+  });
+
   it("refuses OUTBOX_DIR in production", () => {
     expect(() => parseEnv({ ...base, NODE_ENV: "production", OUTBOX_DIR: "x" })).toThrow(/OUTBOX_DIR/);
     expect(parseEnv({ ...base, NODE_ENV: "development", OUTBOX_DIR: "x" }).OUTBOX_DIR).toBe("x");

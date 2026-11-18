@@ -22,6 +22,13 @@ describe("GET /media/[...key]", () => {
     await imageStore().delete(key);
   });
 
+  it("never serves images from the private (order) store", async () => {
+    const key = await imageStore("private").put(Buffer.from("order-photo"));
+    expect((await call(key)).status).toBe(404);
+    expect((await imageStore("private").read(key))?.toString()).toBe("order-photo");
+    await imageStore("private").delete(key);
+  });
+
   it("is 404 for unknown keys and anything that is not a key", async () => {
     for (const key of ["AAAAAAAAAAAAAAAAAAAAAA.webp", "../../.env", "..%2F.env", "x.webp", "a/b.webp"]) {
       expect((await call(key)).status).toBe(404);

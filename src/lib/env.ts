@@ -1,3 +1,4 @@
+import path from "node:path";
 import { z } from "zod";
 
 const envSchema = z.object({
@@ -13,9 +14,14 @@ const envSchema = z.object({
   OUTBOX_DIR: z.string().min(1).optional(),
   // Local folder for processed images (V1 ImageStore). Production storage is still an open question.
   UPLOAD_DIR: z.string().min(1).default(".uploads"),
+  // Order reference and chat photos. Never served by /media; only /orders/media checks who may see them.
+  PRIVATE_UPLOAD_DIR: z.string().min(1).default(".uploads-private"),
 }).refine((e) => !(e.NODE_ENV === "production" && e.OUTBOX_DIR), {
   message: "OUTBOX_DIR must not be set in production",
   path: ["OUTBOX_DIR"],
+}).refine((e) => path.resolve(e.UPLOAD_DIR) !== path.resolve(e.PRIVATE_UPLOAD_DIR), {
+  message: "PRIVATE_UPLOAD_DIR must differ from UPLOAD_DIR",
+  path: ["PRIVATE_UPLOAD_DIR"],
 });
 
 export type Env = z.infer<typeof envSchema>;

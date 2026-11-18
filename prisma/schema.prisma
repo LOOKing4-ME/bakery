@@ -23,16 +23,20 @@ model Cooldown {
 }
 
 model User {
-  id           String        @id @default(cuid())
-  email        String?       @unique // lowercase, optional
-  phone        String?       @unique // E.164, verified by OTP at registration; null only for seeded admins
-  passwordHash String? // set for every user created by current code; nullable for rows from older flows
-  name         String
-  isAdmin      Boolean       @default(false)
-  createdAt    DateTime      @default(now())
-  sessions     Session[]
-  bakery       Bakery?
-  adminActions AdminAction[] // as the acting admin
+  id            String         @id @default(cuid())
+  email         String?        @unique // lowercase, optional
+  phone         String?        @unique // E.164, verified by OTP at registration; null only for seeded admins
+  passwordHash  String? // set for every user created by current code; nullable for rows from older flows
+  name          String
+  isAdmin       Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+  sessions      Session[]
+  bakery        Bakery?
+  adminActions  AdminAction[] // as the acting admin
+  orders        Order[]        @relation("customerOrders")
+  orderEvents   OrderEvent[]
+  orderMessages OrderMessage[]
+  orderReads    OrderRead[]
   // CHECK ("email" IS NOT NULL OR "phone" IS NOT NULL) is added in the migration SQL.
 }
 
@@ -102,6 +106,7 @@ model Bakery {
   products        Product[]
   hiddenImages    HiddenImage[]
   adminActions    AdminAction[]
+  orders          Order[]
 }
 
 enum LegalType {
@@ -162,6 +167,7 @@ model StorefrontProfile {
   logoKey           String?
   coverKey          String?
   minLeadDays       Int         @default(1)
+  depositPercent    Int         @default(50) // 50–100, share of the total paid up front
   pickupEnabled     Boolean     @default(true)
   deliveryEnabled   Boolean     @default(false)
   deliveryFee       Int         @default(0) // ₮
@@ -274,4 +280,132 @@ model AdminAction {
   createdAt  DateTime        @default(now())
 
   @@index([bakeryId, createdAt])
+}
+
+// ---------------------------------------------------------------- custom-order
+
+enum OrderKind {
+  custom
+  products
+}
+
+/// V1 ends at awaiting_deposit; payments adds the states after it.
+enum OrderStatus {
+  requested
+  quoted
+  awaiting_deposit
+  declined
+  cancelled
+  expired
+}
+
+enum FulfillmentMethod {
+  pickup
+  delivery
+}
+
+/// An order from a customer to one bakery (module: custom-order). Prices are server-side snapshots.
+model Order {
+  id             String            @id @default(cuid())
+  code           String            @unique // shown to people and used in URLs instead of the id
+  bakeryId       String
+  bakery         Bakery            @relation(fields: [bakeryId], references: [id], onDelete: Restrict)
+  customerId     String
+  customer       User              @relation("customerOrders", fields: [customerId], references: [id], onDelete: Restrict)
+  kind           OrderKind
+  status         OrderStatus       @default(requested)
+  eventDate      DateTime          @db.Date
+  eventType      EventType?
+  fulfillment    FulfillmentMethod
+  district       District?
+  address        String?
+  deliveryFee    Int               @default(0) // ₮, snapshot from the bakery settings
+  estimate       Json? // custom: the calculator quote at request time (labels and prices)
+  note           String            @default("")
+  referenceKeys  String[] // private image store keys, ≤ 5
+  currentQuoteId String?           @unique
+  currentQuote   Quote?            @relation("currentQuote", fields: [currentQuoteId], references: [id])
+  depositDueAt   DateTime?
+  closedReason   String?
+  closedAt       DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  items          OrderItem[]
+  quotes         Quote[]           @relation("orderQuotes")
+  events         OrderEvent[]
+  messages       OrderMessage[]
+  reads          OrderRead[]
+
+  @@index([bakeryId, status, eventDate])
+  @@index([customerId, createdAt])
+}
+
+/// A ready-made product line, copied at order time.
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  name      String
+  unitPrice Int // ₮
+  qty       Int
+
+  @@index([orderId])
+}
+
+/// A price offer from the bakery. A new one replaces the current one; old ones stay as history.
+model Quote {
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation("orderQuotes", fields: [orderId], references: [id], onDelete: Cascade)
+  currentOf      Order?   @relation("currentQuote")
+  cakePrice      Int // ₮ (products: sum of items)
+  deliveryFee    Int
+  total          Int
+  depositPercent Int
+  deposit        Int
+  note           String   @default("")
+  createdAt      DateTime @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+/// Append-only status history. actorId is null for system changes (expiry).
+model OrderEvent {
+  id      String       @id @default(cuid())
+  orderId String
+  order   Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  from    OrderStatus?
+  to      OrderStatus
+  actorId String?
+  actor   User?        @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  reason  String?
+  at      DateTime     @default(now())
+
+  @@index([orderId, at])
+}
+
+/// Chat between the customer and the bakery owner. Never edited or deleted.
+model OrderMessage {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User     @relation(fields: [senderId], references: [id], onDelete: Restrict)
+  body      String
+  imageKeys String[] // private image store keys, ≤ 3
+  createdAt DateTime @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+/// How far each participant has read an order's chat (unread counts).
+model OrderRead {
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt DateTime
+
+  @@id([orderId, userId])
 }

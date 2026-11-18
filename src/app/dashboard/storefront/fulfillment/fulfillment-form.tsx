@@ -11,15 +11,26 @@ export type FulfillmentDefaults = {
   deliveryEnabled: boolean;
   deliveryFee: number;
   deliveryDistricts: string[];
+  depositPercent: number;
 };
 
-type Values = { pickupEnabled: boolean; deliveryEnabled: boolean; deliveryFee: string; deliveryDistricts: string[] };
+type Values = {
+  pickupEnabled: boolean;
+  deliveryEnabled: boolean;
+  deliveryFee: string;
+  deliveryDistricts: string[];
+  depositPercent: string;
+};
 
 export function FulfillmentForm({ defaults }: { defaults: FulfillmentDefaults }) {
   const [state, action, pending] = useActionState<FulfillmentState, FormData>(saveFulfillmentAction, {});
   // React resets a form after its action; the controlled delivery switch would then disagree with
   // the DOM. Remounting the fields per result, seeded with what was submitted, keeps them in step.
-  const values: Values = state.values ?? { ...defaults, deliveryFee: String(defaults.deliveryFee) };
+  const values: Values = state.values ?? {
+    ...defaults,
+    deliveryFee: String(defaults.deliveryFee),
+    depositPercent: String(defaults.depositPercent),
+  };
 
   return (
     <form action={action} className="space-y-5">
@@ -95,6 +106,25 @@ function Fields({ values, address }: { values: Values; address: string | null })
             </div>
           </fieldset>
         </div>
+      </div>
+
+      <div className="rounded-lg border border-stone-200 p-3">
+        <label className="block text-sm">
+          <span className="mb-1 block font-medium">Урьдчилгаа %</span>
+          <input
+            name="depositPercent"
+            type="number"
+            min={50}
+            max={100}
+            step={1}
+            required
+            defaultValue={values.depositPercent}
+            className="w-24 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5"
+          />
+        </label>
+        <p className="mt-1 text-sm text-stone-600">
+          Захиалгыг баталгаажуулахад үйлчлүүлэгч эхлээд төлөх хэсэг (50–100%). Үлдэгдлийг дараа нь төлнө.
+        </p>
       </div>
     </>
   );

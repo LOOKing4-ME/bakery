@@ -69,8 +69,8 @@ export default async function StorefrontSettingsPage() {
 
       <section className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 bg-white p-4">
         <div>
-          <h2 className="font-semibold">Хүргэлт ба очиж авах</h2>
-          <p className="mt-1 text-sm text-stone-600">Хүргэлтийн төлбөр, дүүргүүд</p>
+          <h2 className="font-semibold">Хүргэлт ба урьдчилгаа</h2>
+          <p className="mt-1 text-sm text-stone-600">Хүргэлтийн төлбөр, дүүргүүд, урьдчилгааны хувь</p>
         </div>
         <Link
           href="/dashboard/storefront/fulfillment"

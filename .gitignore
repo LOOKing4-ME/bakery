@@ -54,3 +54,5 @@ next-env.d.ts
 # uploaded images (local ImageStore)
 /.uploads/
 /.uploads-test/
+/.uploads-private/
+/.uploads-private-test/

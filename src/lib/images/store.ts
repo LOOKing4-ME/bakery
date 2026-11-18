@@ -47,9 +47,13 @@ export class LocalDiskImageStore implements ImageStore {
   }
 }
 
-let store: ImageStore | undefined;
+const stores: Partial<Record<"public" | "private", ImageStore>> = {};
 
-export function imageStore(): ImageStore {
-  store ??= new LocalDiskImageStore(path.resolve(env().UPLOAD_DIR));
-  return store;
+/**
+ * "public": storefront images, served by /media. "private": order photos, served only by /orders/media
+ * after an access check. They live in different folders, so a private key never resolves on /media.
+ */
+export function imageStore(bucket: "public" | "private" = "public"): ImageStore {
+  stores[bucket] ??= new LocalDiskImageStore(path.resolve(bucket === "public" ? env().UPLOAD_DIR : env().PRIVATE_UPLOAD_DIR));
+  return stores[bucket];
 }

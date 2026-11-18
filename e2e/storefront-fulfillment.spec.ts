@@ -28,8 +28,13 @@ test("an owner sets pickup and delivery; visitors see the terms", async ({ page,
 
   await page.getByLabel("Хан-Уул").check();
   await page.getByLabel("Баянгол").check();
+  // Deposit share: 50% by default, the owner raises it.
+  await expect(page.getByLabel("Урьдчилгаа %")).toHaveValue("50");
+  await page.getByLabel("Урьдчилгаа %").fill("60");
   await page.getByRole("button", { name: "Хадгалах" }).click();
   await expect(page.getByTestId("saved")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Урьдчилгаа %")).toHaveValue("60");
 
   await tab.reload();
   await expect(tab.getByTestId("delivery-info")).toHaveText("5,000₮ · Баянгол, Хан-Уул");
