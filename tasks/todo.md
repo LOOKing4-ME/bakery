@@ -51,7 +51,7 @@ Spec: [SPEC-bakery-admin.md](../SPEC-bakery-admin.md) · Plan: [plan.md](plan.md
   - Files: `src/app/admin/page.tsx`
   - Deps: A3
 
-- [ ] **A5: `/admin/bakeries/<slug>` дэлгэрэнгүй** — M
+- [x] **A5: `/admin/bakeries/<slug>` дэлгэрэнгүй** — M
   - Acceptance: шалгах мэдээлэл (данс масктай), урьдчилан харах холбоос, үйлдлүүд (батлах `reviewedVersion`-тэй, түр хаах шалтгаантай,
     дахин нээх), зургийн жагсаалт нуух/харуулах, түүх; `/b/<slug>` админд ямар ч төлөвт
   - Verify: E2E
@@ -59,7 +59,7 @@ Spec: [SPEC-bakery-admin.md](../SPEC-bakery-admin.md) · Plan: [plan.md](plan.md
   - Deps: A4
 
 ### Checkpoint B
-- [ ] Админ вэбээр бүх үйлдлийг хийж, түүх харагдана · хүнээр хянуулах
+- [x] Админ вэбээр бүх үйлдлийг хийж, түүх харагдана · хүнээр хянуулах
 
 ---
 

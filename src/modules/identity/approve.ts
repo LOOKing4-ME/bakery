@@ -17,6 +17,7 @@ export type BakeryReview = {
   accountMasked: string | null;
   accountHolder: string | null;
   bankVerified: boolean;
+  suspendedReason: string | null;
   complete: boolean;
   /** Pass back to approveBakery so edits made after this review are not approved unseen. */
   reviewedVersion: Date;
@@ -39,6 +40,7 @@ export async function reviewBakery(slug: string): Promise<Result<BakeryReview, "
     accountMasked: b.accountLast4 ? `•••• ${b.accountLast4}` : null,
     accountHolder: b.accountHolder,
     bankVerified: b.bankVerified,
+    suspendedReason: b.suspendedReason,
     complete: isProfileComplete(b),
     reviewedVersion: b.updatedAt,
   });

@@ -44,18 +44,19 @@ describe("public bakery data", () => {
     await bakery(status);
     expect(await getPublicBakery("saikhan")).toBeNull();
     expect(await getBakeryForViewer("saikhan", null)).toBeNull();
-    expect(await getBakeryForViewer("saikhan", "someone-else")).toBeNull();
+    expect(await getBakeryForViewer("saikhan", { bakeryId: "someone-else" })).toBeNull();
   });
 
   it("shows the owner their own unapproved bakery as a preview", async () => {
     const id = await bakery("pending");
-    expect(await getBakeryForViewer("saikhan", id)).toMatchObject({ preview: true, bakery: { id } });
+    expect(await getBakeryForViewer("saikhan", { bakeryId: id })).toMatchObject({ preview: "owner", bakery: { id } });
+    expect(await getBakeryForViewer("saikhan", { bakeryId: null, isAdmin: true })).toMatchObject({ preview: "admin" });
   });
 
   it("is not a preview once approved", async () => {
     const id = await bakery("approved");
-    expect(await getBakeryForViewer("saikhan", id)).toMatchObject({ preview: false });
-    expect(await getBakeryForViewer("saikhan", null)).toMatchObject({ preview: false });
+    expect(await getBakeryForViewer("saikhan", { bakeryId: id })).toMatchObject({ preview: null });
+    expect(await getBakeryForViewer("saikhan", null)).toMatchObject({ preview: null });
   });
 
   it("is null for an unknown slug", async () => {

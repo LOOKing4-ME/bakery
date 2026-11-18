@@ -35,7 +35,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BakeryPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const viewer = await getCurrentUser();
-  const found = await getBakeryForViewer(slug, viewer?.bakeryId ?? null);
+  const found = await getBakeryForViewer(
+    slug,
+    viewer && { bakeryId: viewer.bakeryId, isAdmin: viewer.roles.includes("admin") },
+  );
   if (!found) notFound();
   const { bakery, preview } = found;
   const sf = bakery.storefront;
@@ -51,14 +54,19 @@ export default async function BakeryPage({ params, searchParams }: Props) {
 
   return (
     <main className="mx-auto max-w-3xl pb-16">
-      {preview && (
-        <p
-          data-testid="preview-banner"
-          className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-900"
-        >
+      {preview === "owner" && (
+        <p data-testid="preview-banner" className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-900">
           Урьдчилан харах: таны дэлгүүр админ батлах хүртэл зөвхөн танд харагдана.{" "}
           <Link href="/dashboard" className="font-medium underline">
             Самбар
+          </Link>
+        </p>
+      )}
+      {preview === "admin" && (
+        <p data-testid="preview-banner" className="bg-stone-800 px-4 py-2 text-center text-sm text-white">
+          Админ харж байна: энэ дэлгүүр одоогоор нийтэд нээлттэй биш.{" "}
+          <Link href={`/admin/bakeries/${slug}`} className="font-medium underline">
+            Админ хуудас
           </Link>
         </p>
       )}

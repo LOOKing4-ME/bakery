@@ -43,15 +43,16 @@ export async function getPublicBakery(slug: string): Promise<PublicBakery | null
 
 /**
  * What a given visitor may see at /b/<slug>: everyone sees approved bakeries; the owner also sees
- * their own bakery in any other state, marked as a preview.
+ * their own bakery in any other state, and admins any bakery, marked as a preview.
  */
 export async function getBakeryForViewer(
   slug: string,
-  viewerBakeryId: string | null,
-): Promise<{ bakery: PublicBakery; preview: boolean } | null> {
+  viewer: { bakeryId: string | null; isAdmin?: boolean } | null,
+): Promise<{ bakery: PublicBakery; preview: "owner" | "admin" | null } | null> {
   const bakery = await load(slug);
   if (!bakery) return null;
-  if (bakery.status === "approved") return { bakery, preview: false };
-  if (viewerBakeryId && viewerBakeryId === bakery.id) return { bakery, preview: true };
+  if (bakery.status === "approved") return { bakery, preview: null };
+  if (viewer?.bakeryId && viewer.bakeryId === bakery.id) return { bakery, preview: "owner" };
+  if (viewer?.isAdmin) return { bakery, preview: "admin" };
   return null;
 }
