@@ -80,7 +80,7 @@ Spec: [SPEC-storefront.md](../SPEC-storefront.md) · Plan: [plan.md](plan.md)
 
 ## Phase 3: Бүтээгдэхүүн, хүргэлт, хайлт
 
-- [ ] **S8: Бэлэн бүтээгдэхүүн** — M
+- [x] **S8: Бэлэн бүтээгдэхүүн** — M
   - Acceptance: ≤ 50; нэр, тайлбар, үнэ, боломжтой эсэх, бэлтгэх хугацаа, ≤ 4 зураг; `getProduct`; нийтэд зөвхөн боломжтой нь
   - Verify: integration + E2E
   - Files: `src/modules/storefront/products.ts` + тест, `src/app/dashboard/storefront/products/*`, `src/app/b/[slug]/*`

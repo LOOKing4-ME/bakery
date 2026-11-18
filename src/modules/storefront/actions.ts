@@ -24,6 +24,14 @@ import {
   updatePortfolioItem,
 } from "./portfolio";
 import { type BrandImage, removeBrandImage, saveIntro, setBrandImage } from "./profile";
+import {
+  type ProductError,
+  addProduct,
+  addProductImages,
+  deleteProduct,
+  removeProductImage,
+  updateProduct,
+} from "./products";
 
 export type SettingsState = { error?: string; saved?: boolean; at?: number };
 
@@ -155,4 +163,63 @@ export async function deletePortfolioAction(form: FormData): Promise<void> {
   const bakeryId = await ownBakeryId();
   await deletePortfolioItem(bakeryId, text(form, "id"));
   revalidatePath("/dashboard/storefront/portfolio");
+}
+
+// ---------- Ready-made products ----------
+
+const PRODUCT_MESSAGES: Record<ProductError, string> = {
+  ...UPLOAD_MESSAGES,
+  INVALID_INPUT: "Мэдээллээ шалгана уу: нэр 1–80 тэмдэгт, үнэ 1-ээс их бүхэл тоо, бэлтгэх хугацаа 0–60 хоног.",
+  NOT_FOUND: "Энэ бүтээгдэхүүн олдсонгүй. Хуудсаа дахин ачаална уу.",
+  LIMIT_REACHED: "Бүтээгдэхүүн 50 хүртэл. Шинийг нэмэхийн өмнө хуучнаас устгана уу.",
+  TOO_MANY_IMAGES: "Бүтээгдэхүүн бүрт 4 хүртэл зураг.",
+};
+
+const productFields = (form: FormData) => ({
+  name: text(form, "name"),
+  description: text(form, "description"),
+  price: text(form, "price"),
+  leadDays: text(form, "leadDays") || "0",
+  // An unticked checkbox is simply absent from the form.
+  available: form.has("available") ? "on" : "",
+});
+
+async function files(form: FormData): Promise<Uint8Array[]> {
+  const list = form.getAll("images").filter((f): f is File => f instanceof File && f.size > 0);
+  return Promise.all(list.map(async (f) => new Uint8Array(await f.arrayBuffer())));
+}
+
+const productsDone = () => {
+  revalidatePath("/dashboard/storefront/products");
+  return { saved: true, at: Date.now() };
+};
+
+export async function addProductAction(_prev: SettingsState, form: FormData): Promise<SettingsState> {
+  const bakeryId = await ownBakeryId();
+  const result = await addProduct(bakeryId, productFields(form), await files(form));
+  return result.ok ? productsDone() : { error: PRODUCT_MESSAGES[result.error] };
+}
+
+export async function updateProductAction(_prev: SettingsState, form: FormData): Promise<SettingsState> {
+  const bakeryId = await ownBakeryId();
+  const result = await updateProduct(bakeryId, text(form, "id"), productFields(form));
+  return result.ok ? productsDone() : { error: PRODUCT_MESSAGES[result.error] };
+}
+
+export async function addProductImagesAction(_prev: SettingsState, form: FormData): Promise<SettingsState> {
+  const bakeryId = await ownBakeryId();
+  const result = await addProductImages(bakeryId, text(form, "id"), await files(form));
+  return result.ok ? productsDone() : { error: PRODUCT_MESSAGES[result.error] };
+}
+
+export async function removeProductImageAction(form: FormData): Promise<void> {
+  const bakeryId = await ownBakeryId();
+  await removeProductImage(bakeryId, text(form, "id"), text(form, "key"));
+  revalidatePath("/dashboard/storefront/products");
+}
+
+export async function deleteProductAction(form: FormData): Promise<void> {
+  const bakeryId = await ownBakeryId();
+  await deleteProduct(bakeryId, text(form, "id"));
+  revalidatePath("/dashboard/storefront/products");
 }

@@ -12,10 +12,12 @@ import {
   getPricingConfig,
   getPublicBakery,
   listPortfolio,
+  listProducts,
   portfolioEventTypes,
 } from "@/modules/storefront";
 import { Calculator } from "./calculator";
 import { Portfolio } from "./portfolio";
+import { Products } from "./products";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ event?: string }> };
 
@@ -38,10 +40,11 @@ export default async function BakeryPage({ params, searchParams }: Props) {
   const { event } = await searchParams;
   // hasOwn, not `in`: ?event=toString must not reach the query.
   const activeEvent = event && Object.hasOwn(EVENT_TYPES, event) ? (event as EventType) : null;
-  const [pricing, portfolio, portfolioTypes] = await Promise.all([
+  const [pricing, portfolio, portfolioTypes, products] = await Promise.all([
     getPricingConfig(bakery.id),
     listPortfolio(bakery.id, activeEvent ?? undefined),
     portfolioEventTypes(bakery.id),
+    listProducts(bakery.id, { availableOnly: true }),
   ]);
 
   return (
@@ -128,6 +131,8 @@ export default async function BakeryPage({ params, searchParams }: Props) {
         )}
 
         {pricing.sizes.length > 0 && <Calculator config={pricing} />}
+
+        {products.length > 0 && <Products products={products} />}
 
         <p className="mt-8 rounded-lg bg-stone-100 p-4 text-center text-sm text-stone-600">
           Онлайн захиалга удахгүй нээгдэнэ. Одоохондоо утсаар холбогдоорой.

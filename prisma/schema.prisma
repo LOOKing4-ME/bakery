@@ -97,6 +97,7 @@ model Bakery {
   cakeSizes     CakeSize[]
   optionGroups  OptionGroup[]
   portfolio     PortfolioItem[]
+  products      Product[]
 }
 
 enum LegalType {
@@ -215,4 +216,21 @@ model PortfolioItem {
 
   @@index([bakeryId, createdAt])
   @@index([bakeryId, eventType])
+}
+
+/// A ready-made item with a fixed price (module: storefront). ≤ 50 per bakery; no stock count in V1.
+model Product {
+  id          String   @id @default(cuid())
+  bakeryId    String
+  bakery      Bakery   @relation(fields: [bakeryId], references: [id], onDelete: Cascade)
+  name        String
+  description String   @default("")
+  price       Int // ₮
+  available   Boolean  @default(true)
+  leadDays    Int      @default(0) // days needed to prepare
+  imageKeys   String[] // ImageStore keys, ≤ 4, first is the cover
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([bakeryId, position])
 }

@@ -6,9 +6,15 @@ export { getBakeryForViewer, getPublicBakery, type PublicBakery } from "./public
 export { getPricingConfig, quoteCustomCake } from "./pricing";
 export { computeQuote, type PricingConfig, type Quote, type QuoteError, type Selection } from "./quote";
 export { PORTFOLIO_LIMIT, listPortfolio, portfolioEventTypes } from "./portfolio";
+export { PRODUCT_LIMITS, getProduct, listProducts } from "./products";
 export {
   removeBrandImageAction,
   addPortfolioAction,
+  addProductAction,
+  addProductImagesAction,
+  deleteProductAction,
+  removeProductImageAction,
+  updateProductAction,
   deletePortfolioAction,
   pricingAction,
   saveIntroAction,
