@@ -92,7 +92,7 @@ Spec: [SPEC-storefront.md](../SPEC-storefront.md) · Plan: [plan.md](plan.md)
   - Files: `src/modules/storefront/fulfillment.ts` + тест, `src/app/dashboard/storefront/fulfillment/*`
   - Deps: S3
 
-- [ ] **S10: Нүүр хуудасны жагсаалт** — M
+- [x] **S10: Нүүр хуудасны жагсаалт** — M
   - Acceptance: зөвхөн approved; лого, нэр, дүүрэг, хамгийн бага суурь үнэ; дүүрэг ба арга хэмжээгээр шүүх (URL query); 20-оор хуудаслах
   - Verify: integration (шүүлтүүр query) + E2E ("Хан-Уул" + "Хурим")
   - Files: `src/modules/storefront/discovery.ts` + тест, `src/app/page.tsx`

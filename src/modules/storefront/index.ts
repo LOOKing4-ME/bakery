@@ -8,6 +8,7 @@ export { computeQuote, type PricingConfig, type Quote, type QuoteError, type Sel
 export { PORTFOLIO_LIMIT, listPortfolio, portfolioEventTypes } from "./portfolio";
 export { PRODUCT_LIMITS, getProduct, listProducts } from "./products";
 export { getFulfillment, type Fulfillment } from "./fulfillment";
+export { PAGE_SIZE, listBakeries, type BakeryCard, type DiscoveryFilter } from "./discovery";
 export {
   removeBrandImageAction,
   addPortfolioAction,
