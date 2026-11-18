@@ -1,5 +1,6 @@
 import type { BakeryStatus } from "@prisma/client";
 import { db } from "@/lib/db";
+import { hiddenKeys } from "./moderation";
 import { type StorefrontSettings, getStorefrontProfile } from "./profile";
 
 /**
@@ -28,7 +29,10 @@ export type PublicBakery = {
 async function load(slug: string): Promise<PublicBakery | null> {
   const bakery = await db.bakery.findUnique({ where: { slug: slug.toLowerCase() }, select: PUBLIC_BAKERY_SELECT });
   if (!bakery) return null;
-  return { ...bakery, storefront: await getStorefrontProfile(bakery.id) };
+  const [storefront, hidden] = await Promise.all([getStorefrontProfile(bakery.id), hiddenKeys(bakery.id)]);
+  // Images an admin hid are not shown on the public page (nor to the owner previewing it).
+  const visible = (key: string | null) => (key && !hidden.has(key) ? key : null);
+  return { ...bakery, storefront: { ...storefront, logoKey: visible(storefront.logoKey), coverKey: visible(storefront.coverKey) } };
 }
 
 /** A bakery's public page data, only once an admin has approved it. */

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { type UploadError, processUpload } from "@/lib/images/process";
 import { imageStore } from "@/lib/images/store";
 import { type Result, err, ok } from "@/lib/result";
+import { forgetHidden, hiddenKeys } from "./moderation";
 import { EVENT_TYPE_CODES } from "./labels";
 
 export const PORTFOLIO_LIMIT = 30;
@@ -26,16 +27,23 @@ const metaInput = z.object({
 });
 
 /** Newest first; optionally only one event type. */
-export function listPortfolio(bakeryId: string, eventType?: EventType): Promise<PortfolioItem[]> {
+/** Newest first; optionally one event type. `visibleOnly` (public pages) skips photos an admin hid. */
+export async function listPortfolio(
+  bakeryId: string,
+  eventType?: EventType,
+  opts: { visibleOnly?: boolean } = {},
+): Promise<PortfolioItem[]> {
+  const hidden = opts.visibleOnly ? [...(await hiddenKeys(bakeryId))] : [];
   return db.portfolioItem.findMany({
-    where: { bakeryId, ...(eventType ? { eventType } : {}) },
+    where: { bakeryId, imageKey: { notIn: hidden }, ...(eventType ? { eventType } : {}) },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
   });
 }
 
-/** Event types that have at least one photo, for the public filter. */
+/** Event types that have at least one visible photo, for the public filter. */
 export async function portfolioEventTypes(bakeryId: string): Promise<EventType[]> {
-  const rows = await db.portfolioItem.groupBy({ by: ["eventType"], where: { bakeryId } });
+  const hidden = [...(await hiddenKeys(bakeryId))];
+  const rows = await db.portfolioItem.groupBy({ by: ["eventType"], where: { bakeryId, imageKey: { notIn: hidden } } });
   return EVENT_TYPE_CODES.filter((e) => rows.some((r) => r.eventType === e));
 }
 
@@ -73,6 +81,6 @@ export async function deletePortfolioItem(bakeryId: string, id: string): Promise
   const item = await db.portfolioItem.findFirst({ where: { id, bakeryId }, select: { imageKey: true } });
   if (!item) return err("NOT_FOUND");
   await db.portfolioItem.delete({ where: { id } });
-  await imageStore().delete(item.imageKey);
+  await Promise.all([imageStore().delete(item.imageKey), forgetHidden([item.imageKey])]);
   return ok(undefined);
 }

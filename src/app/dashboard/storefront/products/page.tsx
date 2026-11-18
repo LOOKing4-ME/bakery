@@ -2,14 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { imageUrl } from "@/lib/images/store";
 import { requireRole } from "@/modules/identity";
-import { PRODUCT_LIMITS, deleteProductAction, listProducts, removeProductImageAction } from "@/modules/storefront";
+import { PRODUCT_LIMITS, deleteProductAction, hiddenImageKeys, listProducts, removeProductImageAction } from "@/modules/storefront";
+import { HiddenBadge } from "../hidden-badge";
 import { AddImagesForm, AddProductForm, EditProductForm } from "./product-forms";
 
 export const metadata = { title: "Бэлэн бүтээгдэхүүн" };
 
 export default async function ProductsPage() {
   const user = await requireRole("baker");
-  const products = await listProducts(user.bakeryId!);
+  const [products, hidden] = await Promise.all([listProducts(user.bakeryId!), hiddenImageKeys(user.bakeryId!)]);
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -35,7 +36,11 @@ export default async function ProductsPage() {
                 {p.imageKeys.map((key) => (
                   <div key={key} className="relative">
                     <div className="relative size-20 overflow-hidden rounded-lg bg-stone-100">
-                      <Image src={imageUrl(key)} alt={p.name} fill unoptimized className="object-cover" />
+                      {hidden.has(key) ? (
+                        <HiddenBadge className="absolute inset-0" />
+                      ) : (
+                        <Image src={imageUrl(key)} alt={p.name} fill unoptimized className="object-cover" />
+                      )}
                     </div>
                     <form action={removeProductImageAction}>
                       <input type="hidden" name="id" value={p.id} />

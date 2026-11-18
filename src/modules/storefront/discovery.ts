@@ -52,6 +52,7 @@ export async function listBakeries(filter: DiscoveryFilter = {}) {
         name: PUBLIC_BAKERY_SELECT.name,
         storefront: { select: { district: true, eventTypes: true, logoKey: true } },
         cakeSizes: { select: { basePrice: true }, orderBy: { basePrice: "asc" }, take: 1 },
+        hiddenImages: { select: { imageKey: true } },
       },
     }),
   ]);
@@ -61,7 +62,9 @@ export async function listBakeries(filter: DiscoveryFilter = {}) {
     name: b.name,
     district: b.storefront?.district ?? null,
     eventTypes: b.storefront?.eventTypes ?? [],
-    logoKey: b.storefront?.logoKey ?? null,
+    // A logo an admin hid is not shown on the card either.
+    logoKey:
+      b.storefront?.logoKey && !b.hiddenImages.some((h) => h.imageKey === b.storefront?.logoKey) ? b.storefront.logoKey : null,
     minBasePrice: b.cakeSizes[0]?.basePrice ?? null,
   }));
   return { items, total, page, pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)) };

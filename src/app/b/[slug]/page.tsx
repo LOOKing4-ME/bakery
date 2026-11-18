@@ -44,7 +44,7 @@ export default async function BakeryPage({ params, searchParams }: Props) {
   const activeEvent = event && Object.hasOwn(EVENT_TYPES, event) ? (event as EventType) : null;
   const [pricing, portfolio, portfolioTypes, products] = await Promise.all([
     getPricingConfig(bakery.id),
-    listPortfolio(bakery.id, activeEvent ?? undefined),
+    listPortfolio(bakery.id, activeEvent ?? undefined, { visibleOnly: true }),
     portfolioEventTypes(bakery.id),
     listProducts(bakery.id, { availableOnly: true }),
   ]);

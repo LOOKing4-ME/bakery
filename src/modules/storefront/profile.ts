@@ -5,6 +5,7 @@ import { type UploadError, processUpload } from "@/lib/images/process";
 import { imageStore } from "@/lib/images/store";
 import { type Result, err, ok } from "@/lib/result";
 import { DISTRICT_CODES, EVENT_TYPE_CODES } from "./labels";
+import { forgetHidden } from "./moderation";
 
 export type StorefrontSettings = Omit<StorefrontProfile, "bakeryId" | "updatedAt">;
 
@@ -74,7 +75,7 @@ export async function setBrandImage(
     await store.delete(key); // do not leave an orphan file behind
     throw e;
   }
-  if (previous) await store.delete(previous);
+  if (previous) await Promise.all([store.delete(previous), forgetHidden([previous])]);
   return ok({ key });
 }
 
@@ -82,5 +83,5 @@ export async function removeBrandImage(bakeryId: string, kind: BrandImage): Prom
   const previous = (await getStorefrontProfile(bakeryId))[column[kind]];
   if (!previous) return;
   await db.storefrontProfile.update({ where: { bakeryId }, data: { [column[kind]]: null } });
-  await imageStore().delete(previous);
+  await Promise.all([imageStore().delete(previous), forgetHidden([previous])]);
 }

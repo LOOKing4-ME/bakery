@@ -5,7 +5,17 @@ import { useActionState } from "react";
 import { removeBrandImageAction, uploadBrandImageAction, type SettingsState } from "@/modules/storefront/actions";
 import { FormError } from "@/app/(public)/auth-ui";
 
-export function BrandImageForm({ kind, label, url }: { kind: "logo" | "cover"; label: string; url: string | null }) {
+export function BrandImageForm({
+  kind,
+  label,
+  url,
+  hidden = false,
+}: {
+  kind: "logo" | "cover";
+  label: string;
+  url: string | null;
+  hidden?: boolean;
+}) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(uploadBrandImageAction, {});
   const isLogo = kind === "logo";
 
@@ -17,7 +27,14 @@ export function BrandImageForm({ kind, label, url }: { kind: "logo" | "cover"; l
           isLogo ? "size-24 rounded-full" : "aspect-[3/1] w-full rounded-lg"
         }`}
       >
-        {url ? (
+        {hidden ? (
+          <span
+            data-testid={`${kind}-hidden`}
+            className="absolute inset-0 flex items-center justify-center bg-red-50 p-1 text-center text-xs font-medium text-red-800"
+          >
+            Админ нуусан
+          </span>
+        ) : url ? (
           <Image src={url} alt={label} fill unoptimized className="object-cover" data-testid={`${kind}-preview`} />
         ) : (
           <span className="absolute inset-0 flex items-center justify-center text-xs text-stone-400">Зураггүй</span>

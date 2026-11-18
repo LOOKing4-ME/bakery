@@ -2,14 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { imageUrl } from "@/lib/images/store";
 import { requireRole } from "@/modules/identity";
-import { PORTFOLIO_LIMIT, deletePortfolioAction, listPortfolio } from "@/modules/storefront";
+import { PORTFOLIO_LIMIT, deletePortfolioAction, hiddenImageKeys, listPortfolio } from "@/modules/storefront";
+import { HiddenBadge } from "../hidden-badge";
 import { AddPortfolioForm, EditPortfolioForm } from "./portfolio-forms";
 
 export const metadata = { title: "Портфолио" };
 
 export default async function PortfolioPage() {
   const user = await requireRole("baker");
-  const items = await listPortfolio(user.bakeryId!);
+  const [items, hidden] = await Promise.all([listPortfolio(user.bakeryId!), hiddenImageKeys(user.bakeryId!)]);
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -30,7 +31,11 @@ export default async function PortfolioPage() {
         {items.map((p) => (
           <li key={p.id} data-testid="portfolio-item" className="grid gap-3 rounded-lg border border-stone-200 bg-white p-3 sm:grid-cols-[160px_1fr]">
             <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-stone-100 sm:w-40">
-              <Image src={imageUrl(p.imageKey)} alt={p.caption || "Портфолио зураг"} fill unoptimized className="object-cover" />
+              {hidden.has(p.imageKey) ? (
+                <HiddenBadge className="absolute inset-0" />
+              ) : (
+                <Image src={imageUrl(p.imageKey)} alt={p.caption || "Портфолио зураг"} fill unoptimized className="object-cover" />
+              )}
             </div>
             <div>
               <EditPortfolioForm

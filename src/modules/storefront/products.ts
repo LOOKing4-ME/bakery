@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { type UploadError, processUpload } from "@/lib/images/process";
 import { imageStore } from "@/lib/images/store";
 import { type Result, err, ok } from "@/lib/result";
+import { forgetHidden, hiddenKeys } from "./moderation";
 
 export const PRODUCT_LIMITS = { products: 50, imagesPerProduct: 4 } as const;
 
@@ -17,12 +18,18 @@ const productInput = z.object({
   available: z.coerce.boolean().default(true),
 });
 
-/** Owner view (all) or public view (available only), in display order. */
-export function listProducts(bakeryId: string, opts: { availableOnly?: boolean } = {}): Promise<Product[]> {
-  return db.product.findMany({
+/**
+ * Owner view (everything) or public view (`availableOnly`: available products, without images an
+ * admin hid), in display order.
+ */
+export async function listProducts(bakeryId: string, opts: { availableOnly?: boolean } = {}): Promise<Product[]> {
+  const products = await db.product.findMany({
     where: { bakeryId, ...(opts.availableOnly ? { available: true } : {}) },
     orderBy: [{ position: "asc" }, { createdAt: "asc" }],
   });
+  if (!opts.availableOnly) return products;
+  const hidden = await hiddenKeys(bakeryId);
+  return products.map((p) => ({ ...p, imageKeys: p.imageKeys.filter((k) => !hidden.has(k)) }));
 }
 
 /**
@@ -90,7 +97,7 @@ export async function removeProductImage(bakeryId: string, id: string, key: stri
   const product = await db.product.findFirst({ where: { id, bakeryId }, select: { imageKeys: true } });
   if (!product || !product.imageKeys.includes(key)) return err("NOT_FOUND");
   await db.product.update({ where: { id }, data: { imageKeys: product.imageKeys.filter((k) => k !== key) } });
-  await imageStore().delete(key);
+  await Promise.all([imageStore().delete(key), forgetHidden([key])]);
   return ok(undefined);
 }
 
@@ -98,6 +105,6 @@ export async function deleteProduct(bakeryId: string, id: string): Promise<Resul
   const product = await db.product.findFirst({ where: { id, bakeryId }, select: { imageKeys: true } });
   if (!product) return err("NOT_FOUND");
   await db.product.delete({ where: { id } });
-  await deleteImages(product.imageKeys);
+  await Promise.all([deleteImages(product.imageKeys), forgetHidden(product.imageKeys)]);
   return ok(undefined);
 }

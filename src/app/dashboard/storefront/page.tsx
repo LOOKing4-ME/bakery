@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { imageUrl } from "@/lib/images/store";
 import { getOwnedBakery, requireRole } from "@/modules/identity";
-import { getStorefrontProfile } from "@/modules/storefront";
+import { getStorefrontProfile, hiddenImageKeys } from "@/modules/storefront";
 import { BrandImageForm } from "./brand-image-form";
 import { IntroForm } from "./intro-form";
 
@@ -10,7 +10,7 @@ export const metadata = { title: "Дэлгүүрийн хуудас" };
 export default async function StorefrontSettingsPage() {
   const user = await requireRole("baker");
   const bakery = (await getOwnedBakery(user.id))!;
-  const profile = await getStorefrontProfile(bakery.id);
+  const [profile, hidden] = await Promise.all([getStorefrontProfile(bakery.id), hiddenImageKeys(bakery.id)]);
 
   return (
     <div className="mx-auto max-w-xl">
@@ -82,8 +82,18 @@ export default async function StorefrontSettingsPage() {
 
       <section className="space-y-6 rounded-lg border border-stone-200 bg-white p-4">
         <h2 className="font-semibold">Лого ба нүүр зураг</h2>
-        <BrandImageForm kind="logo" label="Лого" url={profile.logoKey ? imageUrl(profile.logoKey) : null} />
-        <BrandImageForm kind="cover" label="Нүүр зураг" url={profile.coverKey ? imageUrl(profile.coverKey) : null} />
+        <BrandImageForm
+          kind="logo"
+          label="Лого"
+          url={profile.logoKey ? imageUrl(profile.logoKey) : null}
+          hidden={Boolean(profile.logoKey && hidden.has(profile.logoKey))}
+        />
+        <BrandImageForm
+          kind="cover"
+          label="Нүүр зураг"
+          url={profile.coverKey ? imageUrl(profile.coverKey) : null}
+          hidden={Boolean(profile.coverKey && hidden.has(profile.coverKey))}
+        />
       </section>
 
       <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4">

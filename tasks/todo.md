@@ -19,7 +19,7 @@ Spec: [SPEC-bakery-admin.md](../SPEC-bakery-admin.md) · Plan: [plan.md](plan.md
   - Files: `prisma/schema.prisma`, `src/modules/identity/{suspension,admin-list}.ts` + тест, `src/modules/identity/index.ts`, `src/app/dashboard/page.tsx`
   - Deps: —
 
-- [ ] **A2: storefront — зураг нуух** — M
+- [x] **A2: storefront — зураг нуух** — M
   - Acceptance:
     - `HiddenImage { imageKey @id, bakeryId, hiddenAt }`; `listBakeryImages(bakeryId)` (лого, нүүр, портфолио, бүтээгдэхүүн; нуусан эсэх),
       `setImageHidden(bakeryId, key, hidden, tx?)` — зөвхөн тухайн бэйкерийн зураг
@@ -30,7 +30,7 @@ Spec: [SPEC-bakery-admin.md](../SPEC-bakery-admin.md) · Plan: [plan.md](plan.md
   - Deps: —
 
 ### Checkpoint A
-- [ ] Шинэ интерфэйсүүд тесттэй, нуусан зураг хаана ч харагдахгүй · хүнээр хянуулах
+- [x] Шинэ интерфэйсүүд тесттэй, нуусан зураг хаана ч харагдахгүй · хүнээр хянуулах
 
 ---
 

@@ -33,7 +33,7 @@ A6 CLI admin:add/remove (бие даасан) ───────┘
 
 ### Phase 1: Суурь интерфэйсүүд
 - [x] A1: identity — түр хаах / дахин нээх / админ жагсаалт + SMS + эзний самбарын тууз
-- [ ] A2: storefront — зураг нуух (`HiddenImage`), нийтийн query ба `/media` шүүлт, эзэнд тэмдэг
+- [x] A2: storefront — зураг нуух (`HiddenImage`), нийтийн query ба `/media` шүүлт, эзэнд тэмдэг
 
 ### Checkpoint A
 ### Phase 2: Админ модуль ба хуудсууд

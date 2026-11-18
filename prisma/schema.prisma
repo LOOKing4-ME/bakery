@@ -99,6 +99,7 @@ model Bakery {
   optionGroups    OptionGroup[]
   portfolio       PortfolioItem[]
   products        Product[]
+  hiddenImages    HiddenImage[]
 }
 
 enum LegalType {
@@ -234,4 +235,14 @@ model Product {
   createdAt   DateTime @default(now())
 
   @@index([bakeryId, position])
+}
+
+/// An image an admin has hidden (module: storefront). Public pages and /media skip these keys.
+model HiddenImage {
+  imageKey String   @id
+  bakeryId String
+  bakery   Bakery   @relation(fields: [bakeryId], references: [id], onDelete: Cascade)
+  hiddenAt DateTime @default(now())
+
+  @@index([bakeryId])
 }
