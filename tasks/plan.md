@@ -45,7 +45,7 @@ O6, O7, O8 ─→ O9 E2E + coverage gate
 ### Checkpoint A: Суурь — тест ногоон, migration цэвэр
 
 ### Phase 2: Custom тортын урсгал
-- [ ] O3: Хэрэглэгч custom хүсэлт илгээх (`/b/<slug>/order`, тооцоолуурын "Захиалах")
+- [x] O3: Хэрэглэгч custom хүсэлт илгээх (`/b/<slug>/order`, тооцоолуурын "Захиалах")
 - [ ] O4: Хэрэглэгчийн `/orders`, `/orders/<code>`, `/orders/media` (эрх = 404)
 - [ ] O5: Тогоочийн `/dashboard/orders` inbox, санал илгээх/шинэчлэх, татгалзах
 - [ ] O6: Хэрэглэгч зөвшөөрөх/цуцлах → `awaiting_deposit`, 24 цаг, `expired`

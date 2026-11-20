@@ -33,7 +33,8 @@ test("a visitor builds a cake in the calculator: 2 кг + Шоколад + Цэ�
   await calc.getByRole("checkbox", { name: /Цэцэг/ }).uncheck();
   await expect(calc.getByTestId("quote-total")).toHaveText("88,000₮");
 
-  await expect(calc.getByRole("button", { name: "Захиалах — удахгүй" })).toBeDisabled();
+  // "Захиалах" carries the selection to the order form.
+  await expect(calc.getByTestId("order-link")).toHaveAttribute("href", new RegExp(`^/b/${slug}/order\\?size=[^&]+(&opt=[^&]+){2}$`));
 
   await tab.setViewportSize({ width: 375, height: 812 });
   expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);

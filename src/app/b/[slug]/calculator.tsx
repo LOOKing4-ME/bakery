@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { formatMnt } from "@/lib/money";
 import { type PricingConfig, computeQuote } from "@/modules/storefront/quote";
@@ -8,11 +9,32 @@ import { type PricingConfig, computeQuote } from "@/modules/storefront/quote";
  * Live estimate of a custom cake's base price. Uses the same pure computeQuote as the server;
  * the official price is recomputed on the server when an order is placed (custom-order module).
  */
-export function Calculator({ config }: { config: PricingConfig }) {
-  const [sizeId, setSizeId] = useState(config.sizes[0]?.id ?? "");
+export function Calculator({
+  config,
+  slug,
+  initial,
+  inForm = false,
+}: {
+  config: PricingConfig;
+  slug: string;
+  /** Pre-selection, e.g. from the calculator link. Ids the bakery does not offer are ignored. */
+  initial?: { sizeId?: string; optionIds?: string[] };
+  /** Inside the order form: inputs are named for submission and the order link is hidden. */
+  inForm?: boolean;
+}) {
+  const picked = new Set(initial?.optionIds ?? []);
+  const [sizeId, setSizeId] = useState(
+    config.sizes.find((s) => s.id === initial?.sizeId)?.id ?? config.sizes[0]?.id ?? "",
+  );
   // Single-choice groups: groupId → optionId ("" = none). Multi-choice: a set of option ids.
-  const [single, setSingle] = useState<Record<string, string>>({});
-  const [multi, setMulti] = useState<Set<string>>(new Set());
+  const [single, setSingle] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      config.groups.filter((g) => !g.multi).map((g) => [g.id, g.options.find((o) => picked.has(o.id))?.id ?? ""]),
+    ),
+  );
+  const [multi, setMulti] = useState<Set<string>>(
+    () => new Set(config.groups.filter((g) => g.multi).flatMap((g) => g.options.filter((o) => picked.has(o.id)).map((o) => o.id))),
+  );
 
   const optionIds = [...Object.values(single).filter(Boolean), ...multi];
   const quote = computeQuote(config, { sizeId, optionIds });
@@ -42,7 +64,7 @@ export function Calculator({ config }: { config: PricingConfig }) {
               <span className="flex items-center gap-2">
                 <input
                   type="radio"
-                  name="size"
+                  name={inForm ? "sizeId" : "size"}
                   value={s.id}
                   checked={sizeId === s.id}
                   onChange={() => setSizeId(s.id)}
@@ -74,7 +96,11 @@ export function Calculator({ config }: { config: PricingConfig }) {
                     key={o.id}
                     className="flex cursor-pointer items-center gap-2 rounded-full border border-stone-300 px-3 py-1.5 text-sm has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50"
                   >
-                    <input type="checkbox" checked={multi.has(o.id)} onChange={() => toggle(o.id)} className="accent-amber-700" />
+                    <input
+                      type="checkbox"
+                      name={inForm ? "optionIds" : undefined}
+                      value={o.id}
+                      checked={multi.has(o.id)} onChange={() => toggle(o.id)} className="accent-amber-700" />
                     {o.name}
                     <span className="text-stone-500">{formatMnt(o.extraPrice, { sign: true })}</span>
                   </label>
@@ -83,6 +109,7 @@ export function Calculator({ config }: { config: PricingConfig }) {
             ) : (
               <select
                 aria-label={g.name}
+                name={inForm ? "optionIds" : undefined}
                 value={single[g.id] ?? ""}
                 onChange={(e) => setSingle((prev) => ({ ...prev, [g.id]: e.target.value }))}
                 className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 sm:w-auto"
@@ -127,14 +154,22 @@ export function Calculator({ config }: { config: PricingConfig }) {
         </div>
       )}
 
-      <button
-        type="button"
-        disabled
-        className="mt-4 w-full cursor-not-allowed rounded-lg bg-stone-300 px-4 py-2.5 font-medium text-stone-600"
-        title="Онлайн захиалга удахгүй нээгдэнэ"
-      >
-        Захиалах — удахгүй
-      </button>
+      {!inForm && quote.ok && (
+        <Link
+          href={orderHref(slug, sizeId, optionIds)}
+          data-testid="order-link"
+          className="mt-4 block w-full rounded-lg bg-amber-700 px-4 py-2.5 text-center font-medium text-white hover:bg-amber-800"
+        >
+          Захиалах
+        </Link>
+      )}
     </section>
   );
+}
+
+/** The order form, pre-filled with this selection. */
+export function orderHref(slug: string, sizeId: string, optionIds: string[]) {
+  const q = new URLSearchParams({ size: sizeId });
+  for (const id of optionIds) q.append("opt", id);
+  return `/b/${encodeURIComponent(slug)}/order?${q}`;
 }

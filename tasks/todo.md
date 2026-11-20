@@ -35,7 +35,7 @@ Spec: [SPEC-custom-order.md](../SPEC-custom-order.md) · Plan: [plan.md](plan.md
 
 ## Phase 2: Custom тортын урсгал
 
-- [ ] **O3: Custom хүсэлт илгээх** — M
+- [x] **O3: Custom хүсэлт илгээх** — M
   - Acceptance:
     - `createCustomOrder(customerId, slug, input)`: нэвтэрсэн, бэйкери `approved`, өөрийнх биш; сонголтыг серверт
       дахин тооцож snapshot; огноо ≥ өнөөдөр + `minLeadDays`; хүргэлтийн дүүрэг жагсаалтад; зураг ≤ 5 (хувийн сан);

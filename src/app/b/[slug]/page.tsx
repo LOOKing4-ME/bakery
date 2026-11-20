@@ -150,13 +150,9 @@ export default async function BakeryPage({ params, searchParams }: Props) {
           <Portfolio slug={bakery.slug} items={portfolio} eventTypes={portfolioTypes} active={activeEvent} />
         )}
 
-        {pricing.sizes.length > 0 && <Calculator config={pricing} />}
+        {pricing.sizes.length > 0 && <Calculator config={pricing} slug={bakery.slug} />}
 
         {products.length > 0 && <Products products={products} />}
-
-        <p className="mt-8 rounded-lg bg-stone-100 p-4 text-center text-sm text-stone-600">
-          Онлайн захиалга удахгүй нээгдэнэ. Одоохондоо утсаар холбогдоорой.
-        </p>
       </div>
     </main>
   );
