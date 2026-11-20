@@ -19,7 +19,7 @@ Spec: [SPEC-custom-order.md](../SPEC-custom-order.md) · Plan: [plan.md](plan.md
   - Files: `prisma/schema.prisma`, `src/lib/images/store.ts`, `src/lib/env.ts`, `src/modules/storefront/fulfillment.ts` + форм, `src/modules/custom-order/code.ts`
   - Deps: —
 
-- [ ] **O2: Төлвийн машин (цэвэр)** — S
+- [x] **O2: Төлвийн машин (цэвэр)** — S
   - Acceptance:
     - `transition(order, actor, command, now)` — spec-ийн диаграммын бүх зөвшөөрөгдөх/үл зөвшөөрөгдөх шилжилт
       (`quote`, `requote`, `decline`, `accept`, `cancel`, `acceptProducts`, `expire`), хэн хийж болох (хэрэглэгч/тогооч/систем)
@@ -31,7 +31,7 @@ Spec: [SPEC-custom-order.md](../SPEC-custom-order.md) · Plan: [plan.md](plan.md
   - Deps: O1 (enum-ууд)
 
 ### Checkpoint A: Суурь
-- [ ] Тест, lint, typecheck ногоон; `prisma migrate reset` цэвэр; хувийн зураг `/media`-д 404
+- [x] Тест, lint, typecheck ногоон; migration ба schema ялгаагүй (`migrate diff`; `reset` Prisma-аас зөвшөөрөл шаардсан тул ажиллуулаагүй); хувийн зураг `/media`-д 404
 
 ## Phase 2: Custom тортын урсгал
 
