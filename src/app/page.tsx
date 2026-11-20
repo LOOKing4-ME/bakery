@@ -38,6 +38,9 @@ export default async function Home({ searchParams }: Props) {
         </Link>
         {user ? (
           <form action={logoutAction} className="flex flex-wrap items-center justify-end gap-3 text-sm">
+            <Link href="/orders" className="rounded-lg px-3 py-1.5 font-medium text-amber-800 hover:bg-amber-50">
+              Миний захиалга
+            </Link>
             <Link href="/dashboard" className="rounded-lg px-3 py-1.5 font-medium text-amber-800 hover:bg-amber-50">
               {user.bakeryId ? "Миний бэйкери" : "Бэйкери нээх"}
             </Link>

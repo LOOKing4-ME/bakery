@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { formatMnt } from "@/lib/money";
 import { type OrderFormState, type OrderFormValues, createCustomOrderAction } from "@/modules/custom-order/actions";
 import { EVENT_TYPES } from "@/modules/storefront/labels";
@@ -23,9 +23,11 @@ const input =
 
 export function OrderForm(props: Props) {
   const [state, action, pending] = useActionState<OrderFormState, FormData>(createCustomOrderAction, {});
-  // React resets a form after its action; remounting the fields per result, seeded with what was
-  // submitted, keeps controlled inputs and the DOM in step. Chosen files cannot be restored.
-  const values: OrderFormValues = state.values ?? {
+  // Submitted from onSubmit inside a transition, not through <form action>: React resets a form after
+  // its action, which put the controlled <select>s back to "Сонгоогүй" in the DOM while the calculator
+  // still showed the old choice, so the server priced a different cake. Without the reset, what was
+  // typed and the chosen files survive a refusal. `action` stays as the no-JavaScript fallback.
+  const values: OrderFormValues = {
     sizeId: props.initial.sizeId ?? "",
     optionIds: props.initial.optionIds,
     eventDate: "",
@@ -37,11 +39,19 @@ export function OrderForm(props: Props) {
   };
 
   return (
-    <form action={action} className="mt-4 space-y-5" data-testid="order-form">
+    <form
+      action={action}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="mt-4 space-y-5"
+      data-testid="order-form"
+    >
       <input type="hidden" name="slug" value={props.slug} />
-      <Fields key={state.at ?? 0} {...props} values={values} />
+      <Fields {...props} values={values} />
       <FormError message={state.error} />
-      {state.error && <p className="text-xs text-stone-500">Загварын зургаа дахин сонгоно уу.</p>}
       <SubmitButton pending={pending}>{pending ? "Илгээж байна…" : "Хүсэлт илгээх"}</SubmitButton>
     </form>
   );

@@ -8,6 +8,8 @@ const photo = () => sharp({ create: { width: 300, height: 300, channels: 3, back
 
 // SPEC-custom-order.md, O3: calculator → login → pre-filled request with a photo → the тогооч gets an SMS.
 test("a customer sends a custom-cake request from the calculator", async ({ page, browser }) => {
+  // A long journey (three users, two pages each); on the shared dev server it can pass a minute.
+  test.setTimeout(120_000);
   const baker = await registerUser(page);
   const slug = await openBakery(page, "Захиалгын Бялуу");
   await completeProfile(page);
@@ -48,6 +50,8 @@ test("a customer sends a custom-cake request from the calculator", async ({ page
   // What was typed survives the refusal.
   await expect(form.getByLabel("Тайлбар")).toHaveValue("Ягаан өнгөтэй, «Төрсөн өдрийн мэнд Номин» гэж бичнэ.");
   await expect(form.getByTestId("quote-total")).toHaveText("100,000₮");
+  // The DOM keeps the picked flavour too, not just the calculator's display (it is what gets sent).
+  await expect(form.getByLabel("Амт")).toHaveValue(/.+/);
 
   await form.getByLabel("Огноо").fill(earliest);
   await form.getByLabel("Төрөл (заавал биш)").selectOption({ label: "Төрсөн өдөр" });
@@ -58,11 +62,43 @@ test("a customer sends a custom-cake request from the calculator", async ({ page
   const code = tab.url().split("/").at(-1)!;
   expect((await lastMessageTo("sms", baker.e164)).text).toContain(code);
 
-  // Phone width: no sideways scrolling on the form.
+  // O4: the order page shows what was sent, with the private photo, and the list links to it.
+  const detail = tab.getByTestId("order-detail");
+  await expect(detail.getByTestId("order-code")).toHaveText(code);
+  await expect(detail.getByTestId("order-status")).toHaveText("Үнийн санал хүлээж байна");
+  await expect(detail.getByTestId("estimate")).toContainText("100,000₮");
+  await expect(detail.getByTestId("order-history")).toContainText("Хүсэлт илгээсэн");
+  const img = detail.getByTestId("reference-images").getByRole("img");
+  await expect(img).toHaveJSProperty("complete", true);
+  expect(await img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+  const photoUrl = (await img.getAttribute("src"))!;
+  const own = await tab.request.get(photoUrl);
+  expect(own.status()).toBe(200);
+  expect(own.headers()["cache-control"]).toBe("private, no-store");
+  expect((await tab.request.get(photoUrl.replace("/orders/media/", "/media/"))).status()).toBe(404);
+
+  await tab.goto("/");
+  await tab.getByRole("link", { name: "Миний захиалга" }).click();
+  await expect(tab.getByTestId("order-row")).toHaveCount(1);
+  await tab.getByTestId("order-row").click();
+  await expect(tab).toHaveURL(new RegExp(`/orders/${code}$`));
+
+  // Someone else — another customer, or the тогооч on the customer page — gets a plain 404.
+  const other = await newClient(browser);
+  const otherTab = await other.newPage();
+  await registerUser(otherTab, { name: "Танихгүй" });
+  expect((await otherTab.goto(`/orders/${code}`))!.status()).toBe(404);
+  expect((await otherTab.request.get(photoUrl)).status()).toBe(404);
+  await other.close();
+  expect((await page.goto(`/orders/${code}`))!.status()).toBe(404);
+
+  // Phone width: no sideways scrolling on the form or the order page.
   await tab.setViewportSize({ width: 375, height: 812 });
-  await tab.goto(orderUrl);
-  await expect(tab.getByTestId("order-form")).toBeVisible();
-  expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  for (const url of [orderUrl, `/orders/${code}`]) {
+    await tab.goto(url);
+    await expect(tab.locator("main")).toBeVisible();
+    expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  }
   await client.close();
 });
 

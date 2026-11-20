@@ -47,7 +47,7 @@ Spec: [SPEC-custom-order.md](../SPEC-custom-order.md) · Plan: [plan.md](plan.md
   - Files: `src/modules/custom-order/{create,actions,index}.ts` + тест, `src/modules/identity/notices.ts`, `src/app/b/[slug]/order/*`, `src/app/b/[slug]/calculator.tsx`
   - Deps: O1, O2
 
-- [ ] **O4: Хэрэглэгчийн захиалгын хуудсууд** — M
+- [x] **O4: Хэрэглэгчийн захиалгын хуудсууд** — M
   - Acceptance:
     - `loadOrderFor(viewer, code)` — оролцогч биш бол `null`; lazy expiry энд
     - `/orders` (шинэ нь эхэнд, төлөвийн шошго), `/orders/<code>` (snapshot, огноо, хүргэлт, санал: нийт/урьдчилгаа/үлдэгдэл,
@@ -56,6 +56,9 @@ Spec: [SPEC-custom-order.md](../SPEC-custom-order.md) · Plan: [plan.md](plan.md
   - Verify: IDOR integration (өөр хэрэглэгч, өөр тогооч → 404 хуудас ба media), expiry жагсаалт/дэлгэрэнгүйд
   - Files: `src/modules/custom-order/{access,queries}.ts` + тест, `src/app/orders/**`, `src/app/layout.tsx`/толгой
   - Deps: O3
+  - Тэмдэглэл: O3-ын алдаа засагдсан — React 19 form reset нь controlled `<select>`-ийг DOM дээр "Сонгоогүй" болгож,
+    дэлгэцийн үнэ ба серверт очих сонголт зөрдөг байсан; форм одоо onSubmit + transition-оор илгээнэ (зураг ч хадгалагдана).
+    Бэйкерийн эзэн `/orders/<code>`-д 404 — өөрийн хуудас O5-д.
 
 - [ ] **O5: Тогоочийн inbox ба санал** — M
   - Acceptance:

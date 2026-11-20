@@ -34,6 +34,7 @@ const ROUTES = [
   "/dashboard", "/dashboard/bakery/new", "/dashboard/bakery/profile", "/dashboard/storefront",
   "/dashboard/storefront/fulfillment", "/dashboard/storefront/portfolio", "/dashboard/storefront/pricing",
   "/dashboard/storefront/products", "/admin", "/admin/bakeries/warm-up",
+  "/orders", "/orders/AAAA-2222", "/orders/media/AAAAAAAAAAAAAAAAAAAAAA.webp",
 ];
 
 async function warmUp() {
