@@ -1,5 +1,6 @@
 import { formatMnt } from "@/lib/money";
-import { type OrderDetail, eventLabel } from "@/modules/custom-order";
+import { ubMonthDayTime } from "@/lib/ub-time";
+import { type OrderDetail, eventLabel, isOpen } from "@/modules/custom-order";
 import { DISTRICTS, EVENT_TYPES } from "@/modules/storefront";
 
 // The parts of an order both sides see the same way: the customer page (/orders/<code>) and the
@@ -81,7 +82,7 @@ export function OrderSummary({ order, audience }: { order: OrderDetail; audience
               {formatMnt(estimate.total ?? 0)}
             </Row>
           </dl>
-          {!order.currentQuote && audience === "customer" && (
+          {!order.currentQuote && isOpen(order.status) && audience === "customer" && (
             <p className="mt-2 text-xs text-stone-500">Эцсийн үнийг тогооч санал болгоно.</p>
           )}
         </section>
@@ -144,9 +145,6 @@ export function OrderHistory({ events }: { events: OrderDetail["events"] }) {
   );
 }
 
-const ubDateTime = (d: Date) =>
-  new Intl.DateTimeFormat("mn-MN", { timeZone: "Asia/Ulaanbaatar", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).format(d);
-
 /** "Урьдчилгаа хүлээж байна": when the 24-hour window ends and how long is left (as of this render). */
 export function DepositDue({ dueAt, deposit, audience, now = new Date() }: { dueAt: Date; deposit: number; audience: "customer" | "baker"; now?: Date }) {
   const left = Math.max(0, dueAt.getTime() - now.getTime());
@@ -155,7 +153,7 @@ export function DepositDue({ dueAt, deposit, audience, now = new Date() }: { due
   return (
     <section className="mt-6 rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm" data-testid="deposit-due">
       <p className="font-semibold text-emerald-900">
-        Урьдчилгаа {formatMnt(deposit)} — {ubDateTime(dueAt)} хүртэл
+        Урьдчилгаа {formatMnt(deposit)} — {ubMonthDayTime(dueAt)} хүртэл
       </p>
       <p className="mt-1 text-emerald-900">
         Үлдсэн хугацаа: <span data-testid="deposit-left">{hours} цаг {minutes} мин</span>. Хугацаандаа төлөгдөхгүй бол захиалга автоматаар хаагдана.

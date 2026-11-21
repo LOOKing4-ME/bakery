@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { formatMnt } from "@/lib/money";
 import { type Result, err, ok } from "@/lib/result";
+import { ubMonthDayTime } from "@/lib/ub-time";
 // Plain-module imports (not the barrels): this file also runs in tests, outside Next.
 import { notifyBakeryOwner, notifyUser } from "@/modules/identity/notices";
 import { type Viewer, loadOrderFor } from "./access";
@@ -13,9 +14,6 @@ async function ownOrder(viewer: Viewer, code: string, now: Date) {
   const loaded = await loadOrderFor(viewer, code, now);
   return loaded?.as === "customer" ? loaded.order : null;
 }
-
-const ubTime = (d: Date) =>
-  new Intl.DateTimeFormat("mn-MN", { timeZone: "Asia/Ulaanbaatar", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).format(d);
 
 /**
  * The customer accepts the quote they were looking at. If the тогооч replaced it in the meantime the
@@ -53,7 +51,7 @@ export async function acceptQuote(
   const deposit = formatMnt(order.currentQuote.deposit);
   await notifyUser(
     order.customerId,
-    `${order.bakery.name}: ${order.code} захиалгын саналыг зөвшөөрлөө. Урьдчилгаа ${deposit}-ийг ${ubTime(depositDueAt)}-аас өмнө төлнө үү.`,
+    `${order.bakery.name}: ${order.code} захиалгын саналыг зөвшөөрлөө. Урьдчилгаа ${deposit}-ийг ${ubMonthDayTime(depositDueAt)}-аас өмнө төлнө үү.`,
   );
   await notifyBakeryOwner(order.bakeryId, `${order.code} захиалгын саналыг захиалагч зөвшөөрлөө. Урьдчилгаа ${deposit} хүлээж байна.`);
   return ok({ depositDueAt });

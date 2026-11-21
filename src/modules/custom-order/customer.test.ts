@@ -67,7 +67,7 @@ describe("acceptQuote", () => {
     expect(saved.events.at(-1)).toMatchObject({ from: "quoted", to: "awaiting_deposit", actorId: s.customer.id });
     expect(memorySms.sent.map((m) => m.to).sort()).toEqual([s.customer.phone, s.owner.phone].sort());
     expect(memorySms.sent.every((m) => m.text.includes(s.order.code))).toBe(true);
-    expect(memorySms.sent.find((m) => m.to === s.customer.phone)?.text).toContain("40,000₮");
+    expect(memorySms.sent.find((m) => m.to === s.customer.phone)?.text).toContain("40,000₮-ийг 11/19 10:00-аас өмнө");
   });
 
   it("refuses an old quote once the тогооч has replaced it", async () => {
