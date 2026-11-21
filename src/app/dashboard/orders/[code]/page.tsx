@@ -1,0 +1,70 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { loadOrderFor } from "@/modules/custom-order";
+import { requireRole } from "@/modules/identity";
+import { getFulfillment } from "@/modules/storefront";
+import { OrderHistory, OrderSummary, QuoteSummary } from "@/app/orders/order-summary";
+import { StatusBadge } from "@/app/orders/status-badge";
+import { DeclineForm, QuoteForm } from "./baker-forms";
+
+type Props = { params: Promise<{ code: string }> };
+
+export const metadata: Metadata = { title: "Захиалга" };
+
+export default async function BakerOrderPage({ params }: Props) {
+  const user = await requireRole("baker");
+  const loaded = await loadOrderFor(user, (await params).code);
+  // Another bakery's order, the тогооч's own order as a customer, or no such code: all 404.
+  if (!loaded || loaded.as !== "baker") notFound();
+  const { order } = loaded;
+  const { depositPercent } = await getFulfillment(order.bakeryId);
+  const estimate = (order.estimate as { total?: number } | null)?.total ?? null;
+  const canQuote = order.kind === "custom" && (order.status === "requested" || order.status === "quoted");
+  const canDecline = order.status === "requested" || order.status === "quoted";
+
+  return (
+    <article className="mx-auto max-w-2xl" data-testid="baker-order">
+      <Link href="/dashboard/orders" className="text-sm text-stone-500 hover:text-stone-800">
+        ← Захиалга
+      </Link>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <h1 className="font-mono text-2xl font-semibold" data-testid="order-code">
+          {order.code}
+        </h1>
+        <StatusBadge status={order.status} audience="baker" />
+      </div>
+      <p className="mt-1 text-stone-600">{order.kind === "custom" ? "Custom торт" : "Бэлэн бүтээгдэхүүн"}</p>
+      {order.closedReason && (
+        <p className="mt-3 rounded-lg bg-stone-100 p-3 text-sm text-stone-700" data-testid="closed-reason">
+          {order.closedReason}
+        </p>
+      )}
+
+      {order.currentQuote && <QuoteSummary quote={order.currentQuote} title="Илгээсэн санал" />}
+      <OrderSummary order={order} audience="baker" />
+
+      {canQuote && (
+        <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4">
+          <h2 className="mb-3 font-semibold">{order.currentQuote ? "Саналаа шинэчлэх" : "Үнийн санал"}</h2>
+          <QuoteForm
+            code={order.code}
+            estimate={estimate}
+            initialPrice={order.currentQuote?.cakePrice ?? estimate ?? 0}
+            deliveryFee={order.deliveryFee}
+            depositPercent={depositPercent}
+            requote={Boolean(order.currentQuote)}
+          />
+        </section>
+      )}
+      {canDecline && (
+        <section className="mt-4 rounded-lg border border-stone-200 bg-white p-4">
+          <h2 className="mb-3 font-semibold">Татгалзах</h2>
+          <DeclineForm code={order.code} />
+        </section>
+      )}
+
+      <OrderHistory events={order.events} />
+    </article>
+  );
+}

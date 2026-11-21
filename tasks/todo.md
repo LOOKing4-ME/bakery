@@ -60,7 +60,7 @@ Spec: [SPEC-custom-order.md](../SPEC-custom-order.md) · Plan: [plan.md](plan.md
     дэлгэцийн үнэ ба серверт очих сонголт зөрдөг байсан; форм одоо onSubmit + transition-оор илгээнэ (зураг ч хадгалагдана).
     Бэйкерийн эзэн `/orders/<code>`-д 404 — өөрийн хуудас O5-д.
 
-- [ ] **O5: Тогоочийн inbox ба санал** — M
+- [x] **O5: Тогоочийн inbox ба санал** — M
   - Acceptance:
     - `/dashboard/orders` — табууд *Шинэ · Санал илгээсэн · Урьдчилгаа хүлээж буй · Хаагдсан*, тоотой, огноогоор; самбарт холбоос + шинэ тоо
     - `/dashboard/orders/<code>` — дэлгэрэнгүй; `sendQuote(cakePrice, note)` (тооцоолсноос өөр бол note заавал;
@@ -69,6 +69,8 @@ Spec: [SPEC-custom-order.md](../SPEC-custom-order.md) · Plan: [plan.md](plan.md
   - Verify: integration (шилжилт, note дүрэм, урьдчилгааны тооцоо, бусдын захиалга 404), SMS
   - Files: `src/modules/custom-order/{quote,baker}.ts` + тест, `src/app/dashboard/orders/**`, `src/app/dashboard/page.tsx`
   - Deps: O3 (O4-тэй зэрэг хийж болно)
+  - Тэмдэглэл: зэрэг санал илгээхэд deadlock гарч байсан (quote INSERT-ийн FK түгжээ) — эхлээд захиалгын мөрийг guard-тай
+    UPDATE-ээр түгжинэ. Тогооч биш хүнд `/dashboard/orders/**` 403 (самбарын бусад хуудастай ижил), өөр тогоочид 404.
 
 - [ ] **O6: Зөвшөөрөх, цуцлах, хугацаа** — S
   - Acceptance:

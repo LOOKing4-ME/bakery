@@ -35,3 +35,18 @@ export function seedExamplePricing(slug: string): void {
       ON CONFLICT ("bakeryId") DO UPDATE SET "minLeadDays" = 3;
   `);
 }
+
+/**
+ * A custom-cake request from the user with phone `customerE164` to bakery `slug`, as O3's form would
+ * store it (2 кг + Цэцэг, estimate 95,000₮, pickup, ten days ahead). Returns the order code.
+ */
+export function seedCustomOrder(slug: string, customerE164: string, code: string): string {
+  const estimate = JSON.stringify({ sizeName: "2 кг", base: 80000, lines: [{ group: "Чимэглэл", label: "Цэцэг", amount: 15000 }], total: 95000 });
+  sql(`
+    INSERT INTO "Order" ("id","code","bakeryId","customerId","kind","status","eventDate","fulfillment","deliveryFee","estimate","note","referenceKeys","updatedAt")
+    VALUES ('e2e${randomUUID().replace(/-/g, "")}', '${code}', (SELECT "id" FROM "Bakery" WHERE "slug" = '${slug}'),
+      (SELECT "id" FROM "User" WHERE "phone" = '${customerE164}'), 'custom', 'requested', (now() + interval '10 days')::date,
+      'pickup', 0, '${estimate}'::jsonb, 'Ягаан өнгөтэй', '{}', now());
+  `);
+  return code;
+}

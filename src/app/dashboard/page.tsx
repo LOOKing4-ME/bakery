@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { bakeryOrderCounts } from "@/modules/custom-order";
 import { BANKS, getOwnedBakery, isProfileComplete, requireUser } from "@/modules/identity";
 
 const STATUS: Record<string, { label: string; className: string; note: string }> = {
@@ -25,6 +26,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   const bakery = await getOwnedBakery(user.id);
   if (!bakery) redirect("/dashboard/bakery/new");
+  const orderCounts = await bakeryOrderCounts(bakery.id);
   const status = STATUS[bakery.status];
   const complete = isProfileComplete(bakery);
 
@@ -79,6 +81,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         ) : (
           <p className="mt-2 text-sm text-stone-600">Хаяг, хуулийн мэдээлэл, дансаа бөглөнө үү.</p>
         )}
+      </section>
+
+      <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-semibold">Захиалга</h2>
+            <p className="mt-1 text-sm text-stone-600" data-testid="new-orders">
+              {orderCounts.new > 0 ? `${orderCounts.new} шинэ хүсэлт үнийн санал хүлээж байна` : "Шинэ хүсэлт алга"}
+            </p>
+          </div>
+          <Link
+            href="/dashboard/orders"
+            className="rounded-lg bg-amber-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-800"
+          >
+            Нээх{orderCounts.new > 0 ? ` (${orderCounts.new})` : ""}
+          </Link>
+        </div>
       </section>
 
       <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4">
