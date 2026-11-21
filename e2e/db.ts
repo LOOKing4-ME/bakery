@@ -52,3 +52,14 @@ export function seedCustomOrder(slug: string, customerE164: string, code: string
   `);
   return code;
 }
+
+/** Two ready-made products for bakery `slug`: Эклер (4,000₮, same day) and Алимны бялуу (35,000₮, 2 days ahead). */
+export function seedProducts(slug: string): void {
+  const id = () => `e2e${randomUUID().replace(/-/g, "")}`;
+  const bakery = `(SELECT "id" FROM "Bakery" WHERE "slug" = '${slug}')`;
+  sql(`
+    INSERT INTO "Product" ("id","bakeryId","name","price","leadDays","imageKeys","position") VALUES
+      ('${id()}', ${bakery}, 'Эклер', 4000, 0, '{}', 1),
+      ('${id()}', ${bakery}, 'Алимны бялуу', 35000, 2, '{}', 2);
+  `);
+}

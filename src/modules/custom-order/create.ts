@@ -34,7 +34,7 @@ export type CreateOrderError =
   | UploadError;
 
 /** "2026-11-20" → that calendar day at UTC midnight (how `@db.Date` is stored); impossible days are refused. */
-const calendarDay = z
+export const calendarDay = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
   .transform((s, ctx) => {
@@ -46,7 +46,7 @@ const calendarDay = z
     return d;
   });
 
-const optional = <T extends string>(values: readonly T[]) =>
+export const optional = <T extends string>(values: readonly T[]) =>
   z
     .union([z.literal(""), z.enum(values as [T, ...T[]])])
     .optional()

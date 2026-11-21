@@ -27,7 +27,7 @@ export default async function OrderDetailPage({ params }: Props) {
         <h1 className="font-mono text-2xl font-semibold" data-testid="order-code">
           {order.code}
         </h1>
-        <StatusBadge status={order.status} />
+        <StatusBadge status={order.status} kind={order.kind} />
       </div>
       <p className="mt-1 text-stone-600">
         <Link href={`/b/${order.bakery.slug}`} className="font-medium text-amber-800 hover:underline">
@@ -43,12 +43,12 @@ export default async function OrderDetailPage({ params }: Props) {
       {order.status === "awaiting_deposit" && order.depositDueAt && order.currentQuote && (
         <DepositDue dueAt={order.depositDueAt} deposit={order.currentQuote.deposit} audience="customer" />
       )}
-      {order.currentQuote && <QuoteSummary quote={order.currentQuote} title="Тогоочийн үнийн санал" />}
+      {order.currentQuote && <QuoteSummary quote={order.currentQuote} title={order.kind === "products" ? "Захиалгын дүн" : "Тогоочийн үнийн санал"} kind={order.kind} />}
       {order.status === "quoted" && order.currentQuote && (
         <AcceptQuote code={order.code} quoteId={order.currentQuote.id} deposit={order.currentQuote.deposit} />
       )}
       <OrderSummary order={order} audience="customer" />
-      <OrderHistory events={order.events} />
+      <OrderHistory events={order.events} kind={order.kind} />
       {isOpen(order.status) && (
         <div className="mt-8">
           <CancelOrder code={order.code} />

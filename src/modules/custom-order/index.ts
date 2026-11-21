@@ -5,7 +5,7 @@ export { balanceFor, chatOpen, depositFor, DEPOSIT_WINDOW_HOURS, earliestDate, i
 export { ORDER_LIMITS, createCustomOrder, type CreateOrderError } from "./create";
 export { canViewOrderImage, loadOrderFor, roleIn, type OrderDetail, type OrderRole, type Viewer } from "./access";
 export { listCustomerOrders, type CustomerOrderRow } from "./queries";
-export { BAKER_STATUS, CUSTOMER_STATUS, EVENT_LABEL, eventLabel, STATUS_TONE } from "./labels";
+export { BAKER_STATUS, CUSTOMER_STATUS, customerStatus, EVENT_LABEL, eventLabel, STATUS_TONE } from "./labels";
 export {
   bakeryOrderCounts,
   declineOrder,
@@ -18,3 +18,10 @@ export {
   type InboxTab,
 } from "./baker";
 export { acceptQuote, cancelOrder, type CustomerOrderError } from "./customer";
+export {
+  acceptProducts,
+  createProductOrder,
+  PRODUCT_ORDER_LIMITS,
+  type AcceptProductsError,
+  type CreateProductOrderError,
+} from "./products";

@@ -9,7 +9,8 @@ vi.mock("next/headers", async () => (await import("../../../test/next-mock")).he
 vi.mock("next/navigation", async () => (await import("../../../test/next-mock")).navigationModule);
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
-const { acceptQuoteAction, cancelOrderAction, createCustomOrderAction } = await import("./actions");
+const { acceptQuoteAction, cancelOrderAction, createCustomOrderAction, createProductOrderAction } = await import("./actions");
+const { addProduct } = await import("../storefront/products");
 const { createSession } = await import("../identity/session");
 const { setSessionCookie } = await import("../identity/session-cookie");
 const { openBakery } = await import("../identity/bakery");
@@ -126,5 +127,39 @@ describe("accept and cancel actions", () => {
     expect(await acceptQuoteAction({}, form({ code: "ACPT-2222", quoteId }))).toEqual({});
     expect(await cancelOrderAction({}, form({ code: "ACPT-2222" }))).toEqual({});
     expect((await db.order.findUniqueOrThrow({ where: { code: "ACPT-2222" } })).status).toBe("cancelled");
+  });
+});
+
+describe("createProductOrderAction", () => {
+  beforeEach(async () => {
+    await resetDatabase();
+    resetNext({ "x-pathname": "/b/act-order/order/products" });
+  });
+
+  it("orders the products with a quantity above zero and opens the order", async () => {
+    await shop();
+    const bakery = await db.bakery.findUniqueOrThrow({ where: { slug: "act-order" } });
+    const a = await addProduct(bakery.id, { name: "Эклер", price: 4000 });
+    const b = await addProduct(bakery.id, { name: "Бялуу", price: 35000 });
+    if (!a.ok || !b.ok) throw new Error("product");
+    const { user } = await createUser();
+    await signIn(user.id);
+    const f = form({ slug: "act-order", eventDate: ymd(earliestDate(new Date(), 0)), fulfillment: "pickup", eventType: "" });
+    f.append(`qty.${a.value.id}`, "3");
+    f.append(`qty.${b.value.id}`, "0");
+    const url = await redirectOf(() => createProductOrderAction({}, f));
+    const order = await db.order.findFirstOrThrow({ include: { items: true } });
+    expect(url).toBe(`/orders/${order.code}`);
+    expect(order.items).toMatchObject([{ name: "Эклер", qty: 3, unitPrice: 4000 }]);
+  });
+
+  it("keeps what was chosen and explains a refusal", async () => {
+    await shop();
+    const { user } = await createUser();
+    await signIn(user.id);
+    const f = form({ slug: "act-order", eventDate: ymd(earliestDate(new Date(), 0)), fulfillment: "pickup", note: "Савлана уу" });
+    f.append("qty.someid", "0");
+    const state = await createProductOrderAction({}, f);
+    expect(state).toMatchObject({ error: "Дор хаяж нэг бүтээгдэхүүн сонгоно уу.", values: { qty: { someid: "0" }, note: "Савлана уу" } });
   });
 });

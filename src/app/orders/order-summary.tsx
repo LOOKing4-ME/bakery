@@ -21,12 +21,12 @@ export function Row({ label, strong, children }: { label: string; strong?: boole
   );
 }
 
-export function QuoteSummary({ quote, title }: { quote: NonNullable<OrderDetail["currentQuote"]>; title: string }) {
+export function QuoteSummary({ quote, title, kind = "custom" }: { quote: NonNullable<OrderDetail["currentQuote"]>; title: string; kind?: OrderDetail["kind"] }) {
   return (
     <section className="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-4" data-testid="current-quote">
       <h2 className="font-semibold">{title}</h2>
       <dl className="mt-2 space-y-1 text-sm">
-        <Row label="Торт">{formatMnt(quote.cakePrice)}</Row>
+        <Row label={kind === "products" ? "Бүтээгдэхүүн" : "Торт"}>{formatMnt(quote.cakePrice)}</Row>
         {quote.deliveryFee > 0 && <Row label="Хүргэлт">{formatMnt(quote.deliveryFee)}</Row>}
         <Row label="Нийт" strong>
           <span data-testid="quote-total">{formatMnt(quote.total)}</span>
@@ -97,6 +97,11 @@ export function OrderSummary({ order, audience }: { order: OrderDetail; audience
                 {formatMnt(i.unitPrice * i.qty)}
               </Row>
             ))}
+            {order.kind === "products" && (
+              <Row label={order.deliveryFee > 0 ? "Нийт (хүргэлттэй)" : "Нийт"} strong>
+                <span data-testid="items-total">{formatMnt(order.items.reduce((s, i) => s + i.unitPrice * i.qty, 0) + order.deliveryFee)}</span>
+              </Row>
+            )}
           </dl>
         </section>
       )}
@@ -128,14 +133,14 @@ export function OrderSummary({ order, audience }: { order: OrderDetail; audience
   );
 }
 
-export function OrderHistory({ events }: { events: OrderDetail["events"] }) {
+export function OrderHistory({ events, kind = "custom" }: { events: OrderDetail["events"]; kind?: OrderDetail["kind"] }) {
   return (
     <section className="mt-6">
       <h2 className="font-semibold">Түүх</h2>
       <ol className="mt-2 space-y-2 border-l-2 border-stone-200 pl-4 text-sm" data-testid="order-history">
         {events.map((e) => (
           <li key={e.id}>
-            <span className="font-medium">{eventLabel(e)}</span>
+            <span className="font-medium">{eventLabel(e, kind)}</span>
             <span className="ml-2 text-stone-500">{when(e.at)}</span>
             {e.reason && <span className="block text-stone-600">{e.reason}</span>}
           </li>

@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useState } from "react";
 import { formatMnt } from "@/lib/money";
-import { type BakerFormState, declineOrderAction, sendQuoteAction } from "@/modules/custom-order/baker-actions";
+import { type BakerFormState, acceptProductsAction, declineOrderAction, sendQuoteAction } from "@/modules/custom-order/baker-actions";
 import { FormError, SubmitButton } from "@/app/(public)/auth-ui";
 
 const input =
@@ -97,6 +97,21 @@ export function DeclineForm({ code }: { code: string }) {
       >
         {pending ? "Илгээж байна…" : "Татгалзах"}
       </button>
+    </form>
+  );
+}
+
+/** Takes a ready-made product order at its fixed prices: straight to awaiting deposit. */
+export function AcceptProductsForm({ code, total, deposit }: { code: string; total: number; deposit: number }) {
+  const [state, action, pending] = useActionState<BakerFormState, FormData>(acceptProductsAction, {});
+  return (
+    <form action={action} onSubmit={submitWith(action)} className="space-y-3" data-testid="accept-products-form">
+      <input type="hidden" name="code" value={code} />
+      <p className="text-sm text-stone-600">
+        Нийт {formatMnt(total)}. Хүлээж авмагц захиалагч урьдчилгаа {formatMnt(deposit)}-ийг 24 цагийн дотор төлнө.
+      </p>
+      <FormError message={state.error} />
+      <SubmitButton pending={pending}>{pending ? "Илгээж байна…" : "Захиалгыг хүлээж авах"}</SubmitButton>
     </form>
   );
 }

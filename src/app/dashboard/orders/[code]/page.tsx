@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { loadOrderFor } from "@/modules/custom-order";
+import { depositFor, loadOrderFor } from "@/modules/custom-order";
 import { requireRole } from "@/modules/identity";
 import { getFulfillment } from "@/modules/storefront";
 import { DepositDue, OrderHistory, OrderSummary, QuoteSummary } from "@/app/orders/order-summary";
 import { StatusBadge } from "@/app/orders/status-badge";
-import { DeclineForm, QuoteForm } from "./baker-forms";
+import { AcceptProductsForm, DeclineForm, QuoteForm } from "./baker-forms";
 
 type Props = { params: Promise<{ code: string }> };
 
@@ -22,6 +22,8 @@ export default async function BakerOrderPage({ params }: Props) {
   const estimate = (order.estimate as { total?: number } | null)?.total ?? null;
   const canQuote = order.kind === "custom" && (order.status === "requested" || order.status === "quoted");
   const canDecline = order.status === "requested" || order.status === "quoted";
+  const canAcceptProducts = order.kind === "products" && order.status === "requested";
+  const productsTotal = order.items.reduce((s, i) => s + i.unitPrice * i.qty, 0) + order.deliveryFee;
 
   return (
     <article className="mx-auto max-w-2xl" data-testid="baker-order">
@@ -44,7 +46,7 @@ export default async function BakerOrderPage({ params }: Props) {
       {order.status === "awaiting_deposit" && order.depositDueAt && order.currentQuote && (
         <DepositDue dueAt={order.depositDueAt} deposit={order.currentQuote.deposit} audience="baker" />
       )}
-      {order.currentQuote && <QuoteSummary quote={order.currentQuote} title="Илгээсэн санал" />}
+      {order.currentQuote && <QuoteSummary quote={order.currentQuote} title={order.kind === "products" ? "Захиалгын дүн" : "Илгээсэн санал"} kind={order.kind} />}
       <OrderSummary order={order} audience="baker" />
 
       {canQuote && (
@@ -60,6 +62,12 @@ export default async function BakerOrderPage({ params }: Props) {
           />
         </section>
       )}
+      {canAcceptProducts && (
+        <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4">
+          <h2 className="mb-3 font-semibold">Хүлээж авах</h2>
+          <AcceptProductsForm code={order.code} total={productsTotal} deposit={depositFor(productsTotal, depositPercent)} />
+        </section>
+      )}
       {canDecline && (
         <section className="mt-4 rounded-lg border border-stone-200 bg-white p-4">
           <h2 className="mb-3 font-semibold">Татгалзах</h2>
@@ -67,7 +75,7 @@ export default async function BakerOrderPage({ params }: Props) {
         </section>
       )}
 
-      <OrderHistory events={order.events} />
+      <OrderHistory events={order.events} kind={order.kind} />
     </article>
   );
 }

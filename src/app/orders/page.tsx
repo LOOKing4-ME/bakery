@@ -34,7 +34,7 @@ export default async function MyOrders() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-sm font-semibold">{o.code}</span>
-                  <StatusBadge status={o.status} />
+                  <StatusBadge status={o.status} kind={o.kind} />
                 </div>
                 <div className="mt-1 font-medium">{o.bakeryName}</div>
                 <div className="mt-1 flex flex-wrap justify-between gap-2 text-sm text-stone-600">

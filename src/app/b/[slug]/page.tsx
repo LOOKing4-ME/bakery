@@ -152,7 +152,7 @@ export default async function BakeryPage({ params, searchParams }: Props) {
 
         {pricing.sizes.length > 0 && <Calculator config={pricing} slug={bakery.slug} />}
 
-        {products.length > 0 && <Products products={products} />}
+        {products.length > 0 && <Products products={products} slug={bakery.slug} />}
       </div>
     </main>
   );

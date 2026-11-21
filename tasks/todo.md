@@ -90,7 +90,7 @@ Spec: [SPEC-custom-order.md](../SPEC-custom-order.md) · Plan: [plan.md](plan.md
 
 ## Phase 3: Бүтээгдэхүүн, чат, баталгаажуулалт
 
-- [ ] **O7: Бэлэн бүтээгдэхүүний захиалга** — M
+- [x] **O7: Бэлэн бүтээгдэхүүний захиалга** — M
   - Acceptance:
     - `/b/<slug>` бүтээгдэхүүнд тоо (1–20) сонгох → "Захиалах" (нэг бэйкери); `createProductOrder` — зөвхөн `available`
       бүтээгдэхүүн, серверийн үнэ, `OrderItem` snapshot, огноо ≥ өнөөдөр + max(`leadDays`), хүргэлтийн дүрэм O3-тай ижил
@@ -98,6 +98,7 @@ Spec: [SPEC-custom-order.md](../SPEC-custom-order.md) · Plan: [plan.md](plan.md
   - Verify: integration (байхгүй/боломжгүй бүтээгдэхүүн, үнэ snapshot, leadDays, хүлээж авах), хуудсууд O4/O5-д бүтээгдэхүүний мөр
   - Files: `src/modules/custom-order/products.ts` + тест, `src/app/b/[slug]/products.tsx`, `src/app/b/[slug]/order/*`, O4/O5 хуудсууд
   - Deps: O6
+  - Тэмдэглэл: хүлээж авахад дүнг `Quote` мөр болгон хадгална (payments хоёр төрлийг адил уншина); `/b/<slug>` дээр GET форм → `/b/<slug>/order/products?qty.<id>=n` (JS-гүй, нэвтрэх redirect-ийг даван хадгалагдана); огноо/хүлээн авах хэсэг `order/fields.tsx`-д хуваалцсан.
 
 - [ ] **O8: Захиалгын чат** — M
   - Acceptance:

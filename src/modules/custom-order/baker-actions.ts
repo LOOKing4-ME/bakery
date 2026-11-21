@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/modules/identity";
 import { type BakerOrderError, QUOTE_LIMITS, declineOrder, sendQuote } from "./baker";
+import { acceptProducts } from "./products";
 
 export type BakerFormState = { error?: string; saved?: boolean; at?: number };
 
@@ -34,6 +35,16 @@ export async function declineOrderAction(_prev: BakerFormState, form: FormData):
   const user = await requireRole("baker");
   const code = text(form, "code");
   const r = await declineOrder(user, code, { reason: text(form, "reason") });
+  if (!r.ok) return { error: MESSAGES[r.error], at: Date.now() };
+  revalidatePath(`/dashboard/orders/${code}`);
+  return { saved: true, at: Date.now() };
+}
+
+/** The тогооч takes a ready-made product order; the customer then has 24 hours to pay the deposit. */
+export async function acceptProductsAction(_prev: BakerFormState, form: FormData): Promise<BakerFormState> {
+  const user = await requireRole("baker");
+  const code = text(form, "code");
+  const r = await acceptProducts(user, code);
   if (!r.ok) return { error: MESSAGES[r.error], at: Date.now() };
   revalidatePath(`/dashboard/orders/${code}`);
   return { saved: true, at: Date.now() };
