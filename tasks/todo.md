@@ -72,7 +72,7 @@ Spec: [SPEC-custom-order.md](../SPEC-custom-order.md) · Plan: [plan.md](plan.md
   - Тэмдэглэл: зэрэг санал илгээхэд deadlock гарч байсан (quote INSERT-ийн FK түгжээ) — эхлээд захиалгын мөрийг guard-тай
     UPDATE-ээр түгжинэ. Тогооч биш хүнд `/dashboard/orders/**` 403 (самбарын бусад хуудастай ижил), өөр тогоочид 404.
 
-- [ ] **O6: Зөвшөөрөх, цуцлах, хугацаа** — S
+- [x] **O6: Зөвшөөрөх, цуцлах, хугацаа** — S
   - Acceptance:
     - `acceptQuote(code, quoteId)` — зөвхөн одоогийн санал; → `awaiting_deposit`, `depositDueAt = now + 24ц`; SMS хоёуланд
     - `cancelOrder(code)` хэрэглэгч (`awaiting_deposit` хүртэл) → SMS тогоочид
@@ -81,6 +81,8 @@ Spec: [SPEC-custom-order.md](../SPEC-custom-order.md) · Plan: [plan.md](plan.md
   - Verify: integration (хуучин санал, зэрэг, 24 цагийн хил, огнооны хил), action тест
   - Files: `src/modules/custom-order/{customer,expiry}.ts` + тест, `src/app/orders/[code]/*`
   - Deps: O4, O5
+  - Тэмдэглэл: зөвшөөрөх ↔ шинэчлэх уралдааныг 5 давталтаар шалгасан (нэг нь л амжилттай). Хоёр талын хуудсанд урьдчилгааны
+    хугацаа, үлдсэн цаг харагдана; бодит төлбөр payments модульд.
 
 ### Checkpoint B: Custom торт гараар
 - [ ] Бүх команд ногоон; dev дээр хэрэглэгч → тогооч → хэрэглэгч урсгал гараар; хэрэглэгч хянах

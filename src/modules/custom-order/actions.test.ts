@@ -9,7 +9,7 @@ vi.mock("next/headers", async () => (await import("../../../test/next-mock")).he
 vi.mock("next/navigation", async () => (await import("../../../test/next-mock")).navigationModule);
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
-const { createCustomOrderAction } = await import("./actions");
+const { acceptQuoteAction, cancelOrderAction, createCustomOrderAction } = await import("./actions");
 const { createSession } = await import("../identity/session");
 const { setSessionCookie } = await import("../identity/session-cookie");
 const { openBakery } = await import("../identity/bakery");
@@ -74,5 +74,57 @@ describe("createCustomOrderAction", () => {
     for (let i = 0; i < 6; i++) many.append("images", new File([new Uint8Array([1])], `${i}.png`));
     expect((await createCustomOrderAction({}, many)).error).toContain("5-аас ихгүй");
     expect(await db.order.count()).toBe(0);
+  });
+});
+
+describe("accept and cancel actions", () => {
+  beforeEach(async () => {
+    await resetDatabase();
+    resetNext({ "x-pathname": "/orders/ACPT-2222" });
+  });
+
+  async function quotedOrder() {
+    const { user: owner } = await createUser();
+    const b = await openBakery(owner.id, { name: "Сайхан", slug: "act-accept", phone: "99112233" });
+    if (!b.ok) throw new Error(b.error);
+    const { user: customer } = await createUser();
+    const order = await db.order.create({
+      data: {
+        code: "ACPT-2222",
+        bakeryId: b.value.id,
+        customerId: customer.id,
+        kind: "custom",
+        status: "quoted",
+        eventDate: new Date(Date.now() + 10 * 86_400_000),
+        fulfillment: "pickup",
+      },
+    });
+    const quote = await db.quote.create({
+      data: { orderId: order.id, cakePrice: 80000, deliveryFee: 0, total: 80000, depositPercent: 50, deposit: 40000 },
+    });
+    await db.order.update({ where: { id: order.id }, data: { currentQuoteId: quote.id } });
+    return { customer, quoteId: quote.id };
+  }
+
+  it("sends anonymous visitors to log in", async () => {
+    const { quoteId } = await quotedOrder();
+    expect(await redirectOf(() => acceptQuoteAction({}, form({ code: "ACPT-2222", quoteId })))).toMatch(/^\/login/);
+    expect(await redirectOf(() => cancelOrderAction({}, form({ code: "ACPT-2222" })))).toMatch(/^\/login/);
+  });
+
+  it("answers other people as not found and accepts for the customer", async () => {
+    const { customer, quoteId } = await quotedOrder();
+    const { user: stranger } = await createUser();
+    await signIn(stranger.id);
+    expect(await acceptQuoteAction({}, form({ code: "ACPT-2222", quoteId }))).toMatchObject({ error: "Захиалга олдсонгүй." });
+
+    resetNext();
+    await signIn(customer.id);
+    expect(await acceptQuoteAction({}, form({ code: "ACPT-2222", quoteId: "stale" }))).toMatchObject({
+      error: "Үнийн санал шинэчлэгдсэн, дахин харна уу.",
+    });
+    expect(await acceptQuoteAction({}, form({ code: "ACPT-2222", quoteId }))).toEqual({});
+    expect(await cancelOrderAction({}, form({ code: "ACPT-2222" }))).toEqual({});
+    expect((await db.order.findUniqueOrThrow({ where: { code: "ACPT-2222" } })).status).toBe("cancelled");
   });
 });

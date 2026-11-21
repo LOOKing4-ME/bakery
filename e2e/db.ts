@@ -41,6 +41,8 @@ export function seedExamplePricing(slug: string): void {
  * store it (2 кг + Цэцэг, estimate 95,000₮, pickup, ten days ahead). Returns the order code.
  */
 export function seedCustomOrder(slug: string, customerE164: string, code: string): string {
+  // Same alphabet as src/modules/custom-order/code.ts (no 0/O, 1/I/L): a bad code would only show up as a 404 later.
+  if (!/^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(code)) throw new Error(`not an order code: ${code}`);
   const estimate = JSON.stringify({ sizeName: "2 кг", base: 80000, lines: [{ group: "Чимэглэл", label: "Цэцэг", amount: 15000 }], total: 95000 });
   sql(`
     INSERT INTO "Order" ("id","code","bakeryId","customerId","kind","status","eventDate","fulfillment","deliveryFee","estimate","note","referenceKeys","updatedAt")

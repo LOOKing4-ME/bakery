@@ -48,7 +48,7 @@ O6, O7, O8 ─→ O9 E2E + coverage gate
 - [x] O3: Хэрэглэгч custom хүсэлт илгээх (`/b/<slug>/order`, тооцоолуурын "Захиалах")
 - [x] O4: Хэрэглэгчийн `/orders`, `/orders/<code>`, `/orders/media` (эрх = 404)
 - [x] O5: Тогоочийн `/dashboard/orders` inbox, санал илгээх/шинэчлэх, татгалзах
-- [ ] O6: Хэрэглэгч зөвшөөрөх/цуцлах → `awaiting_deposit`, 24 цаг, `expired`
+- [x] O6: Хэрэглэгч зөвшөөрөх/цуцлах → `awaiting_deposit`, 24 цаг, `expired`
 
 ### Checkpoint B: Custom торт эцэс хүртэл гараар ажиллана — хэрэглэгч хянах
 

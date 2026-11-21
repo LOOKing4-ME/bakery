@@ -17,3 +17,4 @@ export {
   type BakerOrderRow,
   type InboxTab,
 } from "./baker";
+export { acceptQuote, cancelOrder, type CustomerOrderError } from "./customer";

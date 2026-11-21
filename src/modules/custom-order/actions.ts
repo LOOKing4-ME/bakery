@@ -1,8 +1,10 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/modules/identity";
 import { type CreateOrderError, ORDER_LIMITS, createCustomOrder } from "./create";
+import { type CustomerOrderError, acceptQuote, cancelOrder } from "./customer";
 
 export type OrderFormValues = {
   sizeId: string;
@@ -63,4 +65,31 @@ export async function createCustomOrderAction(_prev: OrderFormState, form: FormD
   const result = await createCustomOrder(user.id, text(form, "slug"), values, images);
   if (!result.ok) return { error: MESSAGES[result.error], values, at: Date.now() };
   redirect(`/orders/${result.value.code}`);
+}
+
+export type OrderActionState = { error?: string; at?: number };
+
+const DECISION_MESSAGES: Record<CustomerOrderError, string> = {
+  NOT_FOUND: "Захиалга олдсонгүй.",
+  INVALID_TRANSITION: "Энэ захиалга дээр одоо үүнийг хийх боломжгүй. Хуудсаа дахин ачаална уу.",
+  QUOTE_CHANGED: "Үнийн санал шинэчлэгдсэн, дахин харна уу.",
+  CONFLICT: "Захиалга яг одоо өөрчлөгдсөн байна. Хуудсаа дахин ачаалаад шалгана уу.",
+};
+
+/** The customer accepts the quote shown to them (its id travels with the form). */
+export async function acceptQuoteAction(_prev: OrderActionState, form: FormData): Promise<OrderActionState> {
+  const user = await requireUser();
+  const code = text(form, "code");
+  const r = await acceptQuote(user, code, text(form, "quoteId"));
+  revalidatePath(`/orders/${code}`);
+  return r.ok ? {} : { error: DECISION_MESSAGES[r.error], at: Date.now() };
+}
+
+/** The customer cancels their order before paying. */
+export async function cancelOrderAction(_prev: OrderActionState, form: FormData): Promise<OrderActionState> {
+  const user = await requireUser();
+  const code = text(form, "code");
+  const r = await cancelOrder(user, code);
+  revalidatePath(`/orders/${code}`);
+  return r.ok ? {} : { error: DECISION_MESSAGES[r.error], at: Date.now() };
 }

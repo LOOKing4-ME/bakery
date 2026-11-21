@@ -143,3 +143,26 @@ export function OrderHistory({ events }: { events: OrderDetail["events"] }) {
     </section>
   );
 }
+
+const ubDateTime = (d: Date) =>
+  new Intl.DateTimeFormat("mn-MN", { timeZone: "Asia/Ulaanbaatar", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).format(d);
+
+/** "Урьдчилгаа хүлээж байна": when the 24-hour window ends and how long is left (as of this render). */
+export function DepositDue({ dueAt, deposit, audience, now = new Date() }: { dueAt: Date; deposit: number; audience: "customer" | "baker"; now?: Date }) {
+  const left = Math.max(0, dueAt.getTime() - now.getTime());
+  const hours = Math.floor(left / 3_600_000);
+  const minutes = Math.floor((left % 3_600_000) / 60_000);
+  return (
+    <section className="mt-6 rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm" data-testid="deposit-due">
+      <p className="font-semibold text-emerald-900">
+        Урьдчилгаа {formatMnt(deposit)} — {ubDateTime(dueAt)} хүртэл
+      </p>
+      <p className="mt-1 text-emerald-900">
+        Үлдсэн хугацаа: <span data-testid="deposit-left">{hours} цаг {minutes} мин</span>. Хугацаандаа төлөгдөхгүй бол захиалга автоматаар хаагдана.
+      </p>
+      <p className="mt-1 text-xs text-stone-600">
+        {audience === "customer" ? "Онлайн төлбөр удахгүй нээгдэнэ." : "Төлбөр орж ирэхэд энд харагдана (удахгүй)."}
+      </p>
+    </section>
+  );
+}

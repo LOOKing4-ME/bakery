@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { loadOrderFor } from "@/modules/custom-order";
+import { isOpen, loadOrderFor } from "@/modules/custom-order";
 import { requireUser } from "@/modules/identity";
-import { OrderHistory, OrderSummary, QuoteSummary } from "../order-summary";
+import { DepositDue, OrderHistory, OrderSummary, QuoteSummary } from "../order-summary";
 import { StatusBadge } from "../status-badge";
+import { AcceptQuote, CancelOrder } from "./customer-controls";
 
 type Props = { params: Promise<{ code: string }> };
 
@@ -39,9 +40,20 @@ export default async function OrderDetailPage({ params }: Props) {
           {order.closedReason}
         </p>
       )}
+      {order.status === "awaiting_deposit" && order.depositDueAt && order.currentQuote && (
+        <DepositDue dueAt={order.depositDueAt} deposit={order.currentQuote.deposit} audience="customer" />
+      )}
       {order.currentQuote && <QuoteSummary quote={order.currentQuote} title="Тогоочийн үнийн санал" />}
+      {order.status === "quoted" && order.currentQuote && (
+        <AcceptQuote code={order.code} quoteId={order.currentQuote.id} deposit={order.currentQuote.deposit} />
+      )}
       <OrderSummary order={order} audience="customer" />
       <OrderHistory events={order.events} />
+      {isOpen(order.status) && (
+        <div className="mt-8">
+          <CancelOrder code={order.code} />
+        </div>
+      )}
     </article>
   );
 }

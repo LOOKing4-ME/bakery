@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { loadOrderFor } from "@/modules/custom-order";
 import { requireRole } from "@/modules/identity";
 import { getFulfillment } from "@/modules/storefront";
-import { OrderHistory, OrderSummary, QuoteSummary } from "@/app/orders/order-summary";
+import { DepositDue, OrderHistory, OrderSummary, QuoteSummary } from "@/app/orders/order-summary";
 import { StatusBadge } from "@/app/orders/status-badge";
 import { DeclineForm, QuoteForm } from "./baker-forms";
 
@@ -41,6 +41,9 @@ export default async function BakerOrderPage({ params }: Props) {
         </p>
       )}
 
+      {order.status === "awaiting_deposit" && order.depositDueAt && order.currentQuote && (
+        <DepositDue dueAt={order.depositDueAt} deposit={order.currentQuote.deposit} audience="baker" />
+      )}
       {order.currentQuote && <QuoteSummary quote={order.currentQuote} title="Илгээсэн санал" />}
       <OrderSummary order={order} audience="baker" />
 
