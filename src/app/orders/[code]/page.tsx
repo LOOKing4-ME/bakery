@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isOpen, chatOpen, loadOrderFor, readThread } from "@/modules/custom-order";
 import { requireUser } from "@/modules/identity";
+import { currentInvoice } from "@/modules/payments";
+import { PaymentPanel } from "./payment-panel";
 import { DepositDue, OrderHistory, OrderSummary, QuoteSummary } from "../order-summary";
 import { OrderChat } from "../order-chat";
 import { StatusBadge } from "../status-badge";
@@ -43,7 +45,10 @@ export default async function OrderDetailPage({ params }: Props) {
         </p>
       )}
       {order.status === "awaiting_deposit" && order.depositDueAt && order.currentQuote && (
-        <DepositDue dueAt={order.depositDueAt} deposit={order.currentQuote.deposit} audience="customer" />
+        <>
+          <DepositDue dueAt={order.depositDueAt} deposit={order.currentQuote.deposit} audience="customer" />
+          <PaymentPanel code={order.code} purpose="deposit" amount={order.currentQuote.deposit} invoice={await currentInvoice(order.id, "deposit")} />
+        </>
       )}
       {order.currentQuote && <QuoteSummary quote={order.currentQuote} title={order.kind === "products" ? "Захиалгын дүн" : "Тогоочийн үнийн санал"} kind={order.kind} />}
       {order.status === "quoted" && order.currentQuote && (

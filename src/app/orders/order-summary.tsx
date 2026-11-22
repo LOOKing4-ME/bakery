@@ -34,7 +34,7 @@ export function QuoteSummary({ quote, title, kind = "custom" }: { quote: NonNull
         <Row label={`Урьдчилгаа (${quote.depositPercent}%)`}>
           <span data-testid="quote-deposit">{formatMnt(quote.deposit)}</span>
         </Row>
-        <Row label="Үлдэгдэл (хүлээн авахдаа)">{formatMnt(quote.total - quote.deposit)}</Row>
+        <Row label="Үлдэгдэл (бэлэн болоход)">{formatMnt(quote.total - quote.deposit)}</Row>
       </dl>
       {quote.note && (
         <p className="mt-2 whitespace-pre-line text-sm text-stone-700" data-testid="quote-note">
@@ -164,7 +164,7 @@ export function DepositDue({ dueAt, deposit, audience, now = new Date() }: { due
         Үлдсэн хугацаа: <span data-testid="deposit-left">{hours} цаг {minutes} мин</span>. Хугацаандаа төлөгдөхгүй бол захиалга автоматаар хаагдана.
       </p>
       <p className="mt-1 text-xs text-stone-600">
-        {audience === "customer" ? "Онлайн төлбөр удахгүй нээгдэнэ." : "Төлбөр орж ирэхэд энд харагдана (удахгүй)."}
+        {audience === "customer" ? "QPay-ээр банкны аппаасаа төлнө." : "Төлбөр орж ирэхэд захиалга \"Хийж байна\" болж, танд SMS очно."}
       </p>
     </section>
   );

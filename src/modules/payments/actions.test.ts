@@ -1,0 +1,75 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { db } from "@/lib/db";
+import { resetDatabase } from "../../../test/db";
+import { createUser } from "../../../test/factories";
+import { form, redirectOf, resetNext } from "../../../test/next-mock";
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", async () => (await import("../../../test/next-mock")).headersModule);
+vi.mock("next/navigation", async () => (await import("../../../test/next-mock")).navigationModule);
+vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
+
+const { openInvoiceAction } = await import("./actions");
+const { memoryGateway } = await import("./gateway");
+const { createSession } = await import("../identity/session");
+const { setSessionCookie } = await import("../identity/session-cookie");
+const { openBakery } = await import("../identity/bakery");
+
+async function signIn(userId: string) {
+  const { token, expiresAt } = await createSession(userId);
+  await setSessionCookie(token, expiresAt);
+}
+
+describe("openInvoiceAction", () => {
+  beforeEach(async () => {
+    await resetDatabase();
+    memoryGateway.clear();
+    resetNext({ "x-pathname": "/orders/PACT-2222" });
+  });
+
+  async function setup() {
+    const { user: owner } = await createUser();
+    const b = await openBakery(owner.id, { name: "Төлбөр", slug: "act-pay", phone: "99112233" });
+    if (!b.ok) throw new Error(b.error);
+    const { user: customer } = await createUser();
+    const order = await db.order.create({
+      data: {
+        code: "PACT-2222",
+        bakeryId: b.value.id,
+        customerId: customer.id,
+        kind: "custom",
+        status: "awaiting_deposit",
+        depositDueAt: new Date(Date.now() + 86_400_000),
+        eventDate: new Date(Date.now() + 10 * 86_400_000),
+        fulfillment: "pickup",
+      },
+    });
+    const quote = await db.quote.create({ data: { orderId: order.id, cakePrice: 80000, deliveryFee: 0, total: 80000, depositPercent: 50, deposit: 40000 } });
+    await db.order.update({ where: { id: order.id }, data: { currentQuoteId: quote.id } });
+    return { owner, customer };
+  }
+
+  it("sends anonymous visitors to log in", async () => {
+    await setup();
+    expect(await redirectOf(() => openInvoiceAction({}, form({ code: "PACT-2222", purpose: "deposit" })))).toMatch(/^\/login/);
+  });
+
+  it("opens the deposit invoice for the customer and explains refusals", async () => {
+    const s = await setup();
+    await signIn(s.customer.id);
+    // A forged amount field is ignored: the amount is the quote's.
+    expect(await openInvoiceAction({}, form({ code: "PACT-2222", purpose: "deposit", amount: "1" }))).toEqual({});
+    expect(await db.invoice.findFirstOrThrow()).toMatchObject({ amount: 40000, purpose: "deposit" });
+
+    expect((await openInvoiceAction({}, form({ code: "PACT-2222", purpose: "balance" }))).error).toContain("төлбөр хүлээгээгүй");
+  });
+
+  it("says the order is not found to the тогооч, and when QPay is down", async () => {
+    const s = await setup();
+    await signIn(s.owner.id);
+    expect((await openInvoiceAction({}, form({ code: "PACT-2222", purpose: "deposit" }))).error).toBe("Захиалга олдсонгүй.");
+    await signIn(s.customer.id);
+    memoryGateway.failNext("createInvoice");
+    expect((await openInvoiceAction({}, form({ code: "PACT-2222", purpose: "deposit" }))).error).toContain("QPay-тэй холбогдож");
+  });
+});

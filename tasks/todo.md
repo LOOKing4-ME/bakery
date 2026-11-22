@@ -51,7 +51,7 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
 
 ## Phase 2: Мөнгө орох урсгал
 
-- [ ] **P4: Урьдчилгааны нэхэмжлэх** — M
+- [x] **P4: Урьдчилгааны нэхэмжлэх** — M
   - Acceptance:
     - `openInvoice(viewer, code, "deposit")`: зөвхөн захиалагч, `awaiting_deposit`; дүн `Quote.deposit`; нэг идэвхтэй
       нэхэмжлэх (давхар дарахад байгааг нь); хугацаа = `depositDueAt`; rate limit
@@ -59,6 +59,9 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
   - Verify: integration (дүн, давхар, IDOR 404, expired захиалга), action тест
   - Files: `src/modules/payments/invoices.ts`, `src/app/orders/[code]/payment-*.tsx`
   - Deps: P2, P3
+  - Тэмдэглэл (2026-11-22): `Invoice`-д QR (`qrText`, `qrImage`, `shortUrl`, `links`) хадгалдаг migration нэмсэн — дахин ачаалахад ижил QR.
+    Зэрэг дарахад `pg_advisory_xact_lock` — нэг л нэхэмжлэх. Үлдэгдлийн нэхэмжлэх (арга хэмжээний өдрийн төгсгөл хүртэл) мөн бэлэн.
+    "Төлсөн гэж дуурайх" товчийг P5-д "Төлбөр шалгах"-тай хамт хийнэ (батлах логикгүйгээр утгагүй). E2E: `e2e/payment-deposit.spec.ts`.
 
 - [ ] **P5: Төлбөр батлах** — M
   - Acceptance:

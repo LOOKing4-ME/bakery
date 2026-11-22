@@ -461,6 +461,11 @@ model Invoice {
   qpayInvoiceId String         @unique
   status        InvoiceStatus  @default(open)
   expiresAt     DateTime
+  // What the customer pays with, kept so a reload shows the same QR.
+  qrText        String         @default("")
+  qrImage       String? // data: URL
+  shortUrl      String?
+  links         Json           @default("[]") // bank app deep links: { name, logo, link }[]
   createdAt     DateTime       @default(now())
   payments      Payment[]
 
