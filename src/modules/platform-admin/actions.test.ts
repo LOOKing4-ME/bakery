@@ -78,3 +78,36 @@ describe("admin dispute and refund actions", () => {
     expect((await recordManualRefundAction({}, form({ refundId: "nope", bankRef: "TX-1" }))).error).toContain("аль хэдийн");
   });
 });
+
+describe("retryRefundAction outcomes", () => {
+  beforeEach(async () => {
+    await resetDatabase();
+    resetNext({ "x-pathname": "/admin/refunds" });
+  });
+
+  it("says when QPay refuses again and when it goes through", async () => {
+    const { retryRefundAction } = await import("./actions");
+    const { memoryGateway } = await import("../payments/gateway");
+    memoryGateway.clear();
+    const { user: owner } = await createUser();
+    const b = await openBakery(owner.id, { name: "Буцаалт", slug: "act-rr", phone: "99112233" });
+    if (!b.ok) throw new Error(b.error);
+    const { user: customer } = await createUser();
+    const order = await db.order.create({
+      data: { code: "RTRY-2222", bakeryId: b.value.id, customerId: customer.id, kind: "custom", status: "cancelled", eventDate: new Date(), fulfillment: "pickup" },
+    });
+    const inv = await memoryGateway.createInvoice({ ref: "r", amount: 40000, description: "", callbackUrl: "http://x", expiresAt: new Date() });
+    if (!inv.ok) throw new Error(inv.error);
+    const invoice = await db.invoice.create({ data: { orderId: order.id, purpose: "deposit", amount: 40000, qpayInvoiceId: inv.value.invoiceId, expiresAt: new Date(), status: "paid" } });
+    const g = memoryGateway.markPaid(inv.value.invoiceId);
+    const payment = await db.payment.create({ data: { invoiceId: invoice.id, qpayPaymentId: g.paymentId, amount: 40000, paidAt: new Date() } });
+    const refund = await db.refund.create({ data: { paymentId: payment.id, amount: 40000, reason: "x", status: "failed" } });
+    const { user: adminUser } = await createUser({ name: "Админ" });
+    await db.user.update({ where: { id: adminUser.id }, data: { isAdmin: true } });
+    await signIn(adminUser.id);
+
+    memoryGateway.failNext("refund");
+    expect((await retryRefundAction({}, form({ refundId: refund.id }))).error).toContain("дахин татгалзлаа");
+    expect(await retryRefundAction({}, form({ refundId: refund.id }))).toMatchObject({ notice: "Буцаалт амжилттай." });
+  });
+});

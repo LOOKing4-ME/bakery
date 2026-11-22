@@ -64,6 +64,9 @@ describe("orderForAdmin", () => {
     await db.orderEvent.create({ data: { orderId: o.id, from: "ready", to: "handed_over", at: NOW } });
     await db.orderMessage.create({ data: { orderId: o.id, senderId: customer.id, body: "нууц мессеж", imageKeys: [] } });
     await db.ledgerEntry.create({ data: { bakeryId, orderId: o.id, type: "deposit", amount: 40000 } });
+    const invoice = await db.invoice.create({ data: { orderId: o.id, purpose: "deposit", amount: 40000, qpayInvoiceId: "q-dtks", expiresAt: NOW, status: "paid" } });
+    const payment = await db.payment.create({ data: { invoiceId: invoice.id, qpayPaymentId: "p-dtks", amount: 40000, paidAt: NOW } });
+    await db.refund.create({ data: { paymentId: payment.id, amount: 10000, reason: "Маргаан", status: "done", bankRef: "TX-9" } });
     await db.dispute.create({ data: { orderId: o.id, customerId: customer.id, reason: "Торт хагарсан ирсэн" } });
 
     const view = await orderForAdmin("dtks-2222");
@@ -73,6 +76,7 @@ describe("orderForAdmin", () => {
       customerName: "Сараа Батболд",
       events: [{ from: "ready", to: "handed_over" }],
       ledger: [{ type: "deposit", amount: 40000 }],
+      payments: [{ purpose: "deposit", amount: 40000, late: false, refunds: [{ amount: 10000, status: "done", bankRef: "TX-9" }] }],
       dispute: { status: "open" },
     });
     expect(JSON.stringify(view)).not.toContain("нууц мессеж");

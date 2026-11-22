@@ -192,3 +192,31 @@ describe("resolveDispute", () => {
     expect((await db.refund.findMany({ select: { status: true } })).map((r) => r.status).sort()).toEqual(["done", "failed"]);
   });
 });
+
+describe("openDispute races and failures", () => {
+  it("answers ALREADY_OPENED when another dispute lands first, and removes its photos", async () => {
+    const { vi } = await import("vitest");
+    const { Prisma } = await import("@prisma/client");
+    const s = await handedOver();
+    const del = vi.spyOn(imageStore("private"), "delete");
+    const spy = vi
+      .spyOn(db.dispute, "create")
+      .mockRejectedValueOnce(new Prisma.PrismaClientKnownRequestError("unique", { code: "P2002", clientVersion: "x" }));
+    expect(await openDispute(s.viewer, s.order.code, { reason: "Торт хагарсан ирсэн" }, [await photo()], after(1))).toEqual({
+      ok: false,
+      error: "ALREADY_OPENED",
+    });
+    spy.mockRejectedValueOnce(new Error("db down"));
+    await expect(openDispute(s.viewer, s.order.code, { reason: "Торт хагарсан ирсэн" }, [], after(1))).rejects.toThrow("db down");
+    spy.mockRestore();
+    del.mockRestore();
+  });
+
+  it("refuses a file that is not an image", async () => {
+    const s = await handedOver();
+    expect(await openDispute(s.viewer, s.order.code, { reason: "Торт хагарсан ирсэн" }, [new TextEncoder().encode("hello")], after(1))).toEqual({
+      ok: false,
+      error: "NOT_AN_IMAGE",
+    });
+  });
+});

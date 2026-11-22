@@ -38,10 +38,11 @@ Spec: [SPEC-platform-admin.md](../SPEC-platform-admin.md) · Plan: [plan.md](pla
   - Deps: A1
   - Тэмдэглэл (2026-11-23): дэлгэрэнгүйд чат харуулахгүй — "Маргаан ба чат" холбоосоор маргааны хуудас руу (тэнд бүртгэгдэнэ).
 
-- [ ] **A5: E2E ба coverage** — S
+- [x] **A5: E2E ба coverage** — S
   - Acceptance: spec-ийн E2E (`e2e/platform-admin.spec.ts`); `vitest.config.mts`-д `src/modules/platform-admin/**` ≥ 90%
   - Verify: `pnpm test:coverage`, `pnpm test:e2e --workers=1`, `pnpm build`
   - Deps: A2–A4
+  - Тэмдэглэл (2026-11-23): coverage 98.0 / 92.2 / 94.9 / 100. E2E нь A2–A4-т алхам алхмаар бичигдсэн.
 
 ### Checkpoint: Complete
-- [ ] SPEC-platform-admin.md Success Criteria 1–7 · бүх команд ногоон · хэрэглэгч батлах
+- [x] SPEC-platform-admin.md Success Criteria 1–7 · бүх команд ногоон (E2E --workers=1) · хэрэглэгч баталсан (2026-11-23)

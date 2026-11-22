@@ -28,9 +28,9 @@ Source spec: [SPEC-platform-admin.md](../SPEC-platform-admin.md) · Module map: 
 - [x] A2: Маргаан нээх (захиалагч) ба шийдэх (админ) — модуль, мэдэгдэл; захиалгын хуудсанд маргааны хэсэг
 - [x] A3: `/admin/disputes` (жагсаалт, дэлгэрэнгүй чат/зурагтай, шийдвэр) ба `/admin/refunds` (дахин оролдох, гараар бүртгэх)
 - [x] A4: `/admin/orders` (хайх, дэлгэрэнгүй); админы цэс
-- [ ] A5: E2E + `platform-admin` coverage ≥ 90%
+- [x] A5: E2E + `platform-admin` coverage ≥ 90%
 
-### Checkpoint: Complete — SPEC-platform-admin Success Criteria 1–7, хэрэглэгч батлах
+### Checkpoint: Complete — SPEC-platform-admin Success Criteria 1–7 хангагдсан (2026-11-23), хэрэглэгч баталсан
 
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |

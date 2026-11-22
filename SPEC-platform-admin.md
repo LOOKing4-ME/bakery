@@ -1,6 +1,6 @@
 # Spec: platform-admin — V1
 
-Статус: approved (2026-11-23) · Module id: `platform-admin` · Хамаарал: `identity` (админ эрх), `custom-order`, `payments`,
+Статус: implemented (2026-11-23) · Module id: `platform-admin` · Хамаарал: `identity` (админ эрх), `custom-order`, `payments`,
 `notifications`
 
 ## Objective
