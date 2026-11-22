@@ -20,8 +20,10 @@ import {
 import { Calculator } from "./calculator";
 import { Portfolio } from "./portfolio";
 import { Products } from "./products";
+import { RatingSummary } from "./reviews";
+import { listPublicReviews, ratingSummary } from "@/modules/reviews";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ event?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ event?: string; reviews?: string }> };
 
 /** +97688001122 → 8800 1122 */
 const localPhone = (e164: string) => e164.replace(/^\+976(\d{4})(\d{4})$/, "$1 $2");
@@ -42,14 +44,18 @@ export default async function BakeryPage({ params, searchParams }: Props) {
   if (!found) notFound();
   const { bakery, preview } = found;
   const sf = bakery.storefront;
-  const { event } = await searchParams;
+  const { event, reviews: reviewsParam } = await searchParams;
+  // "Цааш үзэх" asks for 20 more at a time; the list opens again on that page. Capped so a URL cannot ask for everything.
+  const reviewLimit = Math.min(Math.max(20, Number.parseInt(reviewsParam ?? "20", 10) || 20), 200);
   // hasOwn, not `in`: ?event=toString must not reach the query.
   const activeEvent = event && Object.hasOwn(EVENT_TYPES, event) ? (event as EventType) : null;
-  const [pricing, portfolio, portfolioTypes, products] = await Promise.all([
+  const [pricing, portfolio, portfolioTypes, products, rating, reviews] = await Promise.all([
     getPricingConfig(bakery.id),
     listPortfolio(bakery.id, activeEvent ?? undefined, { visibleOnly: true }),
     portfolioEventTypes(bakery.id),
     listProducts(bakery.id, { availableOnly: true }),
+    ratingSummary(bakery.id),
+    listPublicReviews(bakery.id, reviewLimit),
   ]);
 
   return (
@@ -91,6 +97,9 @@ export default async function BakeryPage({ params, searchParams }: Props) {
         <h1 className="mt-3 text-2xl font-semibold" data-testid="bakery-title">
           {bakery.name}
         </h1>
+        {rating && (
+          <RatingSummary slug={bakery.slug} summary={rating} reviews={reviews.items} more={reviews.more} shown={reviewLimit} open={reviewsParam !== undefined} />
+        )}
         {sf.district && <p className="text-sm text-stone-600">{DISTRICTS[sf.district]}</p>}
 
         {sf.eventTypes.length > 0 && (

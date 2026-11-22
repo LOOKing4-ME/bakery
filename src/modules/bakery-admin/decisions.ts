@@ -7,6 +7,7 @@ import { type ApproveError, approveBakery, reviewBakery } from "@/modules/identi
 import { notifyBakeryOpened, notifyBakerySuspended } from "@/modules/notifications/notify";
 import { type SuspendError, suspendBakery, unsuspendBakery } from "@/modules/identity/suspension";
 import { setImageHidden } from "@/modules/storefront/moderation";
+import { setReviewHidden } from "@/modules/reviews/review";
 
 // Every admin decision runs in one transaction with its audit row: both are written or neither is.
 // The owner's notification is written only after the transaction has committed.
@@ -77,6 +78,23 @@ export async function adminSetImageHidden(
     const r = await setImageHidden(bakeryId, key, hidden, tx);
     // A no-op (already in that state) is not a decision, so it is not logged.
     if (r.ok && r.value.changed) await record(tx, admin, bakeryId, hidden ? "hide_image" : "unhide_image", { detail: key });
+    return r;
+  });
+}
+
+/** Hides or shows one review on the bakery's public page, with its audit row in the same transaction. */
+export async function adminSetReviewHidden(
+  admin: Admin,
+  slug: string,
+  reviewId: string,
+  hidden: boolean,
+): Promise<Result<{ changed: boolean }, "NOT_FOUND">> {
+  const review = await reviewBakery(slug);
+  if (!review.ok) return err("NOT_FOUND");
+  const bakeryId = review.value.id;
+  return db.$transaction(async (tx) => {
+    const r = await setReviewHidden(bakeryId, reviewId, hidden, tx);
+    if (r.ok && r.value.changed) await record(tx, admin, bakeryId, hidden ? "hide_review" : "unhide_review", { detail: reviewId });
     return r;
   });
 }

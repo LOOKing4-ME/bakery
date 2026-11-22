@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import {
   approveAction,
   setImageHiddenAction,
+  setReviewHiddenAction,
   suspendAction,
   unsuspendAction,
   type AdminState,
@@ -98,6 +99,28 @@ export function ImageToggle({ slug, imageKey, hidden }: { slug: string; imageKey
         className={`w-full rounded-md px-2 py-1 text-xs font-medium ${
           hidden ? "bg-stone-800 text-white hover:bg-stone-700" : "border border-stone-300 hover:bg-red-50 hover:text-red-700"
         }`}
+      >
+        {hidden ? "Буцааж харуулах" : "Нуух"}
+      </button>
+      {state.error && <p className="mt-1 text-xs text-red-700">{state.error}</p>}
+    </form>
+  );
+}
+
+export function ReviewToggle({ slug, reviewId, hidden }: { slug: string; reviewId: string; hidden: boolean }) {
+  const [state, action, pending] = useAdminAction(setReviewHiddenAction);
+  return (
+    <form action={action}>
+      <input type="hidden" name="slug" value={slug} />
+      <input type="hidden" name="reviewId" value={reviewId} />
+      <input type="hidden" name="hidden" value={hidden ? "0" : "1"} />
+      <button
+        type="submit"
+        disabled={pending}
+        className={`rounded-md px-2 py-1 text-xs font-medium ${
+          hidden ? "bg-stone-800 text-white hover:bg-stone-700" : "border border-stone-300 hover:bg-red-50 hover:text-red-700"
+        }`}
+        data-testid="review-toggle"
       >
         {hidden ? "Буцааж харуулах" : "Нуух"}
       </button>

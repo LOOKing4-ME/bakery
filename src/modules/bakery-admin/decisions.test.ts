@@ -6,7 +6,8 @@ import { createUser } from "../../../test/factories";
 import { reviewBakery } from "../identity/approve";
 import { openBakery } from "../identity/bakery";
 import { saveBakeryProfile } from "../identity/bakery-profile";
-import { type Admin, adminApprove, adminSetImageHidden, adminSuspend, adminUnsuspend, listActions } from "./decisions";
+import { type Admin, adminApprove, adminSetImageHidden, adminSetReviewHidden, adminSuspend, adminUnsuspend, listActions } from "./decisions";
+import { ratingSummary } from "../reviews/review";
 
 const profile = {
   address: "БЗД, 26-р хороо",
@@ -111,5 +112,27 @@ describe("admin decisions", () => {
     ]);
     expect(await adminSetImageHidden(admin, "nope", key, true)).toEqual({ ok: false, error: "NOT_FOUND" });
     expect(await adminSetImageHidden(admin, "adm-shop", "other.webp", true)).toEqual({ ok: false, error: "NOT_FOUND" });
+  });
+
+  it("hiding a review takes it out of the average, is logged, and can be undone", async () => {
+    const { id } = await pendingBakery();
+    const { user: customer } = await createUser();
+    const order = await db.order.create({
+      data: { code: "ADMR-2345", bakeryId: id, customerId: customer.id, kind: "custom", status: "handed_over", eventDate: new Date(), fulfillment: "pickup" },
+    });
+    const now = new Date();
+    const review = await db.review.create({ data: { orderId: order.id, bakeryId: id, customerId: customer.id, rating: 1, comment: "зохисгүй", createdAt: now, updatedAt: now } });
+
+    expect(await adminSetReviewHidden(admin, "adm-shop", review.id, true)).toEqual({ ok: true, value: { changed: true } });
+    expect(await ratingSummary(id)).toBeNull();
+    expect(await adminSetReviewHidden(admin, "adm-shop", review.id, true)).toEqual({ ok: true, value: { changed: false } });
+    expect(await adminSetReviewHidden(admin, "adm-shop", review.id, false)).toEqual({ ok: true, value: { changed: true } });
+    expect(await ratingSummary(id)).toEqual({ average: 1, count: 1 });
+    expect((await listActions(id)).map((a) => [a.action, a.detail])).toEqual([
+      ["unhide_review", review.id],
+      ["hide_review", review.id],
+    ]);
+    expect(await adminSetReviewHidden(admin, "nope", review.id, true)).toEqual({ ok: false, error: "NOT_FOUND" });
+    expect(await adminSetReviewHidden(admin, "adm-shop", "other", true)).toEqual({ ok: false, error: "NOT_FOUND" });
   });
 });

@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { listActions } from "@/modules/bakery-admin";
 import { BANKS, type BankCode, requireRole, reviewBakery } from "@/modules/identity";
 import { listBakeryImages } from "@/modules/storefront";
-import { ApproveForm, ImageToggle, SuspendForm, UnsuspendForm } from "./admin-forms";
+import { ApproveForm, ImageToggle, ReviewToggle, SuspendForm, UnsuspendForm } from "./admin-forms";
+import { listBakeryReviews, ratingSummary } from "@/modules/reviews";
 
 const STATUS: Record<BakeryStatus, { label: string; className: string }> = {
   draft: { label: "Ноорог", className: "bg-stone-200 text-stone-800" },
@@ -47,7 +48,7 @@ export default async function AdminBakeryPage({ params }: { params: Promise<{ sl
   const review = await reviewBakery(slug);
   if (!review.ok) notFound();
   const b = review.value;
-  const [images, history] = await Promise.all([listBakeryImages(b.id), listActions(b.id)]);
+  const [images, history, reviews, rating] = await Promise.all([listBakeryImages(b.id), listActions(b.id), listBakeryReviews(b.id), ratingSummary(b.id)]);
 
   const canApprove = b.complete && (b.status === "pending" || (b.status === "approved" && !b.bankVerified));
   const rows: [string, string | null][] = [
@@ -136,6 +137,31 @@ export default async function AdminBakeryPage({ params }: { params: Promise<{ sl
                   {img.hidden && <span className="ml-1 font-medium text-red-700">(нуусан)</span>}
                 </p>
                 <ImageToggle slug={b.slug} imageKey={img.key} hidden={img.hidden} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="rounded-lg border border-stone-200 bg-white p-4" aria-labelledby="reviews-title">
+        <h2 id="reviews-title" className="font-semibold">
+          Үнэлгээ {rating && <span className="font-normal text-stone-600">· ★ {rating.average.toFixed(1)} · {rating.count}</span>}
+        </h2>
+        {reviews.length === 0 ? (
+          <p className="mt-2 text-sm text-stone-600">Үнэлгээ алга.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-stone-200 text-sm">
+            {reviews.map((r) => (
+              <li key={r.id} className="flex items-start justify-between gap-3 py-2" data-testid="admin-review">
+                <div className="min-w-0">
+                  <span className="text-amber-500">{"★".repeat(r.rating)}</span>
+                  <span className="ml-2 text-xs text-stone-500">
+                    {r.author} · {r.code}
+                    {r.hidden && " · нуусан"}
+                  </span>
+                  {r.comment && <p className="mt-1 whitespace-pre-line break-words text-stone-800">{r.comment}</p>}
+                </div>
+                <ReviewToggle slug={b.slug} reviewId={r.id} hidden={r.hidden} />
               </li>
             ))}
           </ul>

@@ -24,12 +24,13 @@ Spec: [SPEC-reviews.md](../SPEC-reviews.md) · Plan: [plan.md](plan.md)
   - Deps: R1
   - Тэмдэглэл (2026-11-23): `e2e/reviews.spec.ts`-ийн эхний хэсгийг R2-д бичсэн (375px). `REVIEW_LIMITS` нь client-д зориулж `limits.ts`-д.
 
-- [ ] **R3: Нийтийн хуудас ба админ нуух** — M
+- [x] **R3: Нийтийн хуудас ба админ нуух** — M
   - Acceptance:
     - `/b/<slug>`: `★ 4.8 · 23 үнэлгээ` товч (`<details>`); дарахад 20 үнэлгээ, "Цааш үзэх" (`?reviews=40`); үнэлгээгүй бол юу ч үгүй
     - `/admin/bakeries/<slug>`: үнэлгээнүүд, "Нуух / Буцааж харуулах" → bakery-admin `decisions.ts`, `AdminAction`, түүхэнд шошго
   - Verify: integration (нуусан нь нийтэд, дунджид байхгүй), HTML-д бүтэн нэр/код байхгүй
   - Deps: R1
+  - Тэмдэглэл (2026-11-23): `?reviews=N` нь 20–200 хооронд хязгаарлагдсан. E2E нь `e2e/reviews.spec.ts`-д (нийтийн хуудас, нэвтрээгүй, админ нуух).
 
 - [ ] **R4: E2E ба coverage** — S
   - Acceptance: spec-ийн E2E урсгал (`e2e/reviews.spec.ts`), админ нуух, 375px; `vitest.config.mts`-д `src/modules/reviews/**` ≥ 85%
