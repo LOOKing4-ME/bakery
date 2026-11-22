@@ -1,7 +1,7 @@
 # Implementation Plan: notifications (delta)
 
 Source spec: [SPEC-notifications.md](../../SPEC-notifications.md) · Module map: [CAPABILITY-MAP.md](../../CAPABILITY-MAP.md)
-Payments-ийн P5 ба P6-ын хооронд хийнэ ([payments plan](../plan.md)). Статус: approved (2026-11-22)
+Payments-ийн P5 ба P6-ын хооронд хийнэ ([payments plan](../payments/plan.md)). Статус: approved (2026-11-22)
 
 ## Overview
 OTP-оос бусад бүх SMS-ийг аппын мэдэгдэл болгоно. Эхлээд `notifications` модуль ба өгөгдөл, дараа нь одоогийн бүх
