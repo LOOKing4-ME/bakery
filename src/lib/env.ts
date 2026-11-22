@@ -16,6 +16,18 @@ const envSchema = z.object({
   UPLOAD_DIR: z.string().min(1).default(".uploads"),
   // Order reference and chat photos. Never served by /media; only /orders/media checks who may see them.
   PRIVATE_UPLOAD_DIR: z.string().min(1).default(".uploads-private"),
+  // Payments (SPEC-payments.md). "memory" is for tests and development; the gateway refuses it in production.
+  PAYMENT_GATEWAY: z.enum(["memory", "qpay"]).default("memory"),
+  QPAY_BASE_URL: z.string().url().optional(),
+  QPAY_CLIENT_ID: z.string().min(1).optional(),
+  QPAY_CLIENT_SECRET: z.string().min(1).optional(),
+  QPAY_INVOICE_CODE: z.string().min(1).optional(),
+  // Shared secret in the callback URL; the callback is still only a signal to check with QPay.
+  QPAY_CALLBACK_SECRET: z.string().min(32, "must be at least 32 characters").optional(),
+}).superRefine((e, ctx) => {
+  if (e.PAYMENT_GATEWAY !== "qpay") return;
+  for (const key of ["QPAY_BASE_URL", "QPAY_CLIENT_ID", "QPAY_CLIENT_SECRET", "QPAY_INVOICE_CODE", "QPAY_CALLBACK_SECRET"] as const)
+    if (!e[key]) ctx.addIssue({ code: "custom", path: [key], message: "required when PAYMENT_GATEWAY=qpay" });
 }).refine((e) => !(e.NODE_ENV === "production" && e.OUTBOX_DIR), {
   message: "OUTBOX_DIR must not be set in production",
   path: ["OUTBOX_DIR"],

@@ -21,6 +21,8 @@ const ACTIONS: Record<AdminActionType, string> = {
   unsuspend: "Дахин нээсэн",
   hide_image: "Зураг нуусан",
   unhide_image: "Зураг харуулсан",
+  reveal_payout_account: "Шилжүүлэхээр дансыг харсан",
+  record_payout: "Шилжүүлэг бүртгэсэн",
 };
 
 const KIND = { logo: "Лого", cover: "Нүүр зураг", portfolio: "Портфолио", product: "Бүтээгдэхүүн" } as const;

@@ -5,6 +5,8 @@ export const DEPOSIT_WINDOW_HOURS = 24;
 export const CHAT_GRACE_DAYS = 7;
 const DAY_MS = 86_400_000;
 const OPEN: readonly OrderStatus[] = ["requested", "quoted", "awaiting_deposit"];
+/** Paid and not yet handed over: never expires, chat stays writable. */
+const PAID: readonly OrderStatus[] = ["in_progress", "awaiting_balance", "ready"];
 
 /** ⌈total × percent / 100⌉ in whole tögrög. */
 export function depositFor(total: number, percent: number): number {
@@ -37,7 +39,7 @@ export function isDue(order: { status: OrderStatus; eventDate: Date; depositDueA
 
 /** Chat is writable while the order is open and for 7 days after it closes. */
 export function chatOpen(order: { status: OrderStatus; closedAt: Date | null }, now: Date): boolean {
-  if (OPEN.includes(order.status)) return true;
+  if (OPEN.includes(order.status) || PAID.includes(order.status)) return true;
   if (!order.closedAt) return false;
   return now.getTime() < order.closedAt.getTime() + CHAT_GRACE_DAYS * DAY_MS;
 }

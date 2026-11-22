@@ -7,7 +7,7 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
 
 ## Phase 1: Суурь
 
-- [ ] **P1: Загварууд, төлвүүд, env** — M
+- [x] **P1: Загварууд, төлвүүд, env** — M
   - Acceptance:
     - `OrderStatus` += `in_progress`, `awaiting_balance`, `ready`, `handed_over`; `Order.handedOverAt?`
     - `Invoice`, `Payment` (`qpayPaymentId @unique`, `late`), `Refund`, `Payout`, `LedgerEntry` (индекс `bakeryId,at`)
@@ -17,6 +17,9 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
   - Verify: env тест, migration ба schema ялгаагүй (`migrate diff`), одоогийн тестүүд ногоон
   - Files: `prisma/schema.prisma`, `src/lib/env.ts`, `src/modules/custom-order/labels.ts`
   - Deps: —
+  - Тэмдэглэл (2026-11-22): DB-д CHECK (дүн > 0, ledger-ийн тэмдэг) ба trigger (Payment, Payout, LedgerEntry-г UPDATE/DELETE хийхгүй) нэмсэн.
+    "Production-д memory бол алдаа"-г env-д биш P3-ын gateway сонголтод хийнэ: env-д хийвэл `pnpm build` (NODE_ENV=production) унана.
+    Төлөгдсөн төлвүүд хэзээ ч `expired` болохгүй, чат бичигдэнэ; `handed_over`-оос хойш 7 хоног.
 
 - [ ] **P2: Төлвийн шилжилт, цуцлалт, ledger (цэвэр)** — S
   - Acceptance:

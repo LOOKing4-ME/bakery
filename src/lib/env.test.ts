@@ -22,6 +22,23 @@ describe("env", () => {
     expect(() => parseEnv({ ...base, UPLOAD_DIR: "same", PRIVATE_UPLOAD_DIR: "./same/" })).toThrow(/PRIVATE_UPLOAD_DIR/);
   });
 
+  it("defaults to the memory payment gateway and needs every QPay setting for qpay", () => {
+    expect(parseEnv(base).PAYMENT_GATEWAY).toBe("memory");
+    expect(() => parseEnv({ ...base, PAYMENT_GATEWAY: "qpay" })).toThrow(/QPAY_CLIENT_ID/);
+    const qpay = {
+      ...base,
+      PAYMENT_GATEWAY: "qpay",
+      QPAY_BASE_URL: "https://merchant-sandbox.qpay.mn",
+      QPAY_CLIENT_ID: "client",
+      QPAY_CLIENT_SECRET: "secret",
+      QPAY_INVOICE_CODE: "INVOICE_CODE",
+      QPAY_CALLBACK_SECRET: "x".repeat(32),
+    };
+    expect(parseEnv(qpay).PAYMENT_GATEWAY).toBe("qpay");
+    expect(() => parseEnv({ ...qpay, QPAY_CALLBACK_SECRET: "short" })).toThrow(/QPAY_CALLBACK_SECRET/);
+    expect(() => parseEnv({ ...base, PAYMENT_GATEWAY: "stripe" })).toThrow(/PAYMENT_GATEWAY/);
+  });
+
   it("refuses OUTBOX_DIR in production", () => {
     expect(() => parseEnv({ ...base, NODE_ENV: "production", OUTBOX_DIR: "x" })).toThrow(/OUTBOX_DIR/);
     expect(parseEnv({ ...base, NODE_ENV: "development", OUTBOX_DIR: "x" }).OUTBOX_DIR).toBe("x");

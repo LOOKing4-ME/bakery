@@ -62,6 +62,11 @@ describe("isDue", () => {
       expect(isDue({ status, eventDate: day("2020-01-01"), depositDueAt: null }, at("2026-11-18T00:00:00Z"))).toBe(false);
   });
 
+  it("never expires an order that has been paid for", () => {
+    for (const status of ["in_progress", "awaiting_balance", "ready", "handed_over"] as const)
+      expect(isDue({ status, eventDate: day("2020-01-01"), depositDueAt: at("2020-01-01T00:00:00Z") }, at("2026-11-18T00:00:00Z"))).toBe(false);
+  });
+
   it("uses a 24-hour deposit window", () => {
     expect(DEPOSIT_WINDOW_HOURS).toBe(24);
   });
@@ -71,6 +76,14 @@ describe("chatOpen", () => {
   it("is open while the order is open", () => {
     expect(chatOpen({ status: "requested", closedAt: null }, at("2030-01-01T00:00:00Z"))).toBe(true);
     expect(chatOpen({ status: "awaiting_deposit", closedAt: null }, at("2030-01-01T00:00:00Z"))).toBe(true);
+    for (const status of ["in_progress", "awaiting_balance", "ready"] as const)
+      expect(chatOpen({ status, closedAt: null }, at("2030-01-01T00:00:00Z"))).toBe(true);
+  });
+
+  it("counts a handover as closing the order: 7 more days to write", () => {
+    const closedAt = at("2026-11-18T10:00:00Z");
+    expect(chatOpen({ status: "handed_over", closedAt }, at("2026-11-25T09:59:59Z"))).toBe(true);
+    expect(chatOpen({ status: "handed_over", closedAt }, at("2026-11-25T10:00:00Z"))).toBe(false);
   });
 
   it("stays open for 7 days after the order closes, then is read-only", () => {
