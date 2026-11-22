@@ -21,7 +21,7 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
     "Production-д memory бол алдаа"-г env-д биш P3-ын gateway сонголтод хийнэ: env-д хийвэл `pnpm build` (NODE_ENV=production) унана.
     Төлөгдсөн төлвүүд хэзээ ч `expired` болохгүй, чат бичигдэнэ; `handed_over`-оос хойш 7 хоног.
 
-- [ ] **P2: Төлвийн шилжилт, цуцлалт, ledger (цэвэр)** — S
+- [x] **P2: Төлвийн шилжилт, цуцлалт, ledger (цэвэр)** — S
   - Acceptance:
     - `transition`: `depositPaid` (awaiting_deposit→in_progress, `depositDueAt` дотор), `markReady` (тогооч;
       in_progress→awaiting_balance, үлдэгдэл 0 бол ready), `balancePaid` (→ready), `handOver` (тогооч; ready→handed_over),
@@ -31,6 +31,9 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
   - Verify: хүснэгтэн unit тест (бүх зөвшөөрөгдөх/үгүй шилжилт, actor)
   - Files: `src/modules/custom-order/state.ts`, `src/modules/payments/{ledger,refunds}.ts` + тест
   - Deps: P1
+  - Тэмдэглэл (2026-11-22): цуцлалт хоёр команд — `cancelPaid` (хэрэглэгч, in_progress) ба `bakerCancel` (тогооч, төлөгдсөн бүх төлөв);
+    хуучин `cancel` зөвхөн төлбөрөөс өмнө. `closes` одоо `CLOSED_STATUSES` (handed_over орно). `bakeryBalance(entries, orders, now)` →
+    `{ total, payable, held }`: цуцлагдсан захиалга даруй, handed_over 48 цагийн дараа. Хоцорсон төлбөр ledger-т орохгүй (P5).
 
 - [ ] **P3: `PaymentGateway`** — M
   - Acceptance:

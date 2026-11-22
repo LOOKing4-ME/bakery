@@ -43,7 +43,7 @@ P6 ─→ P8 payout (admin + тогооч)        P6, P7, P8 ─→ P9 E2E + cov
 
 ### Phase 1: Суурь
 - [x] P1: Prisma загварууд, шинэ төлвүүд, env
-- [ ] P2: Төлвийн шинэ шилжилтүүд, цуцлалтын дүрэм, ledger (цэвэр функц)
+- [x] P2: Төлвийн шинэ шилжилтүүд, цуцлалтын дүрэм, ledger (цэвэр функц)
 - [ ] P3: `PaymentGateway` — memory ба QPay v2 client
 
 ### Checkpoint A: Суурь — тест ногоон, migration цэвэр
