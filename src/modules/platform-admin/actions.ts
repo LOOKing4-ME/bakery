@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/modules/identity";
-import { DISPUTE_LIMITS, type OpenDisputeError, openDispute } from "./disputes";
+import { requireRole, requireUser } from "@/modules/identity";
+import { type Admin, DISPUTE_LIMITS, type OpenDisputeError, type ResolveError, openDispute, resolveDispute } from "./disputes";
+import { type RefundActionError, recordManualRefund, retryRefund } from "./refunds";
 
 export type DisputeFormState = { error?: string; reason?: string; at?: number };
 
@@ -35,4 +36,49 @@ export async function openDisputeAction(_prev: DisputeFormState, form: FormData)
   if (!r.ok) return { error: OPEN_MESSAGES[r.error], reason, at: Date.now() };
   revalidatePath(`/orders/${code}`);
   return {};
+}
+
+// ---------- Admin ----------
+
+async function currentAdmin(): Promise<Admin> {
+  const user = await requireRole("admin");
+  return { id: user.id, label: [user.name, user.email ?? user.phone].filter(Boolean).join(" · ") };
+}
+
+export type AdminFormState = { error?: string; notice?: string; at?: number };
+
+const RESOLVE_MESSAGES: Record<ResolveError, string> = {
+  NOT_FOUND: "Маргаан олдсонгүй.",
+  INVALID_INPUT: "Шийдвэрээ сонгоод шалтгаанаа (5–500) бичнэ үү; хэсэгчилсэн дүн төлсөн дүнгээс ихгүй.",
+  ALREADY_RESOLVED: "Энэ маргааныг аль хэдийн шийдсэн байна.",
+};
+
+/** The admin decides a dispute: full, partial (with an amount) or reject. */
+export async function resolveDisputeAction(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
+  const admin = await currentAdmin();
+  const id = text(form, "disputeId");
+  const r = await resolveDispute(admin, id, { outcome: text(form, "outcome"), amount: text(form, "amount"), reason: text(form, "reason") });
+  revalidatePath(`/admin/disputes/${id}`);
+  revalidatePath("/admin/disputes");
+  return r.ok ? { notice: "Шийдвэр хадгалагдлаа.", at: Date.now() } : { error: RESOLVE_MESSAGES[r.error], at: Date.now() };
+}
+
+const REFUND_MESSAGES: Record<RefundActionError, string> = {
+  NOT_OPEN: "Энэ буцаалт аль хэдийн шийдэгдсэн байна. Хуудсаа дахин ачаална уу.",
+  INVALID_INPUT: "Гүйлгээний дугаараа (3–64 тэмдэгт) бичнэ үү.",
+};
+
+export async function retryRefundAction(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
+  const admin = await currentAdmin();
+  const r = await retryRefund(admin, text(form, "refundId"));
+  revalidatePath("/admin/refunds");
+  if (!r.ok) return { error: REFUND_MESSAGES[r.error], at: Date.now() };
+  return r.value.status === "done" ? { notice: "Буцаалт амжилттай.", at: Date.now() } : { error: "QPay дахин татгалзлаа. Гараар буцаана уу.", at: Date.now() };
+}
+
+export async function recordManualRefundAction(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
+  const admin = await currentAdmin();
+  const r = await recordManualRefund(admin, text(form, "refundId"), { bankRef: text(form, "bankRef") });
+  revalidatePath("/admin/refunds");
+  return r.ok ? { notice: "Бүртгэгдлээ.", at: Date.now() } : { error: REFUND_MESSAGES[r.error], at: Date.now() };
 }

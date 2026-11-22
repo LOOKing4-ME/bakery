@@ -9,3 +9,5 @@ export {
   type OpenDisputeError,
   type ResolveError,
 } from "./disputes";
+export { disputeDetail, listDisputes, type DisputeRow } from "./disputes";
+export { listOpenRefunds, recordManualRefund, retryRefund, type OpenRefund, type RefundActionError } from "./refunds";

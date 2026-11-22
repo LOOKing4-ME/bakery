@@ -45,3 +45,36 @@ describe("openDisputeAction", () => {
     expect(await db.dispute.count()).toBe(1);
   });
 });
+
+describe("admin dispute and refund actions", () => {
+  beforeEach(async () => {
+    await resetDatabase();
+    resetNext({ "x-pathname": "/admin/disputes" });
+  });
+
+  it("are for admins only, and explain refusals", async () => {
+    const { resolveDisputeAction, retryRefundAction, recordManualRefundAction } = await import("./actions");
+    const { user: owner } = await createUser();
+    const b = await openBakery(owner.id, { name: "Маргаан", slug: "act-pa", phone: "99112233" });
+    if (!b.ok) throw new Error(b.error);
+    const { user: customer } = await createUser();
+    const order = await db.order.create({
+      data: { code: "DSAC-3333", bakeryId: b.value.id, customerId: customer.id, kind: "custom", status: "handed_over", handedOverAt: new Date(), eventDate: new Date(), fulfillment: "pickup" },
+    });
+    const dispute = await db.dispute.create({ data: { orderId: order.id, customerId: customer.id, reason: "Торт хагарсан ирсэн" } });
+
+    expect(await redirectOf(() => resolveDisputeAction({}, form({ disputeId: dispute.id, outcome: "reject", reason: "Нотлох зүйл алга" })))).toMatch(/^\/login/);
+    await signIn(customer.id);
+    await expect(resolveDisputeAction({}, form({ disputeId: dispute.id, outcome: "reject", reason: "Нотлох зүйл алга" }))).rejects.toThrow();
+
+    const { user: adminUser } = await createUser({ name: "Админ" });
+    await db.user.update({ where: { id: adminUser.id }, data: { isAdmin: true } });
+    await signIn(adminUser.id);
+    expect((await resolveDisputeAction({}, form({ disputeId: dispute.id, outcome: "reject", reason: "x" }))).error).toContain("шалтгаанаа");
+    expect(await resolveDisputeAction({}, form({ disputeId: dispute.id, outcome: "reject", reason: "Нотлох зүйл алга" }))).toMatchObject({ notice: expect.any(String) });
+    expect((await resolveDisputeAction({}, form({ disputeId: dispute.id, outcome: "reject", reason: "Нотлох зүйл алга" }))).error).toContain("аль хэдийн");
+    expect((await retryRefundAction({}, form({ refundId: "nope" }))).error).toContain("аль хэдийн");
+    expect((await recordManualRefundAction({}, form({ refundId: "nope", bankRef: "x" }))).error).toContain("Гүйлгээний");
+    expect((await recordManualRefundAction({}, form({ refundId: "nope", bankRef: "TX-1" }))).error).toContain("аль хэдийн");
+  });
+});

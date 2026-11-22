@@ -184,3 +184,68 @@ export async function resolveDispute(
   await notifyBakeryOwner(order.bakeryId, toBaker, `/dashboard/orders/${order.code}`);
   return ok({ refunded: result.value.refunded });
 }
+
+export interface DisputeRow {
+  id: string;
+  code: string;
+  bakery: string;
+  status: Dispute["status"];
+  createdAt: Date;
+}
+
+/** All disputes for the admin list: open ones first, then newest. */
+export async function listDisputes(): Promise<DisputeRow[]> {
+  const rows = await db.dispute.findMany({
+    orderBy: [{ createdAt: "desc" }],
+    take: 200,
+    include: { order: { select: { code: true, bakery: { select: { name: true } } } } },
+  });
+  return rows
+    .map((d) => ({ id: d.id, code: d.order.code, bakery: d.order.bakery.name, status: d.status, createdAt: d.createdAt }))
+    .sort((a, b) => Number(b.status === "open") - Number(a.status === "open"));
+}
+
+/**
+ * Everything an admin needs to decide a dispute, chat included. Reading a chat is logged (view_order_chat), and it
+ * marks nothing read for the two sides.
+ */
+export async function disputeDetail(admin: Admin, disputeId: string, now: Date = new Date()) {
+  const dispute = await db.dispute.findUnique({
+    where: { id: disputeId },
+    include: {
+      order: {
+        include: {
+          bakery: { select: { id: true, name: true, slug: true } },
+          customer: { select: { name: true } },
+          currentQuote: true,
+          messages: { orderBy: { createdAt: "asc" }, select: { body: true, imageKeys: true, createdAt: true, senderId: true } },
+        },
+      },
+    },
+  });
+  if (!dispute) return null;
+  const { order } = dispute;
+  const paid = await db.payment.aggregate({ where: { invoice: { orderId: order.id }, late: false }, _sum: { amount: true } });
+  await db.adminAction.create({
+    data: { adminId: admin.id, adminLabel: admin.label, bakeryId: order.bakery.id, action: "view_order_chat", detail: order.code, createdAt: now },
+  });
+  return {
+    dispute,
+    order: {
+      code: order.code,
+      bakery: order.bakery.name,
+      bakerySlug: order.bakery.slug,
+      customerName: order.customer.name,
+      status: order.status,
+      handedOverAt: order.handedOverAt,
+      total: order.currentQuote?.total ?? null,
+      paid: paid._sum.amount ?? 0,
+    },
+    messages: order.messages.map((m) => ({
+      body: m.body,
+      imageKeys: m.imageKeys,
+      createdAt: m.createdAt,
+      from: m.senderId === order.customerId ? ("customer" as const) : ("baker" as const),
+    })),
+  };
+}

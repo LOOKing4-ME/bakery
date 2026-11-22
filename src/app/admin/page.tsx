@@ -52,9 +52,17 @@ export default async function AdminPage({ searchParams }: Props) {
       <p className="mt-1 text-sm text-stone-600" data-testid="admin-greeting">
         {user.name}
       </p>
-      <Link href="/admin/payouts" className="mt-3 inline-block rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium hover:bg-stone-100" data-testid="admin-payouts-link">
-        Тогоочид шилжүүлэх
-      </Link>
+      <nav aria-label="Админы хэсгүүд" className="mt-3 flex flex-wrap gap-2 text-sm">
+        <Link href="/admin/payouts" className="rounded-lg border border-stone-300 px-3 py-1.5 font-medium hover:bg-stone-100" data-testid="admin-payouts-link">
+          Тогоочид шилжүүлэх
+        </Link>
+        <Link href="/admin/disputes" className="rounded-lg border border-stone-300 px-3 py-1.5 font-medium hover:bg-stone-100" data-testid="admin-disputes-link">
+          Маргаан
+        </Link>
+        <Link href="/admin/refunds" className="rounded-lg border border-stone-300 px-3 py-1.5 font-medium hover:bg-stone-100" data-testid="admin-refunds-link">
+          Буцаалт
+        </Link>
+      </nav>
 
       <nav aria-label="Хэсэг" className="mt-6 flex flex-wrap gap-2 border-b border-stone-200">
         {TABS.map((t) => {
