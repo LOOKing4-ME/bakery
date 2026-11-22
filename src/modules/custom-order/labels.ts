@@ -52,7 +52,7 @@ export const BAKER_STATUS: Record<OrderStatus, string> = {
   ready: "Бэлэн",
   handed_over: "Хүлээлгэж өгсөн",
   declined: "Татгалзсан",
-  cancelled: "Хэрэглэгч цуцалсан",
+  cancelled: "Цуцалсан",
   expired: "Хугацаа дууссан",
 };
 

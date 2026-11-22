@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { depositFor, chatOpen, loadOrderFor, readThread } from "@/modules/custom-order";
+import { depositFor, chatOpen, loadOrderFor, PAID_STATUSES, readThread } from "@/modules/custom-order";
 import { requireRole } from "@/modules/identity";
 import { getFulfillment } from "@/modules/storefront";
 import { formatMnt } from "@/lib/money";
@@ -10,7 +10,7 @@ import { DepositDue, OrderHistory, OrderSummary, PaymentHistory, QuoteSummary } 
 import { OrderChat } from "@/app/orders/order-chat";
 import { StatusBadge } from "@/app/orders/status-badge";
 import { AcceptProductsForm, DeclineForm, QuoteForm } from "./baker-forms";
-import { HandOverForm, MarkReadyForm } from "./fulfil-forms";
+import { BakerCancelForm, HandOverForm, MarkReadyForm } from "./fulfil-forms";
 
 type Props = { params: Promise<{ code: string }> };
 
@@ -99,6 +99,11 @@ export default async function BakerOrderPage({ params }: Props) {
         </section>
       )}
 
+      {PAID_STATUSES.includes(order.status) && (
+        <div className="mt-6">
+          <BakerCancelForm code={order.code} paid={payments.filter((p) => !p.late).reduce((s, p) => s + p.amount, 0)} />
+        </div>
+      )}
       <OrderHistory events={order.events} kind={order.kind} />
       <OrderChat code={order.code} messages={messages} open={chatOpen(order, new Date())} />
     </article>

@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
-import { type PaymentActionState, checkPaymentAction, openInvoiceAction, simulatePaymentAction } from "@/modules/payments/actions";
+import { useActionState, useState } from "react";
+import { formatMnt } from "@/lib/money";
+import { type PaymentActionState, cancelPaidAction, checkPaymentAction, openInvoiceAction, simulatePaymentAction } from "@/modules/payments/actions";
 import { FormError, SubmitButton } from "@/app/(public)/auth-ui";
 
 type Purpose = "deposit" | "balance";
@@ -44,5 +45,35 @@ export function InvoiceActions({ code, purpose, simulate }: { code: string; purp
         </form>
       )}
     </div>
+  );
+}
+
+/** The customer cancels a paid order while it is being made; the deposit is not returned, and the page says so. */
+export function CancelPaid({ code, deposit }: { code: string; deposit: number }) {
+  const [state, action, pending] = useActionState<PaymentActionState, FormData>(cancelPaidAction, {});
+  const [confirming, setConfirming] = useState(false);
+  if (!confirming) {
+    return (
+      <button type="button" onClick={() => setConfirming(true)} className="text-sm text-stone-600 underline hover:text-red-700" data-testid="cancel-paid-start">
+        Захиалга цуцлах
+      </button>
+    );
+  }
+  return (
+    <form action={action} className="space-y-2 rounded-lg border border-red-200 bg-red-50 p-3" data-testid="cancel-paid-form">
+      <input type="hidden" name="code" value={code} />
+      <p className="text-sm text-red-900">
+        Тогооч хийж эхэлсэн тул урьдчилгаа <strong>{formatMnt(deposit)} буцаагдахгүй</strong>, тогоочид үлдэнэ. Цуцлах уу?
+      </p>
+      <FormError message={state.error} />
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={pending} className="rounded-lg bg-red-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-60">
+          {pending ? "Цуцалж байна…" : "Тийм, цуцлах"}
+        </button>
+        <button type="button" onClick={() => setConfirming(false)} className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm">
+          Үгүй
+        </button>
+      </div>
+    </form>
   );
 }

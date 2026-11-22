@@ -91,11 +91,11 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
     хүлээлгэж өгөх хүртэл үргэлжлүүлсэн.
 
 ### Checkpoint B
-- [ ] Memory gateway-ээр урьдчилгаа → бэлэн → үлдэгдэл → хүлээлгэж өгөх гараар ажиллана · бүх команд ногоон · хэрэглэгч хянах
+- [x] Memory gateway-ээр урьдчилгаа → бэлэн → үлдэгдэл → хүлээлгэж өгөх ажиллана (E2E-ээр шалгасан) · бүх команд ногоон · хэрэглэгч баталсан (2026-11-23)
 
 ## Phase 3: Буцаалт, шилжүүлэг, баталгаажуулалт
 
-- [ ] **P7: Төлбөрийн дараах цуцлалт, буцаалт** — M
+- [x] **P7: Төлбөрийн дараах цуцлалт, буцаалт** — M
   - Acceptance:
     - Тогооч цуцлах (шалтгаантай) → бүх төлбөрийн `Refund` + gateway `refund`; амжилтгүй → `failed`
     - Хэрэглэгч `in_progress`-д цуцлах (анхааруулгатай баталгаажуулалт) → `forfeit` ledger мөр
@@ -103,6 +103,9 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
   - Verify: integration (дүрэм бүр, gateway алдаа, зэрэг цуцлах ↔ бэлэн)
   - Files: `src/modules/payments/refunds.ts`, хуудсууд
   - Deps: P5 (P6-ийн төлвүүд)
+  - Тэмдэглэл (2026-11-23): `src/modules/payments/cancel.ts` (`bakerCancel`, `cancelPaid`) — төлбөр батлахтай ижил advisory lock; нээлттэй
+    нэхэмжлэх цуцлагдана (QPay-д best effort). Тогоочийн жагсаалтын "Хэрэглэгч цуцалсан" шошго "Цуцалсан" болсон (тогооч ч цуцлах болсон;
+    шалтгаан нь `closedReason`-д). E2E: `e2e/payment-cancel.spec.ts`.
 
 - [ ] **P8: Payout** — M
   - Acceptance:

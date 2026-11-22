@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { isOpen, chatOpen, loadOrderFor, readThread } from "@/modules/custom-order";
 import { requireUser } from "@/modules/identity";
 import { currentInvoice, paymentHistory } from "@/modules/payments";
+import { CancelPaid } from "./payment-controls";
 import { PaymentPanel } from "./payment-panel";
 import { DepositDue, OrderHistory, OrderSummary, PaymentHistory, QuoteSummary } from "../order-summary";
 import { OrderChat } from "../order-chat";
@@ -70,6 +71,11 @@ export default async function OrderDetailPage({ params }: Props) {
       {isOpen(order.status) && (
         <div className="mt-8">
           <CancelOrder code={order.code} />
+        </div>
+      )}
+      {order.status === "in_progress" && order.currentQuote && (
+        <div className="mt-8">
+          <CancelPaid code={order.code} deposit={order.currentQuote.deposit} />
         </div>
       )}
     </article>

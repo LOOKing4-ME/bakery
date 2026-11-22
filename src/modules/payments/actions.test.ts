@@ -140,3 +140,41 @@ describe("markReadyAction and handOverAction", () => {
     expect((await markReadyAction({}, f())).error).toContain("боломжгүй");
   });
 });
+
+describe("bakerCancelAction and cancelPaidAction", () => {
+  beforeEach(async () => {
+    await resetDatabase();
+    memoryGateway.clear();
+    resetNext({ "x-pathname": "/orders/PACT-2222" });
+  });
+
+  async function paid(slug: string) {
+    const { user: owner } = await createUser();
+    const b = await openBakery(owner.id, { name: "Цуцлах", slug, phone: "99112233" });
+    if (!b.ok) throw new Error(b.error);
+    const { user: customer } = await createUser();
+    const order = await db.order.create({
+      data: { code: "PACT-2222", bakeryId: b.value.id, customerId: customer.id, kind: "custom", status: "in_progress", eventDate: new Date(Date.now() + 5 * 86_400_000), fulfillment: "pickup" },
+    });
+    const quote = await db.quote.create({ data: { orderId: order.id, cakePrice: 80000, deliveryFee: 0, total: 80000, depositPercent: 50, deposit: 40000 } });
+    await db.order.update({ where: { id: order.id }, data: { currentQuoteId: quote.id } });
+    return { owner, customer, order };
+  }
+
+  it("the тогооч needs a reason", async () => {
+    const { bakerCancelAction } = await import("./actions");
+    const s = await paid("act-bc");
+    await signIn(s.owner.id);
+    expect((await bakerCancelAction({}, form({ code: "PACT-2222", reason: "x" }))).error).toContain("шалтгаан");
+    expect(await bakerCancelAction({}, form({ code: "PACT-2222", reason: "Тоног төхөөрөмж эвдэрсэн" }))).toEqual({});
+    expect((await db.order.findUniqueOrThrow({ where: { id: s.order.id } })).status).toBe("cancelled");
+  });
+
+  it("the customer cancels while it is being made", async () => {
+    const { cancelPaidAction } = await import("./actions");
+    const s = await paid("act-cp");
+    await signIn(s.customer.id);
+    expect(await cancelPaidAction({}, form({ code: "PACT-2222" }))).toEqual({});
+    expect((await cancelPaidAction({}, form({ code: "PACT-2222" }))).error).toContain("боломжгүй");
+  });
+});

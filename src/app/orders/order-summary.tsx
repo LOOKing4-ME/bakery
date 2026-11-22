@@ -181,7 +181,7 @@ export function PaymentHistory({ payments }: { payments: PaymentLine[] }) {
         {payments.map((p, i) => (
           <Row key={i} label={`${p.purpose === "deposit" ? "Урьдчилгаа" : "Үлдэгдэл"} · ${ubMonthDayTime(p.paidAt)}`}>
             {formatMnt(p.amount)}
-            {p.late && <span className="ml-1 text-xs text-stone-500">({p.refunded ? "буцаасан" : "буцаагдана"})</span>}
+            {(p.late || p.refunded) && <span className="ml-1 text-xs text-stone-500">({p.refunded ? "буцаасан" : "буцаагдана"})</span>}
           </Row>
         ))}
       </dl>

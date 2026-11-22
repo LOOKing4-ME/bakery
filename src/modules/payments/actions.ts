@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireRole, requireUser } from "@/modules/identity";
+import { type CancelPaidError, bakerCancel, cancelPaid } from "./cancel";
 import { type CheckError, checkPayment, simulatePayment } from "./customer";
 import { type FulfilError, handOver, markReady } from "./fulfil";
 import { type InvoiceError, openInvoice } from "./invoices";
@@ -85,4 +86,27 @@ export async function handOverAction(_prev: PaymentActionState, form: FormData):
   const r = await handOver(user, code);
   revalidatePath(`/dashboard/orders/${code}`);
   return r.ok ? {} : { error: FULFIL_MESSAGES[r.error], at: Date.now() };
+}
+
+const CANCEL_MESSAGES: Record<CancelPaidError, string> = {
+  ...FULFIL_MESSAGES,
+  INVALID_INPUT: "Цуцлах шалтгаанаа 5–500 тэмдэгтээр бичнэ үү.",
+};
+
+/** The тогооч cancels a paid order with a reason; the customer gets everything back. */
+export async function bakerCancelAction(_prev: PaymentActionState, form: FormData): Promise<PaymentActionState> {
+  const user = await requireRole("baker");
+  const code = text(form, "code");
+  const r = await bakerCancel(user, code, { reason: text(form, "reason") });
+  revalidatePath(`/dashboard/orders/${code}`);
+  return r.ok ? {} : { error: CANCEL_MESSAGES[r.error], at: Date.now() };
+}
+
+/** The customer cancels while the order is being made; the deposit stays with the тогооч. */
+export async function cancelPaidAction(_prev: PaymentActionState, form: FormData): Promise<PaymentActionState> {
+  const user = await requireUser();
+  const code = text(form, "code");
+  const r = await cancelPaid(user, code);
+  revalidatePath(`/orders/${code}`);
+  return r.ok ? {} : { error: CANCEL_MESSAGES[r.error], at: Date.now() };
 }

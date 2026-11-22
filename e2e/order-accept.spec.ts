@@ -74,7 +74,7 @@ test("the customer cancels a request and the тогооч is told", async ({ pag
   expect((await lastNotification(baker.e164)).text).toContain(`${code} захиалгыг захиалагч цуцаллаа`);
 
   await page.goto(`/dashboard/orders/${code}`);
-  await expect(page.getByTestId("order-status")).toHaveText("Хэрэглэгч цуцалсан");
+  await expect(page.getByTestId("order-status")).toHaveText("Цуцалсан");
   await expect(page.getByTestId("decline-form")).toHaveCount(0);
   await client.close();
 });

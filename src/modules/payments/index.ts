@@ -6,3 +6,4 @@ export { confirmInvoice, type ConfirmError, type ConfirmOutcome } from "./confir
 export { handleQPayCallback } from "./callback";
 export { canSimulatePayments, checkPayment, simulatePayment, type CheckError } from "./customer";
 export { handOver, markReady, paymentHistory, type FulfilError, type PaymentLine } from "./fulfil";
+export { bakerCancel, cancelPaid, type CancelPaidError } from "./cancel";
