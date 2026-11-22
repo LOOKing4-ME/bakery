@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/modules/identity";
+import { requireRole, requireUser } from "@/modules/identity";
 import { type CheckError, checkPayment, simulatePayment } from "./customer";
+import { type FulfilError, handOver, markReady } from "./fulfil";
 import { type InvoiceError, openInvoice } from "./invoices";
 
 export type PaymentActionState = { error?: string; at?: number };
@@ -60,4 +61,28 @@ export async function openInvoiceAction(_prev: PaymentActionState, form: FormDat
   const r = await openInvoice(user, code, purposeOf(form));
   revalidatePath(`/orders/${code}`);
   return r.ok ? {} : { error: INVOICE_MESSAGES[r.error], at: Date.now() };
+}
+
+const FULFIL_MESSAGES: Record<FulfilError, string> = {
+  NOT_FOUND: "Захиалга олдсонгүй.",
+  INVALID_TRANSITION: "Энэ захиалга дээр одоо үүнийг хийх боломжгүй. Хуудсаа дахин ачаална уу.",
+  CONFLICT: "Захиалга яг одоо өөрчлөгдсөн байна. Хуудсаа дахин ачаалаад шалгана уу.",
+};
+
+/** The тогооч marks a paid order ready (the customer is then asked for the balance). */
+export async function markReadyAction(_prev: PaymentActionState, form: FormData): Promise<PaymentActionState> {
+  const user = await requireRole("baker");
+  const code = text(form, "code");
+  const r = await markReady(user, code);
+  revalidatePath(`/dashboard/orders/${code}`);
+  return r.ok ? {} : { error: FULFIL_MESSAGES[r.error], at: Date.now() };
+}
+
+/** The тогооч hands over a fully paid order. */
+export async function handOverAction(_prev: PaymentActionState, form: FormData): Promise<PaymentActionState> {
+  const user = await requireRole("baker");
+  const code = text(form, "code");
+  const r = await handOver(user, code);
+  revalidatePath(`/dashboard/orders/${code}`);
+  return r.ok ? {} : { error: FULFIL_MESSAGES[r.error], at: Date.now() };
 }

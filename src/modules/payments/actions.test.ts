@@ -112,3 +112,31 @@ describe("checkPaymentAction and simulatePaymentAction", () => {
     expect((await simulatePaymentAction({}, f())).error).toContain("нэхэмжлэх алга");
   });
 });
+
+describe("markReadyAction and handOverAction", () => {
+  beforeEach(async () => {
+    await resetDatabase();
+    resetNext({ "x-pathname": "/dashboard/orders/PACT-2222" });
+  });
+
+  it("let the тогооч move a paid order on, and explain refusals", async () => {
+    const { markReadyAction, handOverAction } = await import("./actions");
+    const { user: owner } = await createUser();
+    const b = await openBakery(owner.id, { name: "Бэлэн", slug: "act-ready", phone: "99112233" });
+    if (!b.ok) throw new Error(b.error);
+    const { user: customer } = await createUser();
+    const order = await db.order.create({
+      data: { code: "PACT-2222", bakeryId: b.value.id, customerId: customer.id, kind: "custom", status: "in_progress", eventDate: new Date(Date.now() + 5 * 86_400_000), fulfillment: "pickup" },
+    });
+    const quote = await db.quote.create({ data: { orderId: order.id, cakePrice: 80000, deliveryFee: 0, total: 80000, depositPercent: 100, deposit: 80000 } });
+    await db.order.update({ where: { id: order.id }, data: { currentQuoteId: quote.id } });
+    await signIn(owner.id);
+    const f = () => form({ code: "PACT-2222" });
+
+    expect((await handOverAction({}, f())).error).toContain("боломжгүй");
+    expect(await markReadyAction({}, f())).toEqual({});
+    expect(await handOverAction({}, f())).toEqual({});
+    expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe("handed_over");
+    expect((await markReadyAction({}, f())).error).toContain("боломжгүй");
+  });
+});

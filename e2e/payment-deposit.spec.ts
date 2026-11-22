@@ -5,8 +5,8 @@ import { lastNotification } from "./notices";
 
 // SPEC-payments.md, P4: once the quote is accepted the customer asks for a QPay invoice for the deposit and sees
 // what to pay with; the amount is the quote's; a reload shows the same invoice. P5: "Төлбөр шалгах" and a (memory) payment
-// move the order to in_progress for both sides. (Memory gateway: no real QPay.)
-test("the customer pays the deposit through a QPay invoice", async ({ page, browser }, info) => {
+// move the order to in_progress for both sides. P6: ready, the balance, handover. (Memory gateway: no real QPay.)
+test("the customer pays the deposit and the balance through QPay; the тогооч hands it over", async ({ page, browser }, info) => {
   test.setTimeout(120_000);
   const baker = await registerUser(page);
   const slug = await openBakery(page, "Төлбөр Бялуу");
@@ -52,5 +52,25 @@ test("the customer pays the deposit through a QPay invoice", async ({ page, brow
   await expect(page.getByTestId("order-row").filter({ hasText: code })).toBeVisible();
   await page.goto(`/dashboard/orders/${code}`);
   await expect(page.getByTestId("order-status")).toHaveText("Хийж байна");
+
+  // P6: ready → the customer pays the balance online → the тогооч hands it over.
+  await page.getByTestId("mark-ready-form").getByRole("button", { name: "Бэлэн болсон" }).click();
+  await expect(page.getByTestId("balance-waiting")).toContainText("47,500₮");
+  expect((await lastNotification(customer.e164)).text).toContain("Үлдэгдэл 47,500₮");
+  await tab.goto(`/orders/${code}`);
+  await expect(tab.getByTestId("order-status")).toHaveText("Бэлэн — үлдэгдлээ төлнө үү");
+  const balance = tab.getByTestId("payment-panel");
+  await balance.getByRole("button", { name: "Үлдэгдэл 47,500₮ төлөх" }).click();
+  await balance.getByRole("button", { name: /Төлсөн гэж дуурайх/ }).click();
+  await expect(tab.getByTestId("order-status")).toHaveText("Бэлэн — авахад бэлэн");
+  await expect(tab.getByTestId("payment-history")).toContainText("Урьдчилгаа");
+  await expect(tab.getByTestId("payment-history")).toContainText("Үлдэгдэл");
+  await page.reload();
+  await page.getByTestId("hand-over-start").click();
+  await page.getByRole("button", { name: "Тийм, хүлээлгэж өгсөн" }).click();
+  await expect(page.getByTestId("order-status")).toHaveText("Хүлээлгэж өгсөн");
+  expect((await lastNotification(customer.e164)).text).toContain("хүлээлгэж өглөө");
+  await page.goto("/dashboard/orders?tab=closed");
+  await expect(page.getByTestId("order-row").filter({ hasText: code })).toBeVisible();
   await client.close();
 });

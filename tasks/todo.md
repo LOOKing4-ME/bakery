@@ -77,7 +77,7 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
     Inbox-д *Хийж байна* (in_progress), *Бэлэн* (awaiting_balance, ready) табуудыг P6-аас урагшлуулж нэмсэн — эс тэгвэл төлөгдсөн
     захиалга inbox-оос алга болно; handed_over → *Хаагдсан*. SMS текстүүд батлуулах хүлээгдэж байна.
 
-- [ ] **P6: Бэлэн → үлдэгдэл → хүлээлгэж өгөх** — M
+- [x] **P6: Бэлэн → үлдэгдэл → хүлээлгэж өгөх** — M
   - Acceptance:
     - Тогооч "Бэлэн" → `awaiting_balance` (эсвэл `ready`); хэрэглэгч "Үлдэгдэл төлөх" (P4/P5-ийг дахин ашиглана) → `ready`
     - Тогооч "Хүлээлгэж өгсөн" (зөвхөн `ready`) → `handed_over`, `handedOverAt`
@@ -86,6 +86,9 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
   - Verify: integration (дараалал, үлдэгдэл 0, буруу actor 404/INVALID), action тест
   - Files: `src/modules/payments/fulfil.ts`, `src/app/dashboard/orders/[code]/*`, `src/modules/custom-order/baker.ts`
   - Deps: P5
+  - Тэмдэглэл (2026-11-23): Inbox табууд P5-д хийгдсэн. Мэдэгдэл SMS биш (SPEC-notifications). "Хүлээлгэж өгсөн" нь баталгаажуулах
+    алхамтай (буцаах боломжгүй, 48 цаг эхэлнэ). Төлбөрийн түүх (`paymentHistory`) хоёр талын хуудсанд. E2E: `e2e/payment-deposit.spec.ts` урсгалыг
+    хүлээлгэж өгөх хүртэл үргэлжлүүлсэн.
 
 ### Checkpoint B
 - [ ] Memory gateway-ээр урьдчилгаа → бэлэн → үлдэгдэл → хүлээлгэж өгөх гараар ажиллана · бүх команд ногоон · хэрэглэгч хянах

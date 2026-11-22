@@ -5,3 +5,4 @@ export { refundPlan, type RefundPlan } from "./refunds";
 export { confirmInvoice, type ConfirmError, type ConfirmOutcome } from "./confirm";
 export { handleQPayCallback } from "./callback";
 export { canSimulatePayments, checkPayment, simulatePayment, type CheckError } from "./customer";
+export { handOver, markReady, paymentHistory, type FulfilError, type PaymentLine } from "./fulfil";

@@ -3,9 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isOpen, chatOpen, loadOrderFor, readThread } from "@/modules/custom-order";
 import { requireUser } from "@/modules/identity";
-import { currentInvoice } from "@/modules/payments";
+import { currentInvoice, paymentHistory } from "@/modules/payments";
 import { PaymentPanel } from "./payment-panel";
-import { DepositDue, OrderHistory, OrderSummary, QuoteSummary } from "../order-summary";
+import { DepositDue, OrderHistory, OrderSummary, PaymentHistory, QuoteSummary } from "../order-summary";
 import { OrderChat } from "../order-chat";
 import { StatusBadge } from "../status-badge";
 import { AcceptQuote, CancelOrder } from "./customer-controls";
@@ -21,6 +21,7 @@ export default async function OrderDetailPage({ params }: Props) {
   if (!loaded || loaded.as !== "customer") notFound();
   const { order } = loaded;
   const messages = await readThread(order, user.id);
+  const payments = await paymentHistory(order.id);
 
   return (
     <article data-testid="order-detail">
@@ -50,11 +51,20 @@ export default async function OrderDetailPage({ params }: Props) {
           <PaymentPanel code={order.code} purpose="deposit" amount={order.currentQuote.deposit} invoice={await currentInvoice(order.id, "deposit")} />
         </>
       )}
+      {order.status === "awaiting_balance" && order.currentQuote && (
+        <PaymentPanel
+          code={order.code}
+          purpose="balance"
+          amount={order.currentQuote.total - order.currentQuote.deposit}
+          invoice={await currentInvoice(order.id, "balance")}
+        />
+      )}
       {order.currentQuote && <QuoteSummary quote={order.currentQuote} title={order.kind === "products" ? "Захиалгын дүн" : "Тогоочийн үнийн санал"} kind={order.kind} />}
       {order.status === "quoted" && order.currentQuote && (
         <AcceptQuote code={order.code} quoteId={order.currentQuote.id} deposit={order.currentQuote.deposit} />
       )}
       <OrderSummary order={order} audience="customer" />
+      <PaymentHistory payments={payments} />
       <OrderHistory events={order.events} kind={order.kind} />
       <OrderChat code={order.code} messages={messages} open={chatOpen(order, new Date())} />
       {isOpen(order.status) && (

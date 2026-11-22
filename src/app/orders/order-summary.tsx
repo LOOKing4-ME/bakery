@@ -1,6 +1,7 @@
 import { formatMnt } from "@/lib/money";
 import { ubMonthDayTime } from "@/lib/ub-time";
 import { type OrderDetail, eventLabel, isOpen } from "@/modules/custom-order";
+import type { PaymentLine } from "@/modules/payments";
 import { DISTRICTS, EVENT_TYPES } from "@/modules/storefront";
 
 // The parts of an order both sides see the same way: the customer page (/orders/<code>) and the
@@ -166,6 +167,24 @@ export function DepositDue({ dueAt, deposit, audience, now = new Date() }: { due
       <p className="mt-1 text-xs text-stone-600">
         {audience === "customer" ? "QPay-ээр банкны аппаасаа төлнө." : "Төлбөр орж ирэхэд захиалга \"Хийж байна\" болж, танд мэдэгдэл очно."}
       </p>
+    </section>
+  );
+}
+
+/** What was paid on the order (both sides). Late payments show as refunded or being refunded. */
+export function PaymentHistory({ payments }: { payments: PaymentLine[] }) {
+  if (payments.length === 0) return null;
+  return (
+    <section className="mt-4 rounded-lg border border-stone-200 bg-white p-4 text-sm" data-testid="payment-history">
+      <h2 className="mb-2 font-semibold">Төлбөр</h2>
+      <dl className="space-y-1">
+        {payments.map((p, i) => (
+          <Row key={i} label={`${p.purpose === "deposit" ? "Урьдчилгаа" : "Үлдэгдэл"} · ${ubMonthDayTime(p.paidAt)}`}>
+            {formatMnt(p.amount)}
+            {p.late && <span className="ml-1 text-xs text-stone-500">({p.refunded ? "буцаасан" : "буцаагдана"})</span>}
+          </Row>
+        ))}
+      </dl>
     </section>
   );
 }

@@ -4,10 +4,13 @@ import { notFound } from "next/navigation";
 import { depositFor, chatOpen, loadOrderFor, readThread } from "@/modules/custom-order";
 import { requireRole } from "@/modules/identity";
 import { getFulfillment } from "@/modules/storefront";
-import { DepositDue, OrderHistory, OrderSummary, QuoteSummary } from "@/app/orders/order-summary";
+import { formatMnt } from "@/lib/money";
+import { paymentHistory } from "@/modules/payments";
+import { DepositDue, OrderHistory, OrderSummary, PaymentHistory, QuoteSummary } from "@/app/orders/order-summary";
 import { OrderChat } from "@/app/orders/order-chat";
 import { StatusBadge } from "@/app/orders/status-badge";
 import { AcceptProductsForm, DeclineForm, QuoteForm } from "./baker-forms";
+import { HandOverForm, MarkReadyForm } from "./fulfil-forms";
 
 type Props = { params: Promise<{ code: string }> };
 
@@ -20,6 +23,7 @@ export default async function BakerOrderPage({ params }: Props) {
   if (!loaded || loaded.as !== "baker") notFound();
   const { order } = loaded;
   const messages = await readThread(order, user.id);
+  const payments = await paymentHistory(order.id);
   const { depositPercent } = await getFulfillment(order.bakeryId);
   const estimate = (order.estimate as { total?: number } | null)?.total ?? null;
   const canQuote = order.kind === "custom" && (order.status === "requested" || order.status === "quoted");
@@ -70,6 +74,24 @@ export default async function BakerOrderPage({ params }: Props) {
           <AcceptProductsForm code={order.code} total={productsTotal} deposit={depositFor(productsTotal, depositPercent)} />
         </section>
       )}
+      {order.status === "in_progress" && order.currentQuote && (
+        <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4">
+          <h2 className="mb-3 font-semibold">Бэлэн болсон уу?</h2>
+          <MarkReadyForm code={order.code} balance={order.currentQuote.total - order.currentQuote.deposit} />
+        </section>
+      )}
+      {order.status === "awaiting_balance" && order.currentQuote && (
+        <p className="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950" data-testid="balance-waiting">
+          Захиалагч үлдэгдэл {formatMnt(order.currentQuote.total - order.currentQuote.deposit)}-ийг төлөхийг хүлээж байна. Төлөгдмөгц танд мэдэгдэл очно.
+        </p>
+      )}
+      {order.status === "ready" && (
+        <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4">
+          <h2 className="mb-3 font-semibold">Бүтэн төлөгдсөн — хүлээлгэж өгөх</h2>
+          <HandOverForm code={order.code} />
+        </section>
+      )}
+      <PaymentHistory payments={payments} />
       {canDecline && (
         <section className="mt-4 rounded-lg border border-stone-200 bg-white p-4">
           <h2 className="mb-3 font-semibold">Татгалзах</h2>
