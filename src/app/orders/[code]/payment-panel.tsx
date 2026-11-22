@@ -1,7 +1,8 @@
 import { formatMnt } from "@/lib/money";
 import { ubMonthDayTime } from "@/lib/ub-time";
 import type { InvoiceView } from "@/modules/payments";
-import { OpenInvoice } from "./payment-controls";
+import { canSimulatePayments } from "@/modules/payments";
+import { InvoiceActions, OpenInvoice } from "./payment-controls";
 
 /**
  * What the customer pays next: a button that asks for a QPay invoice, then its QR and the bank app links.
@@ -61,6 +62,7 @@ export function PaymentPanel({
               </a>
             </p>
           )}
+          <InvoiceActions code={code} purpose={purpose} simulate={canSimulatePayments()} />
         </div>
       )}
     </section>

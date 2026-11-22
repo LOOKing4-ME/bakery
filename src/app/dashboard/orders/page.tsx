@@ -11,6 +11,8 @@ const TAB_LABELS: Record<InboxTab, string> = {
   new: "Шинэ",
   quoted: "Санал илгээсэн",
   awaiting: "Урьдчилгаа хүлээж буй",
+  making: "Хийж байна",
+  ready: "Бэлэн",
   closed: "Хаагдсан",
 };
 

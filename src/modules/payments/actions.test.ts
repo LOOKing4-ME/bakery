@@ -73,3 +73,42 @@ describe("openInvoiceAction", () => {
     expect((await openInvoiceAction({}, form({ code: "PACT-2222", purpose: "deposit" }))).error).toContain("QPay-тэй холбогдож");
   });
 });
+
+describe("checkPaymentAction and simulatePaymentAction", () => {
+  beforeEach(async () => {
+    await resetDatabase();
+    memoryGateway.clear();
+    resetNext({ "x-pathname": "/orders/PACT-2222" });
+  });
+
+  it("explains an unpaid invoice, then records the simulated payment", async () => {
+    const { checkPaymentAction, simulatePaymentAction } = await import("./actions");
+    const { user: owner } = await createUser();
+    const b = await openBakery(owner.id, { name: "Төлбөр", slug: "act-pay2", phone: "99112233" });
+    if (!b.ok) throw new Error(b.error);
+    const { user: customer } = await createUser();
+    const order = await db.order.create({
+      data: {
+        code: "PACT-2222",
+        bakeryId: b.value.id,
+        customerId: customer.id,
+        kind: "custom",
+        status: "awaiting_deposit",
+        depositDueAt: new Date(Date.now() + 86_400_000),
+        eventDate: new Date(Date.now() + 10 * 86_400_000),
+        fulfillment: "pickup",
+      },
+    });
+    const quote = await db.quote.create({ data: { orderId: order.id, cakePrice: 80000, deliveryFee: 0, total: 80000, depositPercent: 50, deposit: 40000 } });
+    await db.order.update({ where: { id: order.id }, data: { currentQuoteId: quote.id } });
+    await signIn(customer.id);
+    const f = () => form({ code: "PACT-2222", purpose: "deposit" });
+
+    expect((await checkPaymentAction({}, f())).error).toContain("нэхэмжлэх алга");
+    await openInvoiceAction({}, f());
+    expect((await checkPaymentAction({}, f())).error).toContain("хараахан орж ирээгүй");
+    expect(await simulatePaymentAction({}, f())).toEqual({});
+    expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe("in_progress");
+    expect((await simulatePaymentAction({}, f())).error).toContain("нэхэмжлэх алга");
+  });
+});

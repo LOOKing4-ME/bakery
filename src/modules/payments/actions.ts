@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/modules/identity";
+import { type CheckError, checkPayment, simulatePayment } from "./customer";
 import { type InvoiceError, openInvoice } from "./invoices";
 
 export type PaymentActionState = { error?: string; at?: number };
@@ -19,12 +20,44 @@ const text = (form: FormData, name: string) => {
   return typeof v === "string" ? v : "";
 };
 
+const CHECK_MESSAGES: Record<CheckError, string> = {
+  NOT_FOUND: "Захиалга олдсонгүй.",
+  NO_INVOICE: "Төлөх нэхэмжлэх алга. Эхлээд \"төлөх\" товчийг дарна уу.",
+  NOT_PAID: "Төлбөр хараахан орж ирээгүй байна. Төлсөн бол хэдэн секундын дараа дахин шалгана уу.",
+  AMOUNT_MISMATCH: "Төлсөн дүн нэхэмжлэхтэй таарахгүй байна. Тогоочтой холбогдоно уу.",
+  GATEWAY_UNAVAILABLE: INVOICE_MESSAGES.GATEWAY_UNAVAILABLE,
+  GATEWAY_REJECTED: "QPay энэ нэхэмжлэхийг танихгүй байна. Тогоочтой холбогдоно уу.",
+};
+
+const LATE = "Захиалга хаагдсаны дараа төлбөр орсон тул буцаана. SMS-ээр мэдэгдэнэ.";
+
+const purposeOf = (form: FormData) => (text(form, "purpose") === "balance" ? "balance" : "deposit");
+
+/** "Төлбөр шалгах": checks the invoice with QPay now, in case its callback has not arrived. */
+export async function checkPaymentAction(_prev: PaymentActionState, form: FormData): Promise<PaymentActionState> {
+  const user = await requireUser();
+  const code = text(form, "code");
+  const r = await checkPayment(user, code, purposeOf(form));
+  revalidatePath(`/orders/${code}`);
+  if (!r.ok) return { error: CHECK_MESSAGES[r.error], at: Date.now() };
+  return r.value.outcome === "late" ? { error: LATE, at: Date.now() } : {};
+}
+
+/** Development only: pretends the open invoice was paid (memory gateway). NOT_FOUND anywhere else. */
+export async function simulatePaymentAction(_prev: PaymentActionState, form: FormData): Promise<PaymentActionState> {
+  const user = await requireUser();
+  const code = text(form, "code");
+  const r = await simulatePayment(user, code, purposeOf(form));
+  revalidatePath(`/orders/${code}`);
+  if (!r.ok) return { error: CHECK_MESSAGES[r.error], at: Date.now() };
+  return r.value.outcome === "late" ? { error: LATE, at: Date.now() } : {};
+}
+
 /** The customer asks for a QPay invoice for the deposit or the balance; the page then shows its QR. */
 export async function openInvoiceAction(_prev: PaymentActionState, form: FormData): Promise<PaymentActionState> {
   const user = await requireUser();
   const code = text(form, "code");
-  const purpose = text(form, "purpose") === "balance" ? "balance" : "deposit";
-  const r = await openInvoice(user, code, purpose);
+  const r = await openInvoice(user, code, purposeOf(form));
   revalidatePath(`/orders/${code}`);
   return r.ok ? {} : { error: INVOICE_MESSAGES[r.error], at: Date.now() };
 }

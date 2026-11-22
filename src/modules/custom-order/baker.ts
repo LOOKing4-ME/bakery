@@ -16,12 +16,14 @@ export const QUOTE_LIMITS = { maxPrice: 100_000_000, note: 500, reasonMin: 5, re
 
 export type BakerOrderError = "NOT_FOUND" | "INVALID_INPUT" | "NOTE_REQUIRED" | "INVALID_TRANSITION" | "CONFLICT";
 
-/** Inbox tabs: Шинэ · Санал илгээсэн · Урьдчилгаа хүлээж буй · Хаагдсан. */
+/** Inbox tabs: Шинэ · Санал илгээсэн · Урьдчилгаа хүлээж буй · Хийж байна · Бэлэн · Хаагдсан. Every status is in exactly one. */
 export const INBOX_TABS = {
   new: ["requested"],
   quoted: ["quoted"],
   awaiting: ["awaiting_deposit"],
-  closed: ["declined", "cancelled", "expired"],
+  making: ["in_progress"],
+  ready: ["awaiting_balance", "ready"],
+  closed: ["handed_over", "declined", "cancelled", "expired"],
 } as const satisfies Record<string, readonly OrderStatus[]>;
 export type InboxTab = keyof typeof INBOX_TABS;
 
@@ -74,7 +76,7 @@ export async function listBakeryOrders(bakeryId: string, tab: InboxTab, now: Dat
 export async function bakeryOrderCounts(bakeryId: string, now: Date = new Date()): Promise<Record<InboxTab, number>> {
   await expireDueOrders({ bakeryId }, now);
   const groups = await db.order.groupBy({ by: ["status"], where: { bakeryId }, _count: { _all: true } });
-  const counts: Record<InboxTab, number> = { new: 0, quoted: 0, awaiting: 0, closed: 0 };
+  const counts: Record<InboxTab, number> = { new: 0, quoted: 0, awaiting: 0, making: 0, ready: 0, closed: 0 };
   for (const g of groups) {
     const tab = (Object.keys(INBOX_TABS) as InboxTab[]).find((t) => (INBOX_TABS[t] as readonly OrderStatus[]).includes(g.status));
     if (tab) counts[tab] += g._count._all;

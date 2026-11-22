@@ -18,7 +18,11 @@ custom торт захиалга авдаг, төлбөр нь платформ�
 | `reviews` | Google Maps маягийн сэтгэгдэл: хүлээлгэж өгсөн захиалга бүрт 1–5 од, сэтгэгдэл, зураг; профайлд дундаж од; тогоочийн хариу | custom-order, storefront | — |
 | `platform-admin` | Шилжүүлэг хянах, маргаан шийдэх | identity, payments | — |
 
-Хийх дараалал: identity → storefront → bakery-admin → custom-order → payments → reviews → platform-admin
+Хийх дараалал: identity → storefront → bakery-admin → custom-order → payments → reviews → platform-admin → **сайтын дизайн**
+
+**Сайтын дизайн** (бүх модулийн дараа, 2026-11-22 шийдсэн): модуль бүрийн UI одоогийн Tailwind загвараар (амбер) ажиллагаатай
+хийгдэнэ; бүх дэлгэц бэлэн болсны дараа нэг дор дизайн (mockup → батлах → бүх хуудсанд хэрэгжүүлэх) хийнэ. E2E нь товчны нэр,
+`data-testid`-аар хайдаг тул загвар солигдоход эвдрэхгүй.
 
 `bakery-admin` нь 2026-11-18-нд `platform-admin`-аас салсан: бэйкери батлах нь зөвхөн `identity`/`storefront`-оос
 хамаардаг тул төлбөрийн модулийг хүлээлгүй, платформ нээгдэхээс өмнө вэбээр хийгдэх боломжтой.

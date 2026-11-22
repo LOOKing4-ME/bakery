@@ -197,6 +197,13 @@ describe("declineOrder", () => {
 });
 
 describe("inbox", () => {
+  it("puts every order status in exactly one tab", async () => {
+    const { INBOX_TABS } = await import("./baker");
+    const { OrderStatus } = await import("@prisma/client");
+    const placed = Object.values(INBOX_TABS).flat();
+    expect([...placed].sort()).toEqual(Object.values(OrderStatus).sort());
+  });
+
   it("sorts the bakery's orders into tabs by event date and counts them; other bakeries' orders never show", async () => {
     const s = await shop("bk-inbox");
     const other = await shop("bk-inbox-other");
@@ -209,7 +216,7 @@ describe("inbox", () => {
     await order(s.bakeryId, c.user.id, { eventDate: new Date("2026-11-17T00:00:00Z") }); // due: becomes closed
     await order(other.bakeryId, c.user.id);
 
-    expect(await bakeryOrderCounts(s.bakeryId, NOW)).toEqual({ new: 2, quoted: 1, awaiting: 1, closed: 2 });
+    expect(await bakeryOrderCounts(s.bakeryId, NOW)).toEqual({ new: 2, quoted: 1, awaiting: 1, making: 0, ready: 0, closed: 2 });
     const rows = await listBakeryOrders(s.bakeryId, "new", NOW);
     expect(rows.map((r) => r.code)).toEqual([soon.code, late.code]);
     expect(rows[0]).toMatchObject({ customerName: c.user.name, total: 80000, kind: "custom" });

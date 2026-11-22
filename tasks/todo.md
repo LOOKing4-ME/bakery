@@ -63,7 +63,7 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
     Зэрэг дарахад `pg_advisory_xact_lock` — нэг л нэхэмжлэх. Үлдэгдлийн нэхэмжлэх (арга хэмжээний өдрийн төгсгөл хүртэл) мөн бэлэн.
     "Төлсөн гэж дуурайх" товчийг P5-д "Төлбөр шалгах"-тай хамт хийнэ (батлах логикгүйгээр утгагүй). E2E: `e2e/payment-deposit.spec.ts`.
 
-- [ ] **P5: Төлбөр батлах** — M
+- [x] **P5: Төлбөр батлах** — M
   - Acceptance:
     - `confirmInvoice(invoiceId, now)` — plan-ийн шийдвэр 3–4; дүн таарахгүй → бүртгэхгүй, log
     - `/api/payments/qpay/callback` (secret token, буруу бол 404); "Төлбөр шалгах" товч
@@ -72,6 +72,10 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
   - Verify: integration — давтагдсан callback, хуурамч (unpaid), зэрэг callback + шалгах → нэг `Payment`, хоцорсон → буцаалт
   - Files: `src/modules/payments/confirm.ts`, `src/app/api/payments/qpay/callback/route.ts` + тест
   - Deps: P4
+  - Тэмдэглэл (2026-11-22): `confirmInvoice` нь үлдэгдлийг ч батална (P6-д дахин ашиглана). Callback: GET ба POST, токен буруу / нэхэмжлэх
+    алга → 404, QPay унасан → 503. "Төлбөр шалгах" ба "Төлсөн гэж дуурайх" (memory + production биш) `/orders/<code>`-д.
+    Inbox-д *Хийж байна* (in_progress), *Бэлэн* (awaiting_balance, ready) табуудыг P6-аас урагшлуулж нэмсэн — эс тэгвэл төлөгдсөн
+    захиалга inbox-оос алга болно; handed_over → *Хаагдсан*. SMS текстүүд батлуулах хүлээгдэж байна.
 
 - [ ] **P6: Бэлэн → үлдэгдэл → хүлээлгэж өгөх** — M
   - Acceptance:

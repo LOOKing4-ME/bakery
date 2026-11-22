@@ -2,3 +2,6 @@
 export { currentInvoice, INVOICE_LIMITS, openInvoice, type InvoiceError, type InvoiceView } from "./invoices";
 export { bakeryBalance, PAYOUT_HOLD_HOURS, signed, type Balance } from "./ledger";
 export { refundPlan, type RefundPlan } from "./refunds";
+export { confirmInvoice, type ConfirmError, type ConfirmOutcome } from "./confirm";
+export { handleQPayCallback } from "./callback";
+export { canSimulatePayments, checkPayment, simulatePayment, type CheckError } from "./customer";
