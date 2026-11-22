@@ -7,6 +7,7 @@ import { type Result, err, ok } from "@/lib/result";
 import { notifyUser } from "@/modules/identity/notices";
 import { getFulfillment } from "@/modules/storefront/fulfillment";
 import { type Viewer, loadOrderFor } from "./access";
+import { unreadByOrder } from "./chat";
 import { expireDueOrders } from "./expiry";
 import { depositFor } from "./rules";
 import { transition } from "./state";
@@ -31,19 +32,22 @@ export type BakerOrderRow = {
   eventDate: Date;
   customerName: string;
   total: number;
+  /** Chat messages from the customer the viewing тогооч has not read. */
+  unread: number;
 };
 
 const estimateTotal = (estimate: unknown) =>
   estimate && typeof estimate === "object" && "total" in estimate && typeof estimate.total === "number" ? estimate.total : null;
 
 /** One tab of the тогооч's inbox. Open tabs show the nearest event first; closed ones the latest first. */
-export async function listBakeryOrders(bakeryId: string, tab: InboxTab, now: Date = new Date()): Promise<BakerOrderRow[]> {
+export async function listBakeryOrders(bakeryId: string, tab: InboxTab, now: Date = new Date(), readerId?: string): Promise<BakerOrderRow[]> {
   await expireDueOrders({ bakeryId }, now);
   const orders = await db.order.findMany({
     where: { bakeryId, status: { in: [...INBOX_TABS[tab]] } },
     orderBy: [{ eventDate: tab === "closed" ? "desc" : "asc" }, { createdAt: "asc" }],
     take: 200,
     select: {
+      id: true,
       code: true,
       kind: true,
       status: true,
@@ -54,8 +58,10 @@ export async function listBakeryOrders(bakeryId: string, tab: InboxTab, now: Dat
       items: { select: { unitPrice: true, qty: true } },
     },
   });
+  const unread = readerId ? await unreadByOrder(readerId, orders.map((o) => o.id)) : new Map<string, number>();
   return orders.map((o) => ({
     code: o.code,
+    unread: unread.get(o.id) ?? 0,
     kind: o.kind,
     status: o.status,
     eventDate: o.eventDate,

@@ -16,3 +16,13 @@ export function StatusBadge({
     </span>
   );
 }
+
+/** "2 шинэ мессеж" on an order row; nothing when everything is read. */
+export function UnreadBadge({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <span data-testid="unread" className="inline-block rounded-full bg-red-600 px-2 py-0.5 text-xs font-medium text-white">
+      {count} шинэ мессеж
+    </span>
+  );
+}

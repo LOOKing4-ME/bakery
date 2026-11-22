@@ -100,7 +100,7 @@ Spec: [SPEC-custom-order.md](../SPEC-custom-order.md) · Plan: [plan.md](plan.md
   - Deps: O6
   - Тэмдэглэл: хүлээж авахад дүнг `Quote` мөр болгон хадгална (payments хоёр төрлийг адил уншина); `/b/<slug>` дээр GET форм → `/b/<slug>/order/products?qty.<id>=n` (JS-гүй, нэвтрэх redirect-ийг даван хадгалагдана); огноо/хүлээн авах хэсэг `order/fields.tsx`-д хуваалцсан.
 
-- [ ] **O8: Захиалгын чат** — M
+- [x] **O8: Захиалгын чат** — M
   - Acceptance:
     - `postMessage(viewer, code, body, images)` — ≤ 1000 тэмдэгт, зураг ≤ 3 (хувийн сан), rate limit 30/10 мин,
       хаагдсанаас 7 хоногийн дараа татгалзана; засах/устгахгүй; SMS байхгүй
@@ -108,6 +108,7 @@ Spec: [SPEC-custom-order.md](../SPEC-custom-order.md) · Plan: [plan.md](plan.md
   - Verify: integration (IDOR, урт, 7 хоног, уншаагүй тоо хоёр талд), чатын зураг `/media`-д 404, `/orders/media`-д оролцогчид 200
   - Files: `src/modules/custom-order/chat.ts` + тест, `src/app/orders/[code]/*`, `src/app/dashboard/orders/[code]/*`
   - Deps: O4, O5
+  - Тэмдэглэл: уншсан тэмдэг зөвхөн урагшилна (GREATEST); илгээгч өөрийн мессежийг уншсанд тооцогдоно; хуудас 20 сек тутам `router.refresh()` (realtime биш); `/media`-д чатын зураг 404.
 
 - [ ] **O9: E2E + coverage gate** — S
   - Acceptance: spec-ийн E2E (тооцоолуур → хүсэлт зурагтай → тогооч SMS/inbox → чат хоёр тийш → өөр үнээр санал →

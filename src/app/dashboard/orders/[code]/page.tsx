@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { depositFor, loadOrderFor } from "@/modules/custom-order";
+import { depositFor, chatOpen, loadOrderFor, readThread } from "@/modules/custom-order";
 import { requireRole } from "@/modules/identity";
 import { getFulfillment } from "@/modules/storefront";
 import { DepositDue, OrderHistory, OrderSummary, QuoteSummary } from "@/app/orders/order-summary";
+import { OrderChat } from "@/app/orders/order-chat";
 import { StatusBadge } from "@/app/orders/status-badge";
 import { AcceptProductsForm, DeclineForm, QuoteForm } from "./baker-forms";
 
@@ -18,6 +19,7 @@ export default async function BakerOrderPage({ params }: Props) {
   // Another bakery's order, the тогооч's own order as a customer, or no such code: all 404.
   if (!loaded || loaded.as !== "baker") notFound();
   const { order } = loaded;
+  const messages = await readThread(order, user.id);
   const { depositPercent } = await getFulfillment(order.bakeryId);
   const estimate = (order.estimate as { total?: number } | null)?.total ?? null;
   const canQuote = order.kind === "custom" && (order.status === "requested" || order.status === "quoted");
@@ -76,6 +78,7 @@ export default async function BakerOrderPage({ params }: Props) {
       )}
 
       <OrderHistory events={order.events} kind={order.kind} />
+      <OrderChat code={order.code} messages={messages} open={chatOpen(order, new Date())} />
     </article>
   );
 }

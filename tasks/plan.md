@@ -54,7 +54,7 @@ O6, O7, O8 ─→ O9 E2E + coverage gate
 
 ### Phase 3: Бүтээгдэхүүн, чат, баталгаажуулалт
 - [x] O7: Бэлэн бүтээгдэхүүний захиалга
-- [ ] O8: Захиалгын чат (зураг, уншаагүй тоо, 7 хоногийн дүрэм)
+- [x] O8: Захиалгын чат (зураг, уншаагүй тоо, 7 хоногийн дүрэм)
 - [ ] O9: E2E journey + `custom-order` coverage ≥ 85% босго
 
 ### Checkpoint C: Complete — SPEC-custom-order Success Criteria 1–9, хэрэглэгч батлах

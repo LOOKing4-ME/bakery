@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isOpen, loadOrderFor } from "@/modules/custom-order";
+import { isOpen, chatOpen, loadOrderFor, readThread } from "@/modules/custom-order";
 import { requireUser } from "@/modules/identity";
 import { DepositDue, OrderHistory, OrderSummary, QuoteSummary } from "../order-summary";
+import { OrderChat } from "../order-chat";
 import { StatusBadge } from "../status-badge";
 import { AcceptQuote, CancelOrder } from "./customer-controls";
 
@@ -17,6 +18,7 @@ export default async function OrderDetailPage({ params }: Props) {
   // Strangers and missing codes look the same. The тогооч's view of an order is /dashboard/orders/<code>.
   if (!loaded || loaded.as !== "customer") notFound();
   const { order } = loaded;
+  const messages = await readThread(order, user.id);
 
   return (
     <article data-testid="order-detail">
@@ -49,6 +51,7 @@ export default async function OrderDetailPage({ params }: Props) {
       )}
       <OrderSummary order={order} audience="customer" />
       <OrderHistory events={order.events} kind={order.kind} />
+      <OrderChat code={order.code} messages={messages} open={chatOpen(order, new Date())} />
       {isOpen(order.status) && (
         <div className="mt-8">
           <CancelOrder code={order.code} />

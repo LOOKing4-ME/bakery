@@ -1,5 +1,6 @@
 import type { OrderKind, OrderStatus } from "@prisma/client";
 import { db } from "@/lib/db";
+import { unreadByOrder } from "./chat";
 import { expireDueOrders } from "./expiry";
 
 export type CustomerOrderRow = {
@@ -11,6 +12,8 @@ export type CustomerOrderRow = {
   bakeryName: string;
   /** The current quote's total, else the calculator estimate (custom) or the items' sum (products). */
   total: number;
+  /** Chat messages from the bakery the customer has not read. */
+  unread: number;
 };
 
 const estimateTotal = (estimate: unknown) =>
@@ -24,6 +27,7 @@ export async function listCustomerOrders(customerId: string, now: Date = new Dat
     orderBy: { createdAt: "desc" },
     take: 200,
     select: {
+      id: true,
       code: true,
       kind: true,
       status: true,
@@ -36,8 +40,10 @@ export async function listCustomerOrders(customerId: string, now: Date = new Dat
       items: { select: { unitPrice: true, qty: true } },
     },
   });
+  const unread = await unreadByOrder(customerId, orders.map((o) => o.id));
   return orders.map((o) => ({
     code: o.code,
+    unread: unread.get(o.id) ?? 0,
     kind: o.kind,
     status: o.status,
     eventDate: o.eventDate,

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { bakeryOrderCounts } from "@/modules/custom-order";
+import { bakeryOrderCounts, unreadTotal } from "@/modules/custom-order";
 import { BANKS, getOwnedBakery, isProfileComplete, requireUser } from "@/modules/identity";
 
 const STATUS: Record<string, { label: string; className: string; note: string }> = {
@@ -27,6 +27,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const bakery = await getOwnedBakery(user.id);
   if (!bakery) redirect("/dashboard/bakery/new");
   const orderCounts = await bakeryOrderCounts(bakery.id);
+  const unread = await unreadTotal(user.id, { bakeryId: bakery.id });
   const status = STATUS[bakery.status];
   const complete = isProfileComplete(bakery);
 
@@ -90,6 +91,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <p className="mt-1 text-sm text-stone-600" data-testid="new-orders">
               {orderCounts.new > 0 ? `${orderCounts.new} шинэ хүсэлт үнийн санал хүлээж байна` : "Шинэ хүсэлт алга"}
             </p>
+            {unread > 0 && (
+              <p className="mt-1 text-sm font-medium text-red-700" data-testid="unread-total">
+                {unread} уншаагүй мессеж
+              </p>
+            )}
           </div>
           <Link
             href="/dashboard/orders"

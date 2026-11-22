@@ -63,6 +63,34 @@ describe("GET /orders/media/[...key]", () => {
     await imageStore("private").delete(key);
   });
 
+  it("serves a chat photo to both participants only, and never through /media", async () => {
+    const { postMessage } = await import("@/modules/custom-order/chat");
+    const { GET: publicGet } = await import("../../../media/[...key]/route");
+    const sharp = (await import("sharp")).default;
+    const { user: owner } = await createUser();
+    const { user: customer } = await createUser();
+    const { user: stranger } = await createUser();
+    const b = await openBakery(owner.id, { name: "Чат зураг", slug: "om-chat", phone: "99112244" });
+    if (!b.ok) throw new Error(b.error);
+    await db.order.create({
+      data: { code: "CHTP-2222", bakeryId: b.value.id, customerId: customer.id, kind: "custom", eventDate: new Date("2099-12-01T00:00:00Z"), fulfillment: "pickup" },
+    });
+    const png = await sharp({ create: { width: 20, height: 20, channels: 3, background: "#2a9d8f" } }).png().toBuffer();
+    const r = await postMessage({ id: customer.id, bakeryId: null, roles: ["customer"] }, "CHTP-2222", { body: "" }, [png]);
+    if (!r.ok) throw new Error(r.error);
+    const [key] = (await db.orderMessage.findUniqueOrThrow({ where: { id: r.value.id } })).imageKeys;
+
+    for (const who of [customer.id, owner.id]) {
+      await signIn(who);
+      expect((await call(key)).status).toBe(200);
+    }
+    await signIn(stranger.id);
+    expect((await call(key)).status).toBe(404);
+    const viaPublic = await publicGet(new Request(`http://test/media/${key}`), { params: Promise.resolve({ key: [key] }) });
+    expect(viaPublic.status).toBe(404);
+    await imageStore("private").delete(key);
+  });
+
   it("does not serve public storefront images or anything that is not a key", async () => {
     const { user } = await createUser();
     await signIn(user.id);

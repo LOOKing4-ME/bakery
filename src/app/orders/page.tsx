@@ -3,7 +3,7 @@ import Link from "next/link";
 import { formatMnt } from "@/lib/money";
 import { listCustomerOrders } from "@/modules/custom-order";
 import { requireUser } from "@/modules/identity";
-import { StatusBadge } from "./status-badge";
+import { StatusBadge, UnreadBadge } from "./status-badge";
 
 export const metadata: Metadata = { title: "Миний захиалга" };
 
@@ -34,7 +34,10 @@ export default async function MyOrders() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-sm font-semibold">{o.code}</span>
-                  <StatusBadge status={o.status} kind={o.kind} />
+                  <span className="flex flex-wrap gap-2">
+                    <UnreadBadge count={o.unread} />
+                    <StatusBadge status={o.status} kind={o.kind} />
+                  </span>
                 </div>
                 <div className="mt-1 font-medium">{o.bakeryName}</div>
                 <div className="mt-1 flex flex-wrap justify-between gap-2 text-sm text-stone-600">

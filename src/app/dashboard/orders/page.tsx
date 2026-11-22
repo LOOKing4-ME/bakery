@@ -3,7 +3,7 @@ import Link from "next/link";
 import { formatMnt } from "@/lib/money";
 import { INBOX_TABS, type InboxTab, bakeryOrderCounts, listBakeryOrders } from "@/modules/custom-order";
 import { requireRole } from "@/modules/identity";
-import { StatusBadge } from "@/app/orders/status-badge";
+import { StatusBadge, UnreadBadge } from "@/app/orders/status-badge";
 
 export const metadata: Metadata = { title: "Захиалга" };
 
@@ -25,7 +25,7 @@ export default async function BakerInbox({ searchParams }: Props) {
   const tab: InboxTab = raw && Object.hasOwn(INBOX_TABS, raw) ? (raw as InboxTab) : "new";
   const now = new Date();
   const counts = await bakeryOrderCounts(user.bakeryId!, now);
-  const orders = await listBakeryOrders(user.bakeryId!, tab, now);
+  const orders = await listBakeryOrders(user.bakeryId!, tab, now, user.id);
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -63,7 +63,10 @@ export default async function BakerInbox({ searchParams }: Props) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-sm font-semibold">{o.code}</span>
-                  <StatusBadge status={o.status} audience="baker" />
+                  <span className="flex flex-wrap gap-2">
+                    <UnreadBadge count={o.unread} />
+                    <StatusBadge status={o.status} audience="baker" />
+                  </span>
                 </div>
                 <div className="mt-1 flex flex-wrap justify-between gap-2 text-sm">
                   <span className="font-medium">{ymd(o.eventDate)}</span>
