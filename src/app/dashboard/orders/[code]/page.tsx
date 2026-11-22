@@ -11,6 +11,8 @@ import { OrderChat } from "@/app/orders/order-chat";
 import { StatusBadge } from "@/app/orders/status-badge";
 import { AcceptProductsForm, DeclineForm, QuoteForm } from "./baker-forms";
 import { BakerCancelForm, HandOverForm, MarkReadyForm } from "./fulfil-forms";
+import { DisputeStatus } from "@/app/orders/dispute-status";
+import { disputeFor } from "@/modules/platform-admin";
 
 type Props = { params: Promise<{ code: string }> };
 
@@ -24,6 +26,7 @@ export default async function BakerOrderPage({ params }: Props) {
   const { order } = loaded;
   const messages = await readThread(order, user.id);
   const payments = await paymentHistory(order.id);
+  const dispute = order.status === "handed_over" ? await disputeFor(order.id) : null;
   const { depositPercent } = await getFulfillment(order.bakeryId);
   const estimate = (order.estimate as { total?: number } | null)?.total ?? null;
   const canQuote = order.kind === "custom" && (order.status === "requested" || order.status === "quoted");
@@ -91,6 +94,7 @@ export default async function BakerOrderPage({ params }: Props) {
           <HandOverForm code={order.code} />
         </section>
       )}
+      {dispute && <DisputeStatus dispute={dispute} audience="baker" />}
       <PaymentHistory payments={payments} />
       {canDecline && (
         <section className="mt-4 rounded-lg border border-stone-200 bg-white p-4">

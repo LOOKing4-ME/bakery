@@ -13,7 +13,7 @@ Spec: [SPEC-platform-admin.md](../SPEC-platform-admin.md) · Plan: [plan.md](pla
   - Deps: —
   - Тэмдэглэл (2026-11-23): маргааны зураг (`Dispute.imageKeys`) мөн `/orders/media`-аар оролцогч ба админд л харагдана.
 
-- [ ] **A2: Маргаан нээх ба шийдэх** — M
+- [x] **A2: Маргаан нээх ба шийдэх** — M
   - Acceptance:
     - `openDispute(viewer, code, { reason }, images, now)`: захиалагч, `handed_over`, 48 цагийн дотор, нэг л; зураг хувийн санд; тогоочид мэдэгдэл
     - `resolveDispute(admin, disputeId, { outcome: full|partial|reject, amount?, reason }, now)`: lock, нэг л шийдвэр, дүн ≤ төлсөн,
@@ -21,6 +21,7 @@ Spec: [SPEC-platform-admin.md](../SPEC-platform-admin.md) · Plan: [plan.md](pla
     - `/orders/<code>`: "Асуудал мэдэгдэх" (48 цаг), маргааны төлөв; `/dashboard/orders/<code>`: маргааны төлөв
   - Verify: integration (хил, эрх, held, гурван шийдвэр, ledger нийлбэр, зэрэг)
   - Deps: A1
+  - Тэмдэглэл (2026-11-23): бүтэн буцаалт QPay-ээр зөвхөн бүхэл төлбөрт; бусад тохиолдолд `manual`. `e2e/platform-admin.spec.ts`-ийн эхний хэсэг (маргаан нээх) бичигдсэн.
 
 - [ ] **A3: Админы маргаан ба буцаалт** — M
   - Acceptance:

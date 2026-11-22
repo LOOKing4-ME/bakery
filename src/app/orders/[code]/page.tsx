@@ -6,6 +6,9 @@ import { requireUser } from "@/modules/identity";
 import { currentInvoice, paymentHistory } from "@/modules/payments";
 import { CancelPaid } from "./payment-controls";
 import { ReviewForm } from "./review-form";
+import { DisputeForm } from "./dispute-form";
+import { DisputeStatus } from "../dispute-status";
+import { disputeFor, disputeWindowOpen } from "@/modules/platform-admin";
 import { reviewFor } from "@/modules/reviews";
 import { PaymentPanel } from "./payment-panel";
 import { DepositDue, OrderHistory, OrderSummary, PaymentHistory, QuoteSummary } from "../order-summary";
@@ -26,6 +29,8 @@ export default async function OrderDetailPage({ params }: Props) {
   const messages = await readThread(order, user.id);
   const payments = await paymentHistory(order.id);
   const review = order.status === "handed_over" ? await reviewFor(order.id) : null;
+  const dispute = order.status === "handed_over" ? await disputeFor(order.id) : null;
+  const now = new Date();
 
   return (
     <article data-testid="order-detail">
@@ -63,6 +68,7 @@ export default async function OrderDetailPage({ params }: Props) {
           invoice={await currentInvoice(order.id, "balance")}
         />
       )}
+      {dispute && <DisputeStatus dispute={dispute} audience="customer" />}
       {order.status === "handed_over" && <ReviewForm code={order.code} existing={review} />}
       {order.currentQuote && <QuoteSummary quote={order.currentQuote} title={order.kind === "products" ? "Захиалгын дүн" : "Тогоочийн үнийн санал"} kind={order.kind} />}
       {order.status === "quoted" && order.currentQuote && (
@@ -75,6 +81,11 @@ export default async function OrderDetailPage({ params }: Props) {
       {isOpen(order.status) && (
         <div className="mt-8">
           <CancelOrder code={order.code} />
+        </div>
+      )}
+      {!dispute && disputeWindowOpen(order, now) && (
+        <div className="mt-8">
+          <DisputeForm code={order.code} />
         </div>
       )}
       {order.status === "in_progress" && order.currentQuote && (

@@ -25,7 +25,7 @@ Source spec: [SPEC-platform-admin.md](../SPEC-platform-admin.md) · Module map: 
 ## Task List
 Дэлгэрэнгүй: [tasks/todo.md](todo.md)
 - [x] A1: Загварууд (`Dispute`, `RefundStatus.manual`, `Refund.bankRef/disputeId`, `AdminActionType`); маргаантай мөнгө held; хувийн зургийн дүрэм
-- [ ] A2: Маргаан нээх (захиалагч) ба шийдэх (админ) — модуль, мэдэгдэл; захиалгын хуудсанд маргааны хэсэг
+- [x] A2: Маргаан нээх (захиалагч) ба шийдэх (админ) — модуль, мэдэгдэл; захиалгын хуудсанд маргааны хэсэг
 - [ ] A3: `/admin/disputes` (жагсаалт, дэлгэрэнгүй чат/зурагтай, шийдвэр) ба `/admin/refunds` (дахин оролдох, гараар бүртгэх)
 - [ ] A4: `/admin/orders` (хайх, дэлгэрэнгүй); админы цэс
 - [ ] A5: E2E + `platform-admin` coverage ≥ 90%
