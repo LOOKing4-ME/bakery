@@ -32,10 +32,11 @@ Spec: [SPEC-reviews.md](../SPEC-reviews.md) · Plan: [plan.md](plan.md)
   - Deps: R1
   - Тэмдэглэл (2026-11-23): `?reviews=N` нь 20–200 хооронд хязгаарлагдсан. E2E нь `e2e/reviews.spec.ts`-д (нийтийн хуудас, нэвтрээгүй, админ нуух).
 
-- [ ] **R4: E2E ба coverage** — S
+- [x] **R4: E2E ба coverage** — S
   - Acceptance: spec-ийн E2E урсгал (`e2e/reviews.spec.ts`), админ нуух, 375px; `vitest.config.mts`-д `src/modules/reviews/**` ≥ 85%
   - Verify: `pnpm test:coverage`, `pnpm test:e2e --workers=1`, `pnpm build`
   - Deps: R2, R3
+  - Тэмдэглэл (2026-11-23): coverage 98.6 / 93.5 / 100 / 100; уралдаанд ялагдсан create → засвар болох замыг тестэлсэн.
 
 ### Checkpoint: Complete
-- [ ] SPEC-reviews.md Success Criteria 1–7 · бүх команд ногоон · хэрэглэгч батлах
+- [x] SPEC-reviews.md Success Criteria 1–7 · бүх команд ногоон (E2E --workers=1) · хэрэглэгч баталсан (2026-11-23)

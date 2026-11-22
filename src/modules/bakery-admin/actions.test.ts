@@ -48,6 +48,7 @@ const all = [
   () => actions.suspendAction({}, form({ slug: "act-admin", reason: "Шалтгаан байна" })),
   () => actions.unsuspendAction({}, form({ slug: "act-admin" })),
   () => actions.setImageHiddenAction({}, form({ slug: "act-admin", key: "x", hidden: "1" })),
+  () => actions.setReviewHiddenAction({}, form({ slug: "act-admin", reviewId: "x", hidden: "1" })),
 ];
 
 describe("bakery-admin actions", () => {
@@ -83,9 +84,18 @@ describe("bakery-admin actions", () => {
     expect((await actions.approveAction({}, form({ slug: "act-admin", version: "garbage" }))).error).toContain("дахин ачаалж");
     expect(await actions.unsuspendAction({}, form({ slug: "act-admin" }))).toMatchObject({ notice: expect.stringContaining("Дахин нээгдлээ") });
     expect((await actions.setImageHiddenAction({}, form({ slug: "act-admin", key: "nope.webp", hidden: "1" }))).error).toContain("олдсонгүй");
+    expect((await actions.setReviewHiddenAction({}, form({ slug: "act-admin", reviewId: "nope", hidden: "1" }))).error).toContain("Үнэлгээ олдсонгүй");
+    const { user: customer } = await createUser();
+    const order = await db.order.create({
+      data: { code: "ACTR-2345", bakeryId: id, customerId: customer.id, kind: "custom", status: "handed_over", eventDate: new Date(), fulfillment: "pickup" },
+    });
+    const at = new Date();
+    const review = await db.review.create({ data: { orderId: order.id, bakeryId: id, customerId: customer.id, rating: 2, createdAt: at, updatedAt: at } });
+    expect(await actions.setReviewHiddenAction({}, form({ slug: "act-admin", reviewId: review.id, hidden: "1" }))).toMatchObject({ notice: "Үнэлгээ нуугдлаа." });
+    expect(await actions.setReviewHiddenAction({}, form({ slug: "act-admin", reviewId: review.id, hidden: "0" }))).toMatchObject({ notice: "Үнэлгээ дахин харагдана." });
 
     const log = await listActions(id);
-    expect(log.map((a) => a.action)).toEqual(["unsuspend", "suspend", "approve"]);
+    expect(log.map((a) => a.action)).toEqual(["unhide_review", "hide_review", "unsuspend", "suspend", "approve"]);
     expect(log[0].adminLabel).toBe("Туяа · tuyaa@example.mn");
   });
 

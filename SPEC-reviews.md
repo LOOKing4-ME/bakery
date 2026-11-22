@@ -1,6 +1,6 @@
 # Spec: reviews — V1
 
-Статус: approved (2026-11-23) · Module id: `reviews` · Хамаарал: `custom-order` (хүлээлгэж өгсөн захиалга), `storefront` (бэйкерийн хуудас),
+Статус: implemented (2026-11-23) · Module id: `reviews` · Хамаарал: `custom-order` (хүлээлгэж өгсөн захиалга), `storefront` (бэйкерийн хуудас),
 `notifications`
 
 ## Objective

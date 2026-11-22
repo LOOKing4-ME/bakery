@@ -152,3 +152,18 @@ describe("summary and lists", () => {
     expect(await listBakeryReviews(b.bakeryId)).toEqual([]);
   });
 });
+
+describe("submitReview race", () => {
+  it("turns a create that lost the race into an edit", async () => {
+    const { vi } = await import("vitest");
+    const s = await bakery();
+    const o = await order(s.bakeryId);
+    await submitReview(o.viewer, o.order.code, { rating: "3" }, NOW);
+    // Pretend this request looked before the other one wrote: it tries to create and hits the unique order id.
+    const spy = vi.spyOn(db.review, "findUnique").mockResolvedValueOnce(null);
+    expect(await submitReview(o.viewer, o.order.code, { rating: "5" }, later(1))).toEqual({ ok: true, value: { created: false } });
+    spy.mockRestore();
+    expect(await db.review.count()).toBe(1);
+    expect((await reviewFor(o.order.id))?.rating).toBe(5);
+  });
+});
