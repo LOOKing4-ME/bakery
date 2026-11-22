@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The dev-only Next.js badge sits bottom-left by default, on top of the app's bottom navigation.
+  devIndicators: { position: "top-right" },
   // Lets a verification build run next to a dev server without sharing (and breaking) its .next folder.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   experimental: {

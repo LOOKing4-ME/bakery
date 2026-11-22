@@ -25,7 +25,7 @@ Spec: [SPEC-notifications.md](../../SPEC-notifications.md) · Plan: [plan.md](pl
   - Тэмдэглэл (2026-11-22): `test/notices.ts` helper (`notices()`, `clearNotices()`); `src/lib/sms-usage.test.ts` — `smsSender` зөвхөн `otp.ts`-д.
     UI-ийн "SMS очно/илгээлээ" бичвэрүүд "мэдэгдэл" болсон. E2E-ийн OTP-оос бусад SMS шалгалтууд N4 хүртэл унана.
 
-- [ ] **N3: Доод цэс ба хуудсууд** — M
+- [x] **N3: Доод цэс ба хуудсууд** — M
   - Acceptance:
     - Root layout-д доод цэс: Нүүр `/`, Мэдэгдэл `/notifications` (тоо, "9+"), Захиалга `/orders`, Профайл `/dashboard`;
       идэвхтэй нь maroon урт товч (дүрс + нэр), бусад дугуй цагаан; нэвтрээгүйд 3 нь `/login`; `aria-current`
@@ -35,6 +35,8 @@ Spec: [SPEC-notifications.md](../../SPEC-notifications.md) · Plan: [plan.md](pl
   - Verify: route/action тест, браузерт 375px дэлгэцийн зураг
   - Files: `src/app/layout.tsx`, `src/app/bottom-nav*.tsx`, `src/app/notifications/**`
   - Deps: N1
+  - Тэмдэглэл (2026-11-22): `e2e/notifications.spec.ts`-ийг N4-өөс урагшлуулж бичсэн (375px дэлгэцийн зураг). Next.js-ийн dev badge
+    доод цэсийг халхалж байсан тул `devIndicators.position = "top-right"`. Root layout cookie уншдаг тул бүх хуудас dynamic.
 
 - [ ] **N4: E2E ба coverage** — S
   - Acceptance:
