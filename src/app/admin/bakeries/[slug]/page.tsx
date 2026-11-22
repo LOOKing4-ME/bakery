@@ -23,6 +23,8 @@ const ACTIONS: Record<AdminActionType, string> = {
   unhide_image: "Зураг харуулсан",
   reveal_payout_account: "Шилжүүлэхээр дансыг харсан",
   record_payout: "Шилжүүлэг бүртгэсэн",
+  hide_review: "Үнэлгээ нуусан",
+  unhide_review: "Үнэлгээ харуулсан",
 };
 
 const KIND = { logo: "Лого", cover: "Нүүр зураг", portfolio: "Портфолио", product: "Бүтээгдэхүүн" } as const;

@@ -39,6 +39,7 @@ model User {
   orderReads    OrderRead[]
   payouts       Payout[] // as the admin who recorded them
   notifications Notification[]
+  reviews       Review[]
   // CHECK ("email" IS NOT NULL OR "phone" IS NOT NULL) is added in the migration SQL.
 }
 
@@ -111,6 +112,7 @@ model Bakery {
   orders          Order[]
   payouts         Payout[]
   ledgerEntries   LedgerEntry[]
+  reviews         Review[]
 }
 
 enum LegalType {
@@ -270,6 +272,8 @@ enum AdminActionType {
   unhide_image
   reveal_payout_account // payments: an admin opened the full account number to pay out
   record_payout // payments: an admin recorded a bank transfer to the bakery
+  hide_review // reviews: an admin hid a review from the public page
+  unhide_review
 }
 
 /// Append-only audit log of admin decisions (module: bakery-admin). Rows are never edited or deleted.
@@ -342,6 +346,7 @@ model Order {
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
   invoices       Invoice[]
+  review         Review?
   ledgerEntries  LedgerEntry[]
   items          OrderItem[]
   quotes         Quote[]           @relation("orderQuotes")
@@ -550,4 +555,24 @@ model Notification {
 
   @@index([userId, createdAt])
   @@index([userId, readAt])
+}
+
+// ---------------------------------------------------------------- reviews
+
+/// A customer's rating of a handed-over order (SPEC-reviews.md). One per order; the customer may edit it, nobody deletes it.
+model Review {
+  id         String    @id @default(cuid())
+  orderId    String    @unique
+  order      Order     @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  bakeryId   String
+  bakery     Bakery    @relation(fields: [bakeryId], references: [id], onDelete: Restrict)
+  customerId String
+  customer   User      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  rating     Int // 1–5 (CHECK in the migration)
+  comment    String    @default("") // ≤ 1000, public (with an abbreviated name)
+  hiddenAt   DateTime? // an admin hid it: out of the public list and the average
+  createdAt  DateTime
+  updatedAt  DateTime // later than createdAt once edited
+
+  @@index([bakeryId, createdAt])
 }

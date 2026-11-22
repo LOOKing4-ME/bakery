@@ -3,7 +3,7 @@
 Spec: [SPEC-reviews.md](../SPEC-reviews.md) · Plan: [plan.md](plan.md)
 Бүх task-д: эхлээд тест (TDD), дуусахад `pnpm lint && pnpm typecheck && pnpm test` ногоон. Шинэ мэдэгдлийн текстийг commit-оос өмнө батлуулна.
 
-- [ ] **R1: Загвар ба модуль** — M
+- [x] **R1: Загвар ба модуль** — M
   - Acceptance:
     - Migration: `Review { id, orderId @unique, bakeryId, customerId, rating, comment, hiddenAt?, createdAt, updatedAt }`,
       CHECK `rating BETWEEN 1 AND 5`, индекс `(bakeryId, createdAt)`; `AdminActionType` += `hide_review`, `unhide_review`

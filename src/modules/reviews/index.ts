@@ -1,0 +1,15 @@
+// Public interface of the reviews module (SPEC-reviews.md). App routes import only from here (or ./actions).
+export { shortName } from "./names";
+export {
+  listBakeryReviews,
+  listPublicReviews,
+  ratingSummary,
+  REVIEW_LIMITS,
+  reviewFor,
+  setReviewHidden,
+  submitReview,
+  type BakerReview,
+  type OwnReview,
+  type PublicReview,
+  type ReviewError,
+} from "./review";
