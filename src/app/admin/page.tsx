@@ -56,6 +56,9 @@ export default async function AdminPage({ searchParams }: Props) {
         <Link href="/admin/payouts" className="rounded-lg border border-stone-300 px-3 py-1.5 font-medium hover:bg-stone-100" data-testid="admin-payouts-link">
           Тогоочид шилжүүлэх
         </Link>
+        <Link href="/admin/orders" className="rounded-lg border border-stone-300 px-3 py-1.5 font-medium hover:bg-stone-100" data-testid="admin-orders-link">
+          Захиалга
+        </Link>
         <Link href="/admin/disputes" className="rounded-lg border border-stone-300 px-3 py-1.5 font-medium hover:bg-stone-100" data-testid="admin-disputes-link">
           Маргаан
         </Link>

@@ -70,6 +70,19 @@ test("the customer reports a problem; an admin refunds part of it and records th
   await row.getByLabel("Гүйлгээний дугаар").fill("TX-REFUND-1");
   await row.getByRole("button", { name: "Гараар буцаасан" }).click();
   await expect(admin.getByTestId("refund-row").filter({ hasText: code })).toHaveCount(0);
+
+  // A4: the admin finds the order by its code (typed loosely) and sees its money; the chat only via the dispute.
+  await admin.setViewportSize({ width: 375, height: 812 });
+  await admin.goto("/admin");
+  await admin.getByTestId("admin-orders-link").click();
+  await admin.getByLabel("Захиалгын код").fill(code.toLowerCase().replace("-", ""));
+  await admin.getByRole("button", { name: "Хайх" }).click();
+  await admin.getByTestId("admin-order-row").filter({ hasText: code }).click();
+  await expect(admin.getByTestId("admin-order-status")).toHaveText("Хүлээлгэж өгсөн");
+  await expect(admin.getByTestId("admin-order-payments")).toContainText("буцаалт 20,000₮ (буцаасан");
+  await expect(admin.getByTestId("admin-order-payments")).toContainText("TX-REFUND-1");
+  await expect(admin.getByTestId("admin-order-dispute")).toContainText("Маргаан ба чат");
+  expect(await admin.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await adminContext.close();
   expect((await lastNotification(customer.e164)).text).toContain("TX-REFUND-1");
   await tab.reload();
