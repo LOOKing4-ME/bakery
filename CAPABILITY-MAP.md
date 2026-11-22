@@ -17,7 +17,7 @@ custom торт захиалга авдаг, төлбөр нь платформ�
 | `notifications` | Аппын мэдэгдэл (SMS-ийн оронд; SMS зөвхөн OTP), доод цэс + хонх, `/notifications` | identity | [SPEC-notifications.md](SPEC-notifications.md) |
 | `bakery-admin` | Админ вэб: шалгагдаж буй бэйкериудын жагсаалт, дэлгэрэнгүй, батлах / данс дахин баталгаажуулах, түр хаах; зохисгүй зураг нуух (CLI-г орлоно) | identity, storefront | [SPEC-bakery-admin.md](SPEC-bakery-admin.md) |
 | `reviews` | Хүлээлгэж өгсөн захиалга бүрт 1–5 од, сэтгэгдэл (зураггүй); бэйкерийн хуудсанд дундаж + дарахад жагсаалт; админ нууна | custom-order, storefront, notifications | [SPEC-reviews.md](SPEC-reviews.md) |
-| `platform-admin` | Шилжүүлэг хянах, маргаан шийдэх | identity, payments | — |
+| `platform-admin` | Маргаан (бүтэн / хэсэгчилсэн буцаалт, татгалзах), амжилтгүй буцаалт, админы захиалга харах (шилжүүлэг payments-д) | identity, custom-order, payments, notifications | [SPEC-platform-admin.md](SPEC-platform-admin.md) |
 
 Хийх дараалал: identity → storefront → bakery-admin → custom-order → payments (P1–P5) → **notifications** → payments (P6–P9) → reviews → platform-admin → **сайтын дизайн**
 

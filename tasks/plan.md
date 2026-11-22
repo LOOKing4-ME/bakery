@@ -1,38 +1,41 @@
-# Implementation Plan: reviews (V1)
+# Implementation Plan: platform-admin (V1)
 
-Source spec: [SPEC-reviews.md](../SPEC-reviews.md) · Module map: [CAPABILITY-MAP.md](../CAPABILITY-MAP.md)
+Source spec: [SPEC-platform-admin.md](../SPEC-platform-admin.md) · Module map: [CAPABILITY-MAP.md](../CAPABILITY-MAP.md)
 Өмнөх модулиуд: [identity](identity/plan.md), [storefront](storefront/plan.md), [bakery-admin](bakery-admin/plan.md),
-[custom-order](custom-order/plan.md), [notifications](notifications/plan.md), [payments](payments/plan.md) (дууссан)
+[custom-order](custom-order/plan.md), [notifications](notifications/plan.md), [payments](payments/plan.md), [reviews](reviews/plan.md) (дууссан)
 Статус: approved (2026-11-23)
 
 ## Overview
-Хүлээлгэж өгсөн захиалгын захиалагч 1–5 од ба сэтгэгдэл үлдээж, хэзээ ч засна. Бэйкерийн хуудсанд дундаж + тоо, дарахад
-жагсаалт (товчилсон нэр); тогооч өөрийнхөө үнэлгээг самбарт; админ зохисгүйг нууна. Эхлээд өгөгдөл ба модуль, дараа нь
-захиалагч/тогоочийн хуудас, сүүлд нийтийн хуудас + админ нуух, E2E.
+Захиалагч хүлээлгэж өгснөөс хойш 48 цагийн дотор маргаан нээж, тэр захиалгын мөнгө тогтоогдоно; админ бүтэн / хэсэгчлэн буцаах
+эсвэл татгалзана. Амжилтгүй ба хэсэгчилсэн буцаалтыг админ дахин оролдох эсвэл гараар бүртгэнэ. Админ захиалгыг кодоор хайж харна;
+чат ба хувийн зургийг зөвхөн маргаантайд. Эхлээд өгөгдөл ба мөнгө тогтоох дүрэм, дараа нь маргааны урсгал, буцаалт, захиалга харах, E2E.
 
 ## Architecture Decisions
-1. **Нэг захиалга — нэг мөр.** `Review.orderId @unique`; бичих = upsert (шинэ бол create + мэдэгдэл, байвал update). Зэрэг
-   илгээхэд unique дээр унасныг update болгож дахин оролдоно — мэдэгдэл нэг л удаа.
-2. **Эрх `loadOrderFor`-оор.** Зөвхөн `as === "customer"` ба `status === "handed_over"`; бусад нь NOT_FOUND / INVALID_TRANSITION.
-3. **Нийтийн өгөгдөлд хувийн мэдээлэл орохгүй.** `listPublicReviews` зөвхөн `{ rating, comment, author: "Сараа Б.", createdAt, edited }`
-   буцаана — select-ээр л (код, утас, бүтэн нэр query-д ч орохгүй).
-4. **Нуусан = `hiddenAt`.** Нийтийн жагсаалт ба `AVG/COUNT`-д `hiddenAt IS NULL`. Админы нуух нь bakery-admin-ийн
-   `decisions.ts`-ээр (зургийн нуухтай адил нэг транзакцид `AdminAction`).
-5. **Дэлгэх = `<details>`.** JS-гүйгээр ажиллана; "Цааш үзэх" нь `?reviews=N` (серверт дахин зурж, нээлттэй хэвээр).
+1. **Маргаан захиалгын төлөвийг өөрчлөхгүй.** `Dispute` тусдаа (`orderId @unique`); захиалга `handed_over` хэвээр.
+2. **Мөнгө тогтоох payments-ийн ledger дээр.** `bakeryBalance`-ийн `OrderState`-д `disputed` нэмэгдэнэ: нээлттэй маргаантай
+   захиалга 48 цаг өнгөрсөн ч held. Payments-ийн одоогийн тест хэвээр ногоон.
+3. **Шийдвэр нэг транзакцид, payments-ийн lock-тэй.** `Dispute` шинэчлэх, `Refund` (бүтэн: `pending` → QPay; хэсэгчилсэн: `manual`),
+   ledger-ийн сөрөг мөр, `AdminAction` — `invoice:<orderId>` advisory lock дор; `updateMany where status=open` тул нэг л шийдвэр.
+   QPay дуудлага commit-ийн дараа (`sendRefunds`).
+4. **Хэсэгчилсэн дүнг төлбөрүүдэд хуваарилах:** үлдэгдлийн төлбөрөөс эхэлж, дараа нь урьдчилгаа (Refund бүр нэг Payment-тэй холбоотой).
+5. **Админы хувийн өгөгдөлд хандалт маргаанаар хязгаарлагдана.** `canViewOrderImage` админд зөвхөн маргаантай захиалгад;
+   `/admin/orders/<code>`-ийн чат зөвхөн маргаантайд, харах бүрт `AdminAction(view_order_chat)`.
+6. **Админы бүх зам `requireRole("admin")`** (layout ба хуудас бүр; action бүр).
 
 ## Task List
 Дэлгэрэнгүй: [tasks/todo.md](todo.md)
-- [x] R1: `Review` загвар, `reviews` модуль (бичих/засах, дундаж, нийтийн ба тогоочийн жагсаалт, нуух), мэдэгдэл
-- [x] R2: Захиалагчийн үнэлгээний форм `/orders/<code>`; тогоочийн `/dashboard/reviews`
-- [x] R3: `/b/<slug>`-д дундаж + дэлгэх жагсаалт; админ нуух `/admin/bakeries/<slug>`
-- [x] R4: E2E + `reviews` coverage ≥ 85%
+- [ ] A1: Загварууд (`Dispute`, `RefundStatus.manual`, `Refund.bankRef/disputeId`, `AdminActionType`); маргаантай мөнгө held; хувийн зургийн дүрэм
+- [ ] A2: Маргаан нээх (захиалагч) ба шийдэх (админ) — модуль, мэдэгдэл; захиалгын хуудсанд маргааны хэсэг
+- [ ] A3: `/admin/disputes` (жагсаалт, дэлгэрэнгүй чат/зурагтай, шийдвэр) ба `/admin/refunds` (дахин оролдох, гараар бүртгэх)
+- [ ] A4: `/admin/orders` (хайх, дэлгэрэнгүй); админы цэс
+- [ ] A5: E2E + `platform-admin` coverage ≥ 90%
 
-### Checkpoint: Complete — SPEC-reviews Success Criteria 1–7 хангагдсан (2026-11-23), хэрэглэгч баталсан
+### Checkpoint: Complete — SPEC-platform-admin Success Criteria 1–7, хэрэглэгч батлах
 
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Хувийн мэдээлэл нийтэд гарах (бүтэн нэр, код) | High | Нийтийн query зөвхөн шаардлагатай талбар; E2E: HTML-д бүтэн нэр, код байхгүй |
-| Хуурамч / давхар үнэлгээ | Med | Зөвхөн `handed_over` захиалгын захиалагч; `orderId @unique`; зэрэг тест |
-| Нуусан үнэлгээ дунджид орох | Med | Бүх нийтийн query `hiddenAt: null`; тест |
-| Spam засвар | Low | Rate limit (20/цаг/хэрэглэгч) |
+| Маргаантай мөнгө шилжүүлэгдэх | High | `bakeryBalance`-д `disputed`; `recordPayout` мөн тэр тооцоог ашигладаг; тест |
+| Төлсөнөөс их буцаах / давхар шийдвэр | High | Дүнг серверт тооцох; lock + `updateMany where status=open`; зэрэг тест |
+| Админ хувийн чат/зургийг шалтгаангүй харах | Med | Маргаантай л; харах бүрийг бүртгэх; тест |
+| Гараар бүртгэлийг давхар хийх | Med | `updateMany where status in (failed, manual)`; тест |
