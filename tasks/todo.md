@@ -35,7 +35,7 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
     хуучин `cancel` зөвхөн төлбөрөөс өмнө. `closes` одоо `CLOSED_STATUSES` (handed_over орно). `bakeryBalance(entries, orders, now)` →
     `{ total, payable, held }`: цуцлагдсан захиалга даруй, handed_over 48 цагийн дараа. Хоцорсон төлбөр ledger-т орохгүй (P5).
 
-- [ ] **P3: `PaymentGateway`** — M
+- [x] **P3: `PaymentGateway`** — M
   - Acceptance:
     - Interface: `createInvoice({ref, amount, description, callbackUrl, expiresAt})`, `checkInvoice(id)`, `refund(paymentId)`
     - `memoryGateway`: `markPaid(invoiceId)` тест/dev-д; `qpayGateway`: v2 `auth/token` (кэш, хугацаа дуусахад шинэчлэх),
@@ -43,9 +43,11 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
   - Verify: mock `fetch`-ээр QPay client-ийн хүсэлтийн хэлбэр, токен шинэчлэлт, алдаа; memory gateway unit
   - Files: `src/modules/payments/gateway/{types,memory,qpay}.ts` + тест
   - Deps: P1
+  - Тэмдэглэл (2026-11-22): `cancelInvoice` нэмсэн. QPay-ийн талбарын нэр, `expires_in` (Unix секунд гэж үзсэн, үргэлжлэх хугацааг ч хүлээнэ)
+    нь нийтийн v2 баримт бичигт тулгуурласан таамаг — sandbox түлхүүр ирэхэд гараар шалгана. Production-д memory сонговол `gatewayFor` алдаа өгнө.
 
 ### Checkpoint A: Суурь
-- [ ] Тест, lint, typecheck ногоон; migration цэвэр; QPay client түлхүүргүйгээр (memory) ажиллана
+- [x] Тест, lint, typecheck ногоон; migration цэвэр; QPay client түлхүүргүйгээр (memory) ажиллана (2026-11-22)
 
 ## Phase 2: Мөнгө орох урсгал
 
