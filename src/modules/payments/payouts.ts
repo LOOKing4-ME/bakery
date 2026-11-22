@@ -17,8 +17,15 @@ export type Admin = { id: string; label: string };
 async function balanceOf(bakeryId: string, now: Date, client: DbClient = db): Promise<Balance> {
   const entries = await client.ledgerEntry.findMany({ where: { bakeryId }, select: { orderId: true, type: true, amount: true } });
   const ids = [...new Set(entries.map((e) => e.orderId).filter((id): id is string => id !== null))];
-  const orders = await client.order.findMany({ where: { id: { in: ids } }, select: { id: true, status: true, handedOverAt: true } });
-  return bakeryBalance(entries, new Map<string, OrderState>(orders.map((o) => [o.id, o])), now);
+  const orders = await client.order.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, status: true, handedOverAt: true, dispute: { select: { status: true } } },
+  });
+  return bakeryBalance(
+    entries,
+    new Map<string, OrderState>(orders.map((o) => [o.id, { status: o.status, handedOverAt: o.handedOverAt, disputed: o.dispute?.status === "open" }])),
+    now,
+  );
 }
 
 export interface PayoutRow {

@@ -20,6 +20,8 @@ export interface Entry {
 export interface OrderState {
   status: OrderStatus;
   handedOverAt: Date | null;
+  /** An open dispute (platform-admin) holds the order's money until an admin decides. */
+  disputed?: boolean;
 }
 
 export interface Balance {
@@ -39,7 +41,7 @@ export function bakeryBalance(entries: readonly Entry[], orders: ReadonlyMap<str
   const releasedAt = now.getTime() - PAYOUT_HOLD_HOURS * 3_600_000;
   const released = (orderId: string) => {
     const o = orders.get(orderId);
-    if (!o) return false;
+    if (!o || o.disputed) return false;
     if (o.status === "cancelled") return true;
     return o.status === "handed_over" && o.handedOverAt !== null && o.handedOverAt.getTime() <= releasedAt;
   };

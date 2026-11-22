@@ -3,7 +3,7 @@
 Spec: [SPEC-platform-admin.md](../SPEC-platform-admin.md) · Plan: [plan.md](plan.md)
 Бүх task-д: эхлээд тест (TDD), дуусахад `pnpm lint && pnpm typecheck && pnpm test` ногоон. Шинэ мэдэгдлийн текстийг commit-оос өмнө батлуулна.
 
-- [ ] **A1: Загварууд ба дүрмүүд** — M
+- [x] **A1: Загварууд ба дүрмүүд** — M
   - Acceptance:
     - Migration: `Dispute`, `DisputeStatus`, `RefundStatus.manual`, `Refund.bankRef?`, `Refund.disputeId?`,
       `AdminActionType` += `resolve_dispute`, `retry_refund`, `record_manual_refund`, `view_order_chat`
@@ -11,6 +11,7 @@ Spec: [SPEC-platform-admin.md](../SPEC-platform-admin.md) · Plan: [plan.md](pla
     - `canViewOrderImage`: админд зөвхөн маргаантай захиалгын зураг
   - Verify: payments/custom-order-ын тестүүд ногоон + шинэ тест (held, зургийн хандалт)
   - Deps: —
+  - Тэмдэглэл (2026-11-23): маргааны зураг (`Dispute.imageKeys`) мөн `/orders/media`-аар оролцогч ба админд л харагдана.
 
 - [ ] **A2: Маргаан нээх ба шийдэх** — M
   - Acceptance:

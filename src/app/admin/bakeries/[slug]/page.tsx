@@ -26,6 +26,10 @@ const ACTIONS: Record<AdminActionType, string> = {
   record_payout: "Шилжүүлэг бүртгэсэн",
   hide_review: "Үнэлгээ нуусан",
   unhide_review: "Үнэлгээ харуулсан",
+  resolve_dispute: "Маргаан шийдсэн",
+  retry_refund: "Буцаалтыг дахин оролдсон",
+  record_manual_refund: "Гараар буцаасныг бүртгэсэн",
+  view_order_chat: "Маргаантай захиалгын чатыг харсан",
 };
 
 const KIND = { logo: "Лого", cover: "Нүүр зураг", portfolio: "Портфолио", product: "Бүтээгдэхүүн" } as const;

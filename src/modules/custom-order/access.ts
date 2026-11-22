@@ -46,13 +46,20 @@ export async function loadOrderFor(
   return { as, order };
 }
 
-/** Whether the viewer may see a private order photo (reference or chat): the two participants, or an admin. */
+/** Whether the viewer may see a private order photo (reference, chat or dispute): the two participants, or an admin when disputed. */
 export async function canViewOrderImage(viewer: Viewer | null, key: string): Promise<boolean> {
   if (!viewer || !isImageKey(key)) return false;
   const order = await db.order.findFirst({
-    where: { OR: [{ referenceKeys: { has: key } }, { messages: { some: { imageKeys: { has: key } } } }] },
-    select: { customerId: true, bakeryId: true },
+    where: {
+      OR: [
+        { referenceKeys: { has: key } },
+        { messages: { some: { imageKeys: { has: key } } } },
+        { dispute: { imageKeys: { has: key } } },
+      ],
+    },
+    select: { customerId: true, bakeryId: true, dispute: { select: { id: true } } },
   });
   if (!order) return false;
-  return roleIn(order, viewer) !== null || viewer.roles.includes("admin");
+  // Admins see an order's private photos only once it is disputed (SPEC-platform-admin.md).
+  return roleIn(order, viewer) !== null || (viewer.roles.includes("admin") && order.dispute !== null);
 }

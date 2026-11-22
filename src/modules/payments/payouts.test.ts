@@ -176,3 +176,16 @@ describe("payouts edge cases", () => {
     expect((await payoutQueue(NOW)).map((r) => r.bakeryId)).toEqual([b.bakeryId, a.bakeryId, c.bakeryId]);
   });
 });
+
+describe("disputed orders", () => {
+  it("are not payable while the dispute is open", async () => {
+    const a = await bakery();
+    const o = await handedOver(a.bakeryId, 50000, 72);
+    await db.dispute.create({ data: { orderId: o.id, customerId: o.customerId, reason: "Торт ирээгүй" } });
+    expect((await payoutQueue(NOW))[0]).toMatchObject({ payable: 0, held: 50000 });
+    const who = await admin();
+    expect(await recordPayout(who, a.bakeryId, { amount: "50000", bankRef: "TX-D" }, NOW)).toEqual({ ok: false, error: "MORE_THAN_PAYABLE" });
+    await db.dispute.update({ where: { orderId: o.id }, data: { status: "rejected", resolvedAt: NOW } });
+    expect((await payoutQueue(NOW))[0]).toMatchObject({ payable: 50000, held: 0 });
+  });
+});

@@ -155,17 +155,20 @@ describe("listCustomerOrders", () => {
 describe("canViewOrderImage", () => {
   beforeEach(resetDatabase);
 
-  it("lets the customer, the bakery owner and admins see an order's photos; nobody else", async () => {
+  it("lets the customer and the bakery owner see an order's photos, admins only once it is disputed; nobody else", async () => {
     const shop = await bakery("img-shop");
     const other = await bakery("img-other");
     const { user: customer } = await createUser();
     const { user: stranger } = await createUser();
     const key = "AbCdEfGhIjKlMnOpQrStUv.webp";
-    await order(shop.bakeryId, customer.id, { referenceKeys: [key] });
+    const o = await order(shop.bakeryId, customer.id, { referenceKeys: [key] });
+    const admin = { id: stranger.id, bakeryId: null, roles: ["customer", "admin"] } as Viewer;
 
     expect(await canViewOrderImage(asCustomer(customer.id), key)).toBe(true);
     expect(await canViewOrderImage(shop.viewer, key)).toBe(true);
-    expect(await canViewOrderImage({ id: stranger.id, bakeryId: null, roles: ["customer", "admin"] }, key)).toBe(true);
+    expect(await canViewOrderImage(admin, key)).toBe(false);
+    await db.dispute.create({ data: { orderId: o.id, customerId: customer.id, reason: "Торт ирээгүй" } });
+    expect(await canViewOrderImage(admin, key)).toBe(true);
     expect(await canViewOrderImage(asCustomer(stranger.id), key)).toBe(false);
     expect(await canViewOrderImage(other.viewer, key)).toBe(false);
     expect(await canViewOrderImage(null, key)).toBe(false);
@@ -181,5 +184,22 @@ describe("canViewOrderImage", () => {
     expect(await canViewOrderImage(shop.viewer, key)).toBe(true);
     expect(await canViewOrderImage(asCustomer(customer.id), "NobodysNobodysNobody01.webp")).toBe(false);
     expect(await canViewOrderImage(asCustomer(customer.id), "../../.env")).toBe(false);
+  });
+});
+
+describe("dispute photos", () => {
+  beforeEach(resetDatabase);
+
+  it("are private like the order's: the two participants and admins", async () => {
+    const shop = await bakery("img-dispute");
+    const { user: customer } = await createUser();
+    const { user: stranger } = await createUser();
+    const o = await order(shop.bakeryId, customer.id);
+    const key = "DisputeDisputeDispute1.webp";
+    await db.dispute.create({ data: { orderId: o.id, customerId: customer.id, reason: "Чанар муу", imageKeys: [key] } });
+    expect(await canViewOrderImage(asCustomer(customer.id), key)).toBe(true);
+    expect(await canViewOrderImage(shop.viewer, key)).toBe(true);
+    expect(await canViewOrderImage({ id: stranger.id, bakeryId: null, roles: ["customer", "admin"] }, key)).toBe(true);
+    expect(await canViewOrderImage(asCustomer(stranger.id), key)).toBe(false);
   });
 });

@@ -49,6 +49,14 @@ describe("bakeryBalance", () => {
     expect(bakeryBalance(entries, orders, NOW)).toEqual({ total: 30000, payable: 30000, held: 0 });
   });
 
+  it("holds a disputed order however long ago it was handed over", () => {
+    const entries = [{ orderId: "o1", type: "deposit" as const, amount: 40000 }];
+    const disputed = new Map([["o1", { status: "handed_over" as const, handedOverAt: ago(100), disputed: true }]]);
+    expect(bakeryBalance(entries, disputed, NOW)).toEqual({ total: 40000, payable: 0, held: 40000 });
+    const settled = new Map([["o1", { status: "handed_over" as const, handedOverAt: ago(100), disputed: false }]]);
+    expect(bakeryBalance(entries, settled, NOW)).toEqual({ total: 40000, payable: 40000, held: 0 });
+  });
+
   it("never pays out an order it does not know", () => {
     expect(bakeryBalance([{ orderId: "ghost", type: "deposit", amount: 1000 }], new Map(), NOW)).toEqual({ total: 1000, payable: 0, held: 1000 });
   });
