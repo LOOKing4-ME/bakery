@@ -38,6 +38,7 @@ model User {
   orderMessages OrderMessage[]
   orderReads    OrderRead[]
   payouts       Payout[] // as the admin who recorded them
+  notifications Notification[]
   // CHECK ("email" IS NOT NULL OR "phone" IS NOT NULL) is added in the migration SQL.
 }
 
@@ -533,4 +534,20 @@ model LedgerEntry {
 
   @@index([bakeryId, at])
   @@index([orderId])
+}
+
+// ---------------------------------------------------------------- notifications
+
+/// An in-app notice (SPEC-notifications.md). Replaces every SMS except OTP. Never edited except readAt.
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String // ≤ 300 characters
+  href      String // a path on this site, e.g. /orders/K7Q2-M9XD
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
 }

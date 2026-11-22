@@ -3,7 +3,7 @@
 Spec: [SPEC-notifications.md](../../SPEC-notifications.md) · Plan: [plan.md](plan.md)
 Бүх task-д: эхлээд тест (TDD), дуусахад `pnpm lint && pnpm typecheck && pnpm test` ногоон.
 
-- [ ] **N1: Загвар ба модуль** — M
+- [x] **N1: Загвар ба модуль** — M
   - Acceptance:
     - Migration: `Notification { id, userId, text, href, readAt?, createdAt }`, индекс `(userId, createdAt)`, `(userId, readAt)`
     - `notifyUser(userId, text, href)`, `notifyBakeryOwner(bakeryId, text, href)`, `notifyBakeryOpened`, `notifyBakerySuspended`
