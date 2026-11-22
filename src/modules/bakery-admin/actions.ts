@@ -40,7 +40,7 @@ export async function approveAction(_prev: AdminState, form: FormData): Promise<
   if (Number.isNaN(version.getTime())) return { error: MESSAGES.CHANGED_SINCE_REVIEW };
   const r = await adminApprove(admin, slug, version);
   if (!r.ok) return { error: MESSAGES[r.error] };
-  return done(slug, r.value.opened ? "Батлагдлаа. Эзэнд SMS илгээлээ." : "Данс баталгаажлаа.");
+  return done(slug, r.value.opened ? "Батлагдлаа. Эзэнд мэдэгдэл илгээлээ." : "Данс баталгаажлаа.");
 }
 
 export async function suspendAction(_prev: AdminState, form: FormData): Promise<AdminState> {
@@ -48,7 +48,7 @@ export async function suspendAction(_prev: AdminState, form: FormData): Promise<
   const slug = text(form, "slug");
   const r = await adminSuspend(admin, slug, text(form, "reason"));
   if (!r.ok) return { error: MESSAGES[r.error] };
-  return done(slug, "Түр хаагдлаа. Эзэнд SMS илгээлээ.");
+  return done(slug, "Түр хаагдлаа. Эзэнд мэдэгдэл илгээлээ.");
 }
 
 export async function unsuspendAction(_prev: AdminState, form: FormData): Promise<AdminState> {
@@ -56,7 +56,7 @@ export async function unsuspendAction(_prev: AdminState, form: FormData): Promis
   const slug = text(form, "slug");
   const r = await adminUnsuspend(admin, slug);
   if (!r.ok) return { error: MESSAGES[r.error] };
-  return done(slug, r.value.status === "approved" ? "Дахин нээгдлээ. Эзэнд SMS илгээлээ." : "Шалгах дараалалд буцлаа.");
+  return done(slug, r.value.status === "approved" ? "Дахин нээгдлээ. Эзэнд мэдэгдэл илгээлээ." : "Шалгах дараалалд буцлаа.");
 }
 
 export async function setImageHiddenAction(_prev: AdminState, form: FormData): Promise<AdminState> {

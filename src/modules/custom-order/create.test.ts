@@ -2,7 +2,7 @@ import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { imageStore } from "@/lib/images/store";
-import { memorySms } from "@/lib/sms";
+import { clearNotices, notices } from "../../../test/notices";
 import { resetDatabase } from "../../../test/db";
 import { createUser } from "../../../test/factories";
 import { openBakery } from "../identity/bakery";
@@ -61,7 +61,7 @@ const request = (s: { sizeId: string; optionIds: string[] }, extra: Record<strin
 describe("createCustomOrder", () => {
   beforeEach(async () => {
     await resetDatabase();
-    memorySms.clear();
+    await clearNotices();
   });
 
   it("stores a request with the server's price, never the client's, and tells the тогооч", async () => {
@@ -103,7 +103,7 @@ describe("createCustomOrder", () => {
     expect(await imageStore("private").read(order.referenceKeys[0])).not.toBeNull();
     expect(await imageStore("public").read(order.referenceKeys[0])).toBeNull();
 
-    expect(memorySms.sent).toEqual([{ to: "+97699110000", text: expect.stringContaining(r.value.code) }]);
+    expect((await notices())).toEqual([{ to: "+97699110000", text: expect.stringContaining(r.value.code), href: expect.stringMatching(/^\/dashboard\/orders\/[2-9A-Z]{4}-[2-9A-Z]{4}$/) }]);
   });
 
   it("keeps no address or fee for pickup and allows an empty event type and note", async () => {
@@ -215,10 +215,10 @@ describe("createCustomOrder", () => {
     expect((await createCustomOrder(other.id, "co-shop", request(s), [], NOW)).ok).toBe(true);
   });
 
-  it("keeps the order when the SMS fails", async () => {
+  it("keeps the order when the notification cannot be written", async () => {
     const s = await shop();
     const c = await customer();
-    const spy = vi.spyOn(memorySms, "send").mockRejectedValueOnce(new Error("gateway down"));
+    const spy = vi.spyOn(db.notification, "create").mockRejectedValueOnce(new Error("db down"));
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const r = await createCustomOrder(c.id, "co-shop", request(s), [], NOW);
     expect(r.ok).toBe(true);

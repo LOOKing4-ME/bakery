@@ -20,7 +20,7 @@ OTP-оос бусад бүх SMS-ийг аппын мэдэгдэл болгон
 ## Task List
 Дэлгэрэнгүй: [todo.md](todo.md)
 - [x] N1: `Notification` загвар, `notifications` модуль (notify, жагсаалт, тоо, уншсан болгох, `href` шалгалт)
-- [ ] N2: Бүх илгээгчийг шилжүүлэх (custom-order, payments, bakery-admin), SMS зөвхөн OTP; unit тестүүдийг шинэчлэх
+- [x] N2: Бүх илгээгчийг шилжүүлэх (custom-order, payments, bakery-admin), SMS зөвхөн OTP; unit тестүүдийг шинэчлэх
 - [ ] N3: Доод цэс (Нүүр · Мэдэгдэл · Захиалга · Профайл), `/notifications`, `/notifications/<id>`
 - [ ] N4: E2E (helper, хуучин SMS шалгалтуудыг солих, шинэ spec), coverage ≥ 85%
 

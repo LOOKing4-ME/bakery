@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { formatMnt } from "@/lib/money";
 import { type Result, err, ok } from "@/lib/result";
 // Plain-module imports (not the barrels): this file also runs in tests, outside Next.
-import { notifyUser } from "@/modules/identity/notices";
+import { notifyUser } from "@/modules/notifications/notify";
 import { getFulfillment } from "@/modules/storefront/fulfillment";
 import { type Viewer, loadOrderFor } from "./access";
 import { unreadByOrder } from "./chat";
@@ -154,6 +154,7 @@ export async function sendQuote(
   await notifyUser(
     order.customerId,
     `${order.bakery.name}: ${order.code} захиалгын ${again}үнийн санал ${formatMnt(total)}, урьдчилгаа ${formatMnt(deposit)}. Захиалгаа нээж зөвшөөрнө үү.`,
+    `/orders/${order.code}`,
   );
   return ok({ quoteId });
 }
@@ -186,6 +187,6 @@ export async function declineOrder(
   });
   if (!changed) return err("CONFLICT");
 
-  await notifyUser(order.customerId, `${order.bakery.name}: ${order.code} захиалгаас татгалзлаа. Шалтгаан: ${reason}`);
+  await notifyUser(order.customerId, `${order.bakery.name}: ${order.code} захиалгаас татгалзлаа. Шалтгаан: ${reason}`, `/orders/${order.code}`);
   return ok(null);
 }

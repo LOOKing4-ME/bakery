@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
-import { memorySms } from "@/lib/sms";
+import { clearNotices, notices } from "../../../test/notices";
 import { resetDatabase } from "../../../test/db";
 import { createUser } from "../../../test/factories";
 import { openBakery } from "../identity/bakery";
@@ -52,7 +52,7 @@ async function order(bakeryId: string, customerId: string, data: Record<string, 
 
 beforeEach(async () => {
   await resetDatabase();
-  memorySms.clear();
+  await clearNotices();
 });
 
 describe("sendQuote", () => {
@@ -69,8 +69,8 @@ describe("sendQuote", () => {
     // 90,000 × 60% = 54,000; the fee is the order's snapshot, not today's setting.
     expect(saved.currentQuote).toMatchObject({ cakePrice: 80000, deliveryFee: 10000, total: 90000, depositPercent: 60, deposit: 54000 });
     expect(saved.events).toMatchObject([{ from: "requested", to: "quoted", actorId: s.owner.id, at: NOW }]);
-    expect(memorySms.sent).toEqual([{ to: c.user.phone, text: expect.stringContaining(o.code) }]);
-    expect(memorySms.sent[0].text).toContain("90,000₮");
+    expect((await notices())).toEqual([{ to: c.user.phone, text: expect.stringContaining(o.code), href: expect.stringMatching(/^\/orders\/[2-9A-Z]{4}-[2-9A-Z]{4}$/) }]);
+    expect((await notices())[0].text).toContain("90,000₮");
   });
 
   it("needs a note when the price differs from the estimate, and rounds the deposit up", async () => {
@@ -121,7 +121,7 @@ describe("sendQuote", () => {
       ["requested", "quoted"],
       ["quoted", "quoted"],
     ]);
-    expect(memorySms.sent).toHaveLength(2);
+    expect((await notices())).toHaveLength(2);
   });
 
   it("is NOT_FOUND for anyone but the bakery owner — the customer and other тогоочид included", async () => {
@@ -149,7 +149,7 @@ describe("sendQuote", () => {
     for (const o of cases) {
       expect(await sendQuote(s.viewer, o.code, { cakePrice: "80000", note: "" }, NOW)).toEqual({ ok: false, error: "INVALID_TRANSITION" });
     }
-    expect(memorySms.sent).toHaveLength(0);
+    expect((await notices())).toHaveLength(0);
   });
 
   it("loses cleanly to a change made in between (e.g. the customer accepting the old quote)", async () => {
@@ -169,7 +169,7 @@ describe("sendQuote", () => {
 });
 
 describe("declineOrder", () => {
-  it("closes a request with a reason the customer gets by SMS", async () => {
+  it("closes a request with a reason the customer is notified of", async () => {
     const s = await shop("bk-decline");
     const c = await customer();
     const o = await order(s.bakeryId, c.user.id);
@@ -179,7 +179,7 @@ describe("declineOrder", () => {
     const saved = await db.order.findUniqueOrThrow({ where: { id: o.id }, include: { events: true } });
     expect(saved).toMatchObject({ status: "declined", closedAt: NOW, closedReason: "Тэр өдөр захиалга дүүрсэн" });
     expect(saved.events).toMatchObject([{ from: "requested", to: "declined", actorId: s.owner.id, reason: "Тэр өдөр захиалга дүүрсэн" }]);
-    expect(memorySms.sent).toEqual([{ to: c.user.phone, text: expect.stringContaining("Тэр өдөр захиалга дүүрсэн") }]);
+    expect((await notices())).toEqual([{ to: c.user.phone, text: expect.stringContaining("Тэр өдөр захиалга дүүрсэн"), href: expect.stringMatching(/^\/orders\/[2-9A-Z]{4}-[2-9A-Z]{4}$/) }]);
   });
 
   it("needs a 5–500 character reason and an open, not yet accepted order", async () => {

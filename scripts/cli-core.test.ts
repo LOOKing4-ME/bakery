@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
-import { memorySms } from "@/lib/sms";
+import { notices } from "../test/notices";
 import { openBakery } from "@/modules/identity/bakery";
 import { saveBakeryProfile } from "@/modules/identity/bakery-profile";
 import { resetDatabase } from "../test/db";
@@ -73,8 +73,8 @@ describe("admin CLI", () => {
       bankVerified: true,
     });
     // The owner is told the shop is open.
-    expect(memorySms.sent.at(-1)?.text).toContain("нээгдлээ");
-    expect(yes.lines).toContain("Эзэнд SMS илгээлээ.");
+    expect((await notices()).at(-1)?.text).toContain("нээгдлээ");
+    expect(yes.lines).toContain("Эзэнд мэдэгдэл илгээлээ.");
   });
 
   it("--yes skips the question", async () => {

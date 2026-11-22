@@ -4,12 +4,12 @@ import type { DbClient } from "@/lib/db-client";
 import { type Result, err, ok } from "@/lib/result";
 // Plain-module imports (not the barrels): this file also runs in tests and the CLI, outside Next.
 import { type ApproveError, approveBakery, reviewBakery } from "@/modules/identity/approve";
-import { notifyBakeryOpened, notifyBakerySuspended } from "@/modules/identity/notices";
+import { notifyBakeryOpened, notifyBakerySuspended } from "@/modules/notifications/notify";
 import { type SuspendError, suspendBakery, unsuspendBakery } from "@/modules/identity/suspension";
 import { setImageHidden } from "@/modules/storefront/moderation";
 
 // Every admin decision runs in one transaction with its audit row: both are written or neither is.
-// Owner SMS goes out only after the transaction has committed.
+// The owner's notification is written only after the transaction has committed.
 
 export type Admin = { id: string; label: string };
 

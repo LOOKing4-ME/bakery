@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
-import { memorySms } from "@/lib/sms";
+import { clearNotices, notices } from "../../../test/notices";
 import { resetDatabase } from "../../../test/db";
 import { createUser } from "../../../test/factories";
 import type { Viewer } from "../custom-order/access";
@@ -46,7 +46,7 @@ async function setup(status: "awaiting_deposit" | "quoted" | "awaiting_balance" 
 beforeEach(async () => {
   await resetDatabase();
   memoryGateway.clear();
-  memorySms.clear();
+  await clearNotices();
 });
 
 describe("openInvoice", () => {
@@ -60,7 +60,7 @@ describe("openInvoice", () => {
     // The gateway gets our invoice id as the reference and in the callback URL.
     const check = await memoryGateway.checkInvoice(row.qpayInvoiceId);
     expect(check.ok).toBe(true);
-    expect(memorySms.sent).toEqual([]);
+    expect((await notices())).toEqual([]);
   });
 
   it("gives back the same open invoice on a second click, and on many at once", async () => {

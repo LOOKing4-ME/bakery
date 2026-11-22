@@ -14,7 +14,7 @@ Spec: [SPEC-notifications.md](../../SPEC-notifications.md) · Plan: [plan.md](pl
   - Files: `prisma/schema.prisma`, `src/modules/notifications/{notify,inbox,href,index}.ts` + тест
   - Deps: —
 
-- [ ] **N2: Илгээгчдийг шилжүүлэх** — M
+- [x] **N2: Илгээгчдийг шилжүүлэх** — M
   - Acceptance:
     - custom-order (create, baker, customer, products), payments (confirm), bakery-admin (decisions) → `notifications`, зөв `href`
     - `identity/notices.ts` устна; `smsSender` зөвхөн `identity/otp.ts`-д (тест)
@@ -22,6 +22,8 @@ Spec: [SPEC-notifications.md](../../SPEC-notifications.md) · Plan: [plan.md](pl
   - Verify: `pnpm test` ногоон; OTP тестүүд өөрчлөгдөөгүй
   - Files: дээрх модулиуд + тестүүд
   - Deps: N1
+  - Тэмдэглэл (2026-11-22): `test/notices.ts` helper (`notices()`, `clearNotices()`); `src/lib/sms-usage.test.ts` — `smsSender` зөвхөн `otp.ts`-д.
+    UI-ийн "SMS очно/илгээлээ" бичвэрүүд "мэдэгдэл" болсон. E2E-ийн OTP-оос бусад SMS шалгалтууд N4 хүртэл унана.
 
 - [ ] **N3: Доод цэс ба хуудсууд** — M
   - Acceptance:

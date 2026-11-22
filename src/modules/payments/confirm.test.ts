@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
-import { memorySms } from "@/lib/sms";
+import { clearNotices, notices } from "../../../test/notices";
 import { resetDatabase } from "../../../test/db";
 import { createUser } from "../../../test/factories";
 import type { Viewer } from "../custom-order/access";
@@ -48,7 +48,7 @@ const load = (id: string) => db.order.findUniqueOrThrow({ where: { id }, include
 beforeEach(async () => {
   await resetDatabase();
   memoryGateway.clear();
-  memorySms.clear();
+  await clearNotices();
 });
 
 describe("confirmInvoice", () => {
@@ -59,7 +59,7 @@ describe("confirmInvoice", () => {
     expect(await db.payment.count()).toBe(0);
   });
 
-  it("records a paid deposit: payment, ledger, in_progress, one event, SMS to both", async () => {
+  it("records a paid deposit: payment, ledger, in_progress, one event, a notification to both", async () => {
     const s = await setup();
     const paidAt = new Date(NOW.getTime() + 5 * MIN);
     memoryGateway.markPaid(s.invoice.qpayInvoiceId, paidAt);
@@ -71,8 +71,8 @@ describe("confirmInvoice", () => {
     expect(await db.invoice.findUniqueOrThrow({ where: { id: s.invoice.id } })).toMatchObject({ status: "paid" });
     expect(await db.payment.findFirstOrThrow()).toMatchObject({ invoiceId: s.invoice.id, amount: 40000, paidAt, late: false });
     expect(await db.ledgerEntry.findFirstOrThrow()).toMatchObject({ bakeryId: s.order.bakeryId, orderId: s.order.id, type: "deposit", amount: 40000 });
-    expect(memorySms.sent.map((m) => m.to).sort()).toEqual([s.customer.phone, s.owner.phone].sort());
-    expect(memorySms.sent.every((m) => m.text.includes(s.order.code) && m.text.includes("40,000₮"))).toBe(true);
+    expect((await notices()).map((m) => m.to).sort()).toEqual([s.customer.phone, s.owner.phone].sort());
+    expect((await notices()).every((m) => m.text.includes(s.order.code) && m.text.includes("40,000₮"))).toBe(true);
   });
 
   it("records it once however often the callback and the check button arrive", async () => {
@@ -85,7 +85,7 @@ describe("confirmInvoice", () => {
     expect(await db.payment.count()).toBe(1);
     expect(await db.ledgerEntry.count()).toBe(1);
     expect(await db.orderEvent.count({ where: { to: "in_progress" } })).toBe(1);
-    expect(memorySms.sent).toHaveLength(2);
+    expect((await notices())).toHaveLength(2);
   });
 
   it("refuses an amount that is not the invoice's, and records nothing", async () => {
@@ -115,7 +115,7 @@ describe("confirmInvoice", () => {
     expect(payment.refunds).toEqual([expect.objectContaining({ amount: 40000, status: "done" })]);
     expect(memoryGateway.refunded).toEqual([payment.qpayPaymentId]);
     expect(await db.ledgerEntry.count()).toBe(0);
-    expect(memorySms.sent).toEqual([{ to: s.customer.phone, text: expect.stringContaining("буцаана") }]);
+    expect((await notices())).toEqual([{ to: s.customer.phone, text: expect.stringContaining("буцаана"), href: expect.stringMatching(/^\/orders\/[2-9A-Z]{4}-[2-9A-Z]{4}$/) }]);
   });
 
   it("treats a payment after the customer cancelled as late too, and marks a failed refund for an admin", async () => {
@@ -134,6 +134,6 @@ describe("confirmInvoice", () => {
     expect(await confirmInvoice(s.invoice.id, NOW)).toEqual({ ok: true, value: { outcome: "recorded" } });
     expect((await load(s.order.id)).status).toBe("ready");
     expect(await db.ledgerEntry.findFirstOrThrow()).toMatchObject({ type: "balance", amount: 40000 });
-    expect(memorySms.sent).toHaveLength(2);
+    expect((await notices())).toHaveLength(2);
   });
 });

@@ -1,11 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
-import { memorySms } from "@/lib/sms";
 import { resetDatabase } from "../../../test/db";
 import { createUser } from "../../../test/factories";
 import { openBakery } from "./bakery";
 import { saveBakeryProfile } from "./bakery-profile";
-import { notifyBakeryOpened, notifyBakerySuspended } from "./notices";
 import { suspendBakery, unsuspendBakery } from "./suspension";
 
 const profile = {
@@ -89,33 +87,3 @@ describe("unsuspendBakery", () => {
   });
 });
 
-describe("owner notices", () => {
-  beforeEach(async () => {
-    await resetDatabase();
-    memorySms.clear();
-  });
-
-  it("texts the owner's verified phone (not the shop contact number)", async () => {
-    const id = await bakery("approved");
-    expect(await notifyBakeryOpened(id)).toBe(true);
-    expect(await notifyBakerySuspended(id, "Зохисгүй зураг")).toBe(true);
-    expect(memorySms.sent.map((m) => m.to)).toEqual(["+97699112200", "+97699112200"]);
-    expect(memorySms.sent[0].text).toContain("нээгдлээ");
-    expect(memorySms.sent[1].text).toContain("Шалтгаан: Зохисгүй зураг");
-  });
-
-  it("skips owners without a phone and survives a failing SMS provider", async () => {
-    const id = await bakery("approved");
-    const sms = await import("@/lib/sms");
-    const spy = vi.spyOn(sms.memorySms, "send").mockRejectedValueOnce(new Error("provider down"));
-    const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(await notifyBakeryOpened(id)).toBe(false);
-    expect(log).toHaveBeenCalled();
-    spy.mockRestore();
-    log.mockRestore();
-
-    await db.user.updateMany({ data: { phone: null, email: "owner@example.mn" } });
-    expect(await notifyBakeryOpened(id)).toBe(false);
-    expect(await notifyBakeryOpened("missing")).toBe(false);
-  });
-});

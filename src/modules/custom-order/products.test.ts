@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
-import { memorySms } from "@/lib/sms";
+import { clearNotices, notices } from "../../../test/notices";
 import { resetDatabase } from "../../../test/db";
 import { createUser } from "../../../test/factories";
 import { openBakery } from "../identity/bakery";
@@ -62,11 +62,11 @@ async function placed(s: Shop, extra: Record<string, unknown> = {}) {
 
 beforeEach(async () => {
   await resetDatabase();
-  memorySms.clear();
+  await clearNotices();
 });
 
 describe("createProductOrder", () => {
-  it("stores a snapshot of each line at the bakery's prices and texts the тогооч", async () => {
+  it("stores a snapshot of each line at the bakery's prices and notifies the тогооч", async () => {
     const s = await shop();
     const code = await placed(s, { fulfillment: "delivery", district: "bayanzurkh", address: "13-р хороолол" });
     const saved = await db.order.findUniqueOrThrow({ where: { code }, include: { items: { orderBy: { unitPrice: "asc" } }, events: true } });
@@ -76,7 +76,7 @@ describe("createProductOrder", () => {
       { productId: s.pie.id, name: "Алимны бялуу", unitPrice: 35000, qty: 1 },
     ]);
     expect(saved.events).toMatchObject([{ from: null, to: "requested", actorId: s.customer.id }]);
-    expect(memorySms.sent).toEqual([{ to: s.owner.phone, text: expect.stringContaining(`${code}: бэлэн бүтээгдэхүүн 7 ш`) }]);
+    expect((await notices())).toEqual([{ to: s.owner.phone, text: expect.stringContaining(`${code}: бэлэн бүтээгдэхүүн 7 ш`), href: expect.stringMatching(/^\/dashboard\/orders\/[2-9A-Z]{4}-[2-9A-Z]{4}$/) }]);
 
     // Later price changes do not touch the order.
     await updateProduct(s.bakeryId, s.eclair.id, { name: "Эклер (шинэ)", price: 6000, leadDays: 0 });
@@ -137,10 +137,10 @@ describe("createProductOrder", () => {
 });
 
 describe("acceptProducts", () => {
-  it("goes straight to awaiting deposit with the amounts kept as a quote; SMS to both", async () => {
+  it("goes straight to awaiting deposit with the amounts kept as a quote; a notification to both", async () => {
     const s = await shop();
     const code = await placed(s, { fulfillment: "delivery", district: "bayanzurkh", address: "13-р хороолол" });
-    memorySms.clear();
+    await clearNotices();
 
     const r = await acceptProducts(s.baker, code, NOW);
     expect(r).toEqual({ ok: true, value: { depositDueAt: new Date(NOW.getTime() + 24 * HOUR) } });
@@ -149,8 +149,8 @@ describe("acceptProducts", () => {
     // 6 × 4,000 + 35,000 = 59,000; + 10,000 delivery = 69,000; 50% → 34,500.
     expect(saved.currentQuote).toMatchObject({ cakePrice: 59000, deliveryFee: 10000, total: 69000, depositPercent: 50, deposit: 34500 });
     expect(saved.events.at(-1)).toMatchObject({ from: "requested", to: "awaiting_deposit", actorId: s.owner.id });
-    expect(memorySms.sent.map((m) => m.to).sort()).toEqual([s.customer.phone, s.owner.phone].sort());
-    expect(memorySms.sent.find((m) => m.to === s.customer.phone)?.text).toContain("34,500₮-ийг 11/19 10:00-аас өмнө");
+    expect((await notices()).map((m) => m.to).sort()).toEqual([s.customer.phone, s.owner.phone].sort());
+    expect((await notices()).find((m) => m.to === s.customer.phone)?.text).toContain("34,500₮-ийг 11/19 10:00-аас өмнө");
   });
 
   it("is NOT_FOUND for the customer and strangers, and only works once on a requested order", async () => {

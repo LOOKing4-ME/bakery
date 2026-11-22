@@ -3,7 +3,7 @@ import { formatMnt } from "@/lib/money";
 import { type Result, err, ok } from "@/lib/result";
 import { ubMonthDayTime } from "@/lib/ub-time";
 // Plain-module imports (not the barrels): this file also runs in tests, outside Next.
-import { notifyBakeryOwner, notifyUser } from "@/modules/identity/notices";
+import { notifyBakeryOwner, notifyUser } from "@/modules/notifications/notify";
 import { type Viewer, loadOrderFor } from "./access";
 import { transition } from "./state";
 
@@ -52,8 +52,9 @@ export async function acceptQuote(
   await notifyUser(
     order.customerId,
     `${order.bakery.name}: ${order.code} захиалгын саналыг зөвшөөрлөө. Урьдчилгаа ${deposit}-ийг ${ubMonthDayTime(depositDueAt)}-аас өмнө төлнө үү.`,
+    `/orders/${order.code}`,
   );
-  await notifyBakeryOwner(order.bakeryId, `${order.code} захиалгын саналыг захиалагч зөвшөөрлөө. Урьдчилгаа ${deposit} хүлээж байна.`);
+  await notifyBakeryOwner(order.bakeryId, `${order.code} захиалгын саналыг захиалагч зөвшөөрлөө. Урьдчилгаа ${deposit} хүлээж байна.`, `/dashboard/orders/${order.code}`);
   return ok({ depositDueAt });
 }
 
@@ -75,6 +76,6 @@ export async function cancelOrder(viewer: Viewer, code: string, now: Date = new 
   });
   if (!changed) return err("CONFLICT");
 
-  await notifyBakeryOwner(order.bakeryId, `${order.code} захиалгыг захиалагч цуцаллаа.`);
+  await notifyBakeryOwner(order.bakeryId, `${order.code} захиалгыг захиалагч цуцаллаа.`, `/dashboard/orders/${order.code}`);
   return ok(null);
 }

@@ -17,7 +17,7 @@ const messageInput = z.object({ body: z.string().trim().max(CHAT_LIMITS.body).de
 /**
  * A message from one of the order's two participants: text (≤ 1000) and/or photos (≤ 3, private store).
  * Writable while the order is open and for 7 days after it closes. Messages are never edited or deleted,
- * and no SMS goes out for them (unread counts only). The sender has read their own message.
+ * and no notification goes out for them (unread counts only). The sender has read their own message.
  */
 export async function postMessage(
   viewer: Viewer,

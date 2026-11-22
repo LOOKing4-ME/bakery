@@ -5,7 +5,7 @@ import { type Result, err, ok } from "@/lib/result";
 // Plain-module imports (not the barrels): this file also runs in tests, outside Next.
 import { expireIfDue } from "../custom-order/expiry";
 import { transition } from "../custom-order/state";
-import { notifyBakeryOwner, notifyUser } from "../identity/notices";
+import { notifyBakeryOwner, notifyUser } from "../notifications/notify";
 import { type GatewayError, type GatewayPayment, type PaymentGateway, paymentGateway } from "./gateway";
 import { signed } from "./ledger";
 
@@ -97,15 +97,15 @@ export async function sendRefunds(refundIds: string[], gateway: PaymentGateway):
 async function notify(order: { code: string; customerId: string; bakeryId: string }, purpose: PaymentPurpose, amount: number, outcome: ConfirmOutcome) {
   const sum = formatMnt(amount);
   if (outcome === "late") {
-    await notifyUser(order.customerId, `${order.code}: таны ${sum} төлбөр захиалга хаагдсаны дараа орсон тул буцаана.`);
+    await notifyUser(order.customerId, `${order.code}: таны ${sum} төлбөр захиалга хаагдсаны дараа орсон тул буцаана.`, `/orders/${order.code}`);
     return;
   }
   const bakery = await db.bakery.findUnique({ where: { id: order.bakeryId }, select: { name: true } });
   if (purpose === "deposit") {
-    await notifyUser(order.customerId, `${bakery?.name ?? "Бэйкери"}: ${order.code} захиалгын урьдчилгаа ${sum} төлөгдлөө. Тогооч хийж эхэлнэ.`);
-    await notifyBakeryOwner(order.bakeryId, `${order.code} захиалгын урьдчилгаа ${sum} орлоо. Захиалгыг хийж эхэлнэ үү.`);
+    await notifyUser(order.customerId, `${bakery?.name ?? "Бэйкери"}: ${order.code} захиалгын урьдчилгаа ${sum} төлөгдлөө. Тогооч хийж эхэлнэ.`, `/orders/${order.code}`);
+    await notifyBakeryOwner(order.bakeryId, `${order.code} захиалгын урьдчилгаа ${sum} орлоо. Захиалгыг хийж эхэлнэ үү.`, `/dashboard/orders/${order.code}`);
   } else {
-    await notifyUser(order.customerId, `${bakery?.name ?? "Бэйкери"}: ${order.code} захиалгын үлдэгдэл ${sum} төлөгдлөө. Захиалга бэлэн.`);
-    await notifyBakeryOwner(order.bakeryId, `${order.code} захиалгын үлдэгдэл ${sum} орлоо. Хүлээлгэж өгөх боломжтой.`);
+    await notifyUser(order.customerId, `${bakery?.name ?? "Бэйкери"}: ${order.code} захиалгын үлдэгдэл ${sum} төлөгдлөө. Захиалга бэлэн.`, `/orders/${order.code}`);
+    await notifyBakeryOwner(order.bakeryId, `${order.code} захиалгын үлдэгдэл ${sum} орлоо. Хүлээлгэж өгөх боломжтой.`, `/dashboard/orders/${order.code}`);
   }
 }

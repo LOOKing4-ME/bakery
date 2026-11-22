@@ -3,7 +3,7 @@
 import { setAdmin } from "@/modules/identity/admin-seed";
 import { approveBakery, type BakeryReview, reviewBakery } from "@/modules/identity/approve";
 import { BANKS, type BankCode } from "@/modules/identity/legal";
-import { notifyBakeryOpened } from "@/modules/identity/notices";
+import { notifyBakeryOpened } from "@/modules/notifications/notify";
 
 export type CliIO = {
   print: (line: string) => void;
@@ -99,6 +99,6 @@ export async function runCli(args: string[], io: CliIO): Promise<number> {
     return 1;
   }
   io.print("Батлагдлаа: дэлгүүр нээлттэй, данс баталгаажсан.");
-  if (result.value.opened && (await notifyBakeryOpened(result.value.bakeryId))) io.print("Эзэнд SMS илгээлээ.");
+  if (result.value.opened && (await notifyBakeryOpened(result.value.bakeryId))) io.print("Эзэнд мэдэгдэл илгээлээ.");
   return 0;
 }

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
-import { memorySms } from "@/lib/sms";
+import { clearNotices, notices } from "../../../test/notices";
 import { resetDatabase } from "../../../test/db";
 import { createUser } from "../../../test/factories";
 import { reviewBakery } from "../identity/approve";
@@ -35,29 +35,29 @@ const version = async (slug: string) => {
 
 beforeEach(async () => {
   await resetDatabase();
-  memorySms.clear();
+  await clearNotices();
   const { user } = await createUser({ email: "admin@example.mn", phone: null, name: "Админ Туяа" });
   await db.user.update({ where: { id: user.id }, data: { isAdmin: true } });
   admin = { id: user.id, label: "Админ Туяа" };
 });
 
 describe("admin decisions", () => {
-  it("approve: opens the shop, logs it, texts the owner", async () => {
+  it("approve: opens the shop, logs it, notifies the owner", async () => {
     const { id } = await pendingBakery();
     expect(await adminApprove(admin, "adm-shop", await version("adm-shop"))).toEqual({ ok: true, value: { opened: true } });
     expect((await db.bakery.findUniqueOrThrow({ where: { id } })).status).toBe("approved");
     expect((await listActions(id)).map((a) => [a.action, a.adminLabel])).toEqual([["approve", "Админ Туяа"]]);
-    expect(memorySms.sent).toEqual([expect.objectContaining({ to: "+97699110000", text: expect.stringContaining("нээгдлээ") })]);
+    expect((await notices())).toEqual([expect.objectContaining({ to: "+97699110000", text: expect.stringContaining("нээгдлээ") })]);
   });
 
-  it("re-verifying bank details is logged as such, without an SMS", async () => {
+  it("re-verifying bank details is logged as such, without a notification", async () => {
     const { id, owner } = await pendingBakery();
     await adminApprove(admin, "adm-shop", await version("adm-shop"));
     await saveBakeryProfile(owner.id, { ...profile, accountNumber: "9988776655" });
-    memorySms.clear();
+    await clearNotices();
     expect(await adminApprove(admin, "adm-shop", await version("adm-shop"))).toEqual({ ok: true, value: { opened: false } });
     expect((await listActions(id)).map((a) => a.action)).toEqual(["reverify_bank", "approve"]);
-    expect(memorySms.sent).toEqual([]);
+    expect((await notices())).toEqual([]);
   });
 
   it("a refused decision writes no audit row and sends nothing", async () => {
@@ -68,7 +68,7 @@ describe("admin decisions", () => {
     expect(await adminApprove(admin, "adm-shop", stale)).toEqual({ ok: false, error: "CHANGED_SINCE_REVIEW" });
     expect(await adminSuspend(admin, "adm-shop", "x")).toEqual({ ok: false, error: "INVALID_REASON" });
     expect(await listActions(id)).toEqual([]);
-    expect(memorySms.sent).toEqual([]);
+    expect((await notices())).toEqual([]);
   });
 
   it("if the audit row cannot be written, the decision is rolled back", async () => {
@@ -76,18 +76,18 @@ describe("admin decisions", () => {
     const ghost = { id: "no-such-admin", label: "?" };
     await expect(adminSuspend(ghost, "adm-shop", "Шалтгаан байна")).rejects.toThrow();
     expect((await db.bakery.findUniqueOrThrow({ where: { id } })).status).toBe("pending");
-    expect(memorySms.sent).toEqual([]);
+    expect((await notices())).toEqual([]);
   });
 
-  it("suspend and unsuspend: reason logged, owner texted both times", async () => {
+  it("suspend and unsuspend: reason logged, owner notified both times", async () => {
     const { id } = await pendingBakery();
     await adminApprove(admin, "adm-shop", await version("adm-shop"));
-    memorySms.clear();
+    await clearNotices();
 
     expect(await adminSuspend(admin, "adm-shop", "Зохисгүй зураг")).toEqual({ ok: true, value: undefined });
-    expect(memorySms.sent[0].text).toContain("Шалтгаан: Зохисгүй зураг");
+    expect((await notices())[0].text).toContain("Шалтгаан: Зохисгүй зураг");
     expect(await adminUnsuspend(admin, "adm-shop")).toEqual({ ok: true, value: { status: "approved" } });
-    expect(memorySms.sent[1].text).toContain("нээгдлээ");
+    expect((await notices())[1].text).toContain("нээгдлээ");
 
     const actions = await listActions(id);
     expect(actions.map((a) => [a.action, a.reason])).toEqual([

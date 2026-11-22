@@ -164,7 +164,7 @@ export function DepositDue({ dueAt, deposit, audience, now = new Date() }: { due
         Үлдсэн хугацаа: <span data-testid="deposit-left">{hours} цаг {minutes} мин</span>. Хугацаандаа төлөгдөхгүй бол захиалга автоматаар хаагдана.
       </p>
       <p className="mt-1 text-xs text-stone-600">
-        {audience === "customer" ? "QPay-ээр банкны аппаасаа төлнө." : "Төлбөр орж ирэхэд захиалга \"Хийж байна\" болж, танд SMS очно."}
+        {audience === "customer" ? "QPay-ээр банкны аппаасаа төлнө." : "Төлбөр орж ирэхэд захиалга \"Хийж байна\" болж, танд мэдэгдэл очно."}
       </p>
     </section>
   );

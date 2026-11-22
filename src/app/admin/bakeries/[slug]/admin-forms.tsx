@@ -54,7 +54,7 @@ export function SuspendForm({ slug }: { slug: string }) {
     <form action={action} className="space-y-2" aria-label="Түр хаах">
       <input type="hidden" name="slug" value={slug} />
       <label className="block text-sm">
-        <span className="mb-1 block font-medium">Түр хаах шалтгаан (эзэнд SMS-ээр очно)</span>
+        <span className="mb-1 block font-medium">Түр хаах шалтгаан (эзэнд мэдэгдлээр очно)</span>
         <textarea
           name="reason"
           required

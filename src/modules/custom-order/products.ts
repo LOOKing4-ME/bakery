@@ -7,7 +7,7 @@ import { type Result, err, ok } from "@/lib/result";
 import { ubMonthDayTime } from "@/lib/ub-time";
 // Plain-module imports (not the barrels): this file also runs in tests, outside Next.
 import { getOwnedBakery } from "@/modules/identity/bakery";
-import { notifyBakeryOwner, notifyUser } from "@/modules/identity/notices";
+import { notifyBakeryOwner, notifyUser } from "@/modules/notifications/notify";
 import { getFulfillment } from "@/modules/storefront/fulfillment";
 import { DISTRICT_CODES, EVENT_TYPE_CODES } from "@/modules/storefront/labels";
 import { listProducts } from "@/modules/storefront/products";
@@ -111,6 +111,7 @@ export async function createProductOrder(
   await notifyBakeryOwner(
     bakery.id,
     `Шинэ захиалга ${code}: бэлэн бүтээгдэхүүн ${pieces} ш, ${req.eventDate.toISOString().slice(0, 10)}. Самбар → Захиалга хэсгээс хүлээж авна уу.`,
+    `/dashboard/orders/${code}`,
   );
   return ok({ code });
 }
@@ -159,7 +160,8 @@ export async function acceptProducts(
   await notifyUser(
     order.customerId,
     `${order.bakery.name}: ${order.code} захиалгыг хүлээж авлаа. Урьдчилгаа ${amount}-ийг ${ubMonthDayTime(depositDueAt)}-аас өмнө төлнө үү.`,
+    `/orders/${order.code}`,
   );
-  await notifyBakeryOwner(order.bakeryId, `${order.code} захиалгыг хүлээж авлаа. Урьдчилгаа ${amount} хүлээж байна.`);
+  await notifyBakeryOwner(order.bakeryId, `${order.code} захиалгыг хүлээж авлаа. Урьдчилгаа ${amount} хүлээж байна.`, `/dashboard/orders/${order.code}`);
   return ok({ depositDueAt });
 }

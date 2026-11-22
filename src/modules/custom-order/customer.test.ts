@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
-import { memorySms } from "@/lib/sms";
+import { clearNotices, notices } from "../../../test/notices";
 import { resetDatabase } from "../../../test/db";
 import { createUser } from "../../../test/factories";
 import { openBakery } from "../identity/bakery";
@@ -51,23 +51,23 @@ async function quoted(s: Awaited<ReturnType<typeof setup>>, price = "80000", at 
 
 beforeEach(async () => {
   await resetDatabase();
-  memorySms.clear();
+  await clearNotices();
 });
 
 describe("acceptQuote", () => {
-  it("accepts the current quote: awaiting deposit for 24 hours, one event, SMS to both", async () => {
+  it("accepts the current quote: awaiting deposit for 24 hours, one event, a notification to both", async () => {
     const s = await setup();
     const quoteId = await quoted(s);
-    memorySms.clear();
+    await clearNotices();
 
     const r = await acceptQuote(s.viewer, s.order.code, quoteId, NOW);
     expect(r).toEqual({ ok: true, value: { depositDueAt: new Date(NOW.getTime() + 24 * HOUR) } });
     const saved = await db.order.findUniqueOrThrow({ where: { id: s.order.id }, include: { events: { orderBy: { at: "asc" } } } });
     expect(saved).toMatchObject({ status: "awaiting_deposit", depositDueAt: new Date(NOW.getTime() + 24 * HOUR) });
     expect(saved.events.at(-1)).toMatchObject({ from: "quoted", to: "awaiting_deposit", actorId: s.customer.id });
-    expect(memorySms.sent.map((m) => m.to).sort()).toEqual([s.customer.phone, s.owner.phone].sort());
-    expect(memorySms.sent.every((m) => m.text.includes(s.order.code))).toBe(true);
-    expect(memorySms.sent.find((m) => m.to === s.customer.phone)?.text).toContain("40,000₮-ийг 11/19 10:00-аас өмнө");
+    expect((await notices()).map((m) => m.to).sort()).toEqual([s.customer.phone, s.owner.phone].sort());
+    expect((await notices()).every((m) => m.text.includes(s.order.code))).toBe(true);
+    expect((await notices()).find((m) => m.to === s.customer.phone)?.text).toContain("40,000₮-ийг 11/19 10:00-аас өмнө");
   });
 
   it("refuses an old quote once the тогооч has replaced it", async () => {
@@ -135,22 +135,22 @@ describe("the 24-hour deposit window", () => {
 });
 
 describe("cancelOrder", () => {
-  it("lets the customer cancel any open order, up to awaiting deposit; the тогооч gets an SMS", async () => {
+  it("lets the customer cancel any open order, up to awaiting deposit; the тогооч is notified", async () => {
     for (const stage of ["requested", "quoted", "awaiting_deposit"] as const) {
       await resetDatabase();
-      memorySms.clear();
+      await clearNotices();
       const s = await setup(`cu-cancel-${stage.replace("_", "-")}`);
       if (stage !== "requested") {
         const q = await quoted(s);
         if (stage === "awaiting_deposit") await acceptQuote(s.viewer, s.order.code, q, NOW);
       }
-      memorySms.clear();
+      await clearNotices();
       const later = new Date(NOW.getTime() + HOUR);
       expect((await cancelOrder(s.viewer, s.order.code, later)).ok).toBe(true);
       const saved = await db.order.findUniqueOrThrow({ where: { id: s.order.id }, include: { events: { orderBy: { at: "asc" } } } });
       expect(saved).toMatchObject({ status: "cancelled", closedAt: later });
       expect(saved.events.at(-1)).toMatchObject({ from: stage, to: "cancelled", actorId: s.customer.id });
-      expect(memorySms.sent).toEqual([{ to: s.owner.phone, text: expect.stringContaining(s.order.code) }]);
+      expect((await notices())).toEqual([{ to: s.owner.phone, text: expect.stringContaining(s.order.code), href: expect.stringMatching(/^\/dashboard\/orders\/[2-9A-Z]{4}-[2-9A-Z]{4}$/) }]);
     }
   });
 

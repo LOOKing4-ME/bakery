@@ -7,7 +7,7 @@ import { consumeRateLimit } from "@/lib/rate-limit";
 import { type Result, err, ok } from "@/lib/result";
 // Plain-module imports (not the barrels): this file also runs in tests, outside Next.
 import { getOwnedBakery } from "@/modules/identity/bakery";
-import { notifyBakeryOwner } from "@/modules/identity/notices";
+import { notifyBakeryOwner } from "@/modules/notifications/notify";
 import { getFulfillment } from "@/modules/storefront/fulfillment";
 import { DISTRICT_CODES, EVENT_TYPE_CODES } from "@/modules/storefront/labels";
 import { quoteCustomCake } from "@/modules/storefront/pricing";
@@ -145,10 +145,11 @@ export async function createCustomOrder(
     throw e;
   }
 
-  // After commit; a failed SMS is logged by notices and never undoes the order.
+  // After commit; a failed notification is logged and never undoes the order.
   await notifyBakeryOwner(
     bakery.id,
     `Шинэ захиалгын хүсэлт ${code}: custom торт, ${req.eventDate.toISOString().slice(0, 10)}. Самбар → Захиалга хэсгээс үнийн санал илгээнэ үү.`,
+    `/dashboard/orders/${code}`,
   );
   return ok({ code });
 }

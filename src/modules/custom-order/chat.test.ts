@@ -2,7 +2,7 @@ import sharp from "sharp";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { imageStore } from "@/lib/images/store";
-import { memorySms } from "@/lib/sms";
+import { clearNotices, notices } from "../../../test/notices";
 import { resetDatabase } from "../../../test/db";
 import { createUser } from "../../../test/factories";
 import { openBakery } from "../identity/bakery";
@@ -45,11 +45,11 @@ async function setup() {
 
 beforeEach(async () => {
   await resetDatabase();
-  memorySms.clear();
+  await clearNotices();
 });
 
 describe("postMessage", () => {
-  it("lets both sides write, with photos in the private store, and sends no SMS", async () => {
+  it("lets both sides write, with photos in the private store, and sends no notification", async () => {
     const s = await setup();
     expect((await postMessage(s.viewer, "chat-2345", { body: "  Ягаан өнгөтэй болох уу?  " }, [], NOW)).ok).toBe(true);
     const r = await postMessage(s.baker, s.order.code, { body: "" }, [await photo()], new Date(NOW.getTime() + MIN));
@@ -62,7 +62,7 @@ describe("postMessage", () => {
     ]);
     expect(await imageStore("private").read(thread[1].imageKeys[0])).not.toBeNull();
     expect(await imageStore().read(thread[1].imageKeys[0])).toBeNull(); // never in the public store (/media)
-    expect(memorySms.sent).toEqual([]);
+    expect((await notices())).toEqual([]);
   });
 
   it("is NOT_FOUND for strangers and other bakeries", async () => {

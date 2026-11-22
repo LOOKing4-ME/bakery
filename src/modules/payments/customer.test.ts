@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
-import { memorySms } from "@/lib/sms";
+import { clearNotices } from "../../../test/notices";
 import { resetDatabase } from "../../../test/db";
 import { createUser } from "../../../test/factories";
 import type { Viewer } from "../custom-order/access";
@@ -40,7 +40,7 @@ async function setup() {
 beforeEach(async () => {
   await resetDatabase();
   memoryGateway.clear();
-  memorySms.clear();
+  await clearNotices();
 });
 
 describe("checkPayment", () => {

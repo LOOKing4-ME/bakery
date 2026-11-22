@@ -72,7 +72,7 @@ export function QuoteForm(p: QuoteProps) {
       <FormError message={state.error} />
       {state.saved && (
         <p role="status" className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800" data-testid="quote-sent">
-          Санал илгээгдлээ. Захиалагчид SMS очлоо.
+          Санал илгээгдлээ. Захиалагчид мэдэгдэл очлоо.
         </p>
       )}
       <SubmitButton pending={pending}>{pending ? "Илгээж байна…" : p.requote ? "Саналаа шинэчлэх" : "Санал илгээх"}</SubmitButton>
@@ -87,7 +87,7 @@ export function DeclineForm({ code }: { code: string }) {
       <input type="hidden" name="code" value={code} />
       <label className="block text-sm">
         <span className="mb-1 block font-medium">Татгалзах шалтгаан</span>
-        <textarea name="reason" rows={2} minLength={5} maxLength={500} required className={input} placeholder="Захиалагчид SMS-ээр очно" />
+        <textarea name="reason" rows={2} minLength={5} maxLength={500} required className={input} placeholder="Захиалагчид мэдэгдлээр очно" />
       </label>
       <FormError message={state.error} />
       <button
