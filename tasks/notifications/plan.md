@@ -22,9 +22,9 @@ OTP-оос бусад бүх SMS-ийг аппын мэдэгдэл болгон
 - [x] N1: `Notification` загвар, `notifications` модуль (notify, жагсаалт, тоо, уншсан болгох, `href` шалгалт)
 - [x] N2: Бүх илгээгчийг шилжүүлэх (custom-order, payments, bakery-admin), SMS зөвхөн OTP; unit тестүүдийг шинэчлэх
 - [x] N3: Доод цэс (Нүүр · Мэдэгдэл · Захиалга · Профайл), `/notifications`, `/notifications/<id>`
-- [ ] N4: E2E (helper, хуучин SMS шалгалтуудыг солих, шинэ spec), coverage ≥ 85%
+- [x] N4: E2E (helper, хуучин SMS шалгалтуудыг солих, шинэ spec), coverage ≥ 85%
 
-### Checkpoint: Complete — SPEC-notifications Success Criteria 1–7, хэрэглэгч батлах
+### Checkpoint: Complete — SPEC-notifications Success Criteria 1–7 хангагдсан (2026-11-23), хэрэглэгч баталсан
 
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |

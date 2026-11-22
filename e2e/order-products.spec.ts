@@ -1,7 +1,7 @@
 import { seedProducts } from "./db";
 import { expect, newClient, test } from "./fixtures";
 import { approveBakery, completeProfile, openBakery, registerUser } from "./helpers";
-import { lastMessageTo } from "./outbox";
+import { lastNotification } from "./notices";
 
 /** A calendar day `n` days after today in Ulaanbaatar, "YYYY-MM-DD". */
 const ubDay = (n: number) =>
@@ -44,7 +44,7 @@ test("a customer orders ready-made products and the тогооч takes the order
   const code = tab.url().split("/").pop()!;
   await expect(tab.getByTestId("order-status")).toHaveText("Тогооч хүлээж авахыг хүлээж байна");
   await expect(tab.getByTestId("items-total")).toHaveText("59,000₮");
-  expect((await lastMessageTo("sms", baker.e164)).text).toContain(`${code}: бэлэн бүтээгдэхүүн 7 ш`);
+  expect((await lastNotification(baker.e164)).text).toContain(`${code}: бэлэн бүтээгдэхүүн 7 ш`);
 
   await page.goto("/dashboard/orders");
   await expect(page.getByTestId("order-row")).toContainText(code);
@@ -54,7 +54,7 @@ test("a customer orders ready-made products and the тогооч takes the order
   await expect(page.getByTestId("order-status")).toHaveText("Урьдчилгаа хүлээж буй");
   await expect(page.getByTestId("deposit-due")).toContainText("29,500₮");
   await expect(page.getByTestId("accept-products-form")).toHaveCount(0);
-  expect((await lastMessageTo("sms", customer.e164)).text).toContain(`${code} захиалгыг хүлээж авлаа. Урьдчилгаа 29,500₮`);
+  expect((await lastNotification(customer.e164)).text).toContain(`${code} захиалгыг хүлээж авлаа. Урьдчилгаа 29,500₮`);
 
   await tab.reload();
   await expect(tab.getByTestId("order-status")).toHaveText("Урьдчилгаа хүлээж байна");

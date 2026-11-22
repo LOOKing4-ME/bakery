@@ -1,7 +1,7 @@
 import { seedCustomOrder } from "./db";
 import { expect, newClient, test } from "./fixtures";
 import { approveBakery, completeProfile, openBakery, registerUser } from "./helpers";
-import { lastMessageTo } from "./outbox";
+import { lastNotification } from "./notices";
 
 // SPEC-payments.md, P4: once the quote is accepted the customer asks for a QPay invoice for the deposit and sees
 // what to pay with; the amount is the quote's; a reload shows the same invoice. P5: "Төлбөр шалгах" and a (memory) payment
@@ -45,8 +45,8 @@ test("the customer pays the deposit through a QPay invoice", async ({ page, brow
   await panelNow.getByRole("button", { name: /Төлсөн гэж дуурайх/ }).click();
   await expect(tab.getByTestId("order-status")).toHaveText("Урьдчилгаа төлөгдсөн — хийж байна");
   await expect(tab.getByTestId("payment-panel")).toHaveCount(0);
-  expect((await lastMessageTo("sms", baker.e164)).text).toContain("47,500₮ орлоо");
-  expect((await lastMessageTo("sms", customer.e164)).text).toContain("төлөгдлөө");
+  expect((await lastNotification(baker.e164)).text).toContain("47,500₮ орлоо");
+  expect((await lastNotification(customer.e164)).text).toContain("төлөгдлөө");
 
   await page.goto("/dashboard/orders?tab=making");
   await expect(page.getByTestId("order-row").filter({ hasText: code })).toBeVisible();

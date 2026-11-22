@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import { expect, newClient, test } from "./fixtures";
 import { completeProfile, login, openBakery, registerUser } from "./helpers";
-import { lastMessageTo } from "./outbox";
+import { lastNotification } from "./notices";
 
 test("the admin reviews, approves, hides an image, suspends and reopens a bakery", async ({ page, browser }) => {
   test.setTimeout(120_000);
@@ -41,7 +41,7 @@ test("the admin reviews, approves, hides an image, suspends and reopens a bakery
   // The approve form disappears once approved, so the outcome shows in the badge and the history.
   await expect(admin.getByTestId("history-row").first()).toContainText("Баталсан");
   await expect(admin.getByTestId("admin-status")).toHaveText("Нээлттэй");
-  await expect.poll(async () => (await lastMessageTo("sms", owner.e164)).text).toContain("нээгдлээ");
+  await expect.poll(async () => (await lastNotification(owner.e164)).text).toContain("нээгдлээ");
 
   // Hide the logo: gone from /media for everyone but the admin route.
   const image = admin.getByTestId("admin-image").first();
@@ -59,7 +59,7 @@ test("the admin reviews, approves, hides an image, suspends and reopens a bakery
   await suspend.getByRole("button", { name: "Түр хаах" }).click();
   await expect(admin.getByTestId("admin-status")).toHaveText("Түр хаагдсан");
   await expect(admin.getByTestId("admin-suspended-reason")).toContainText("Лого зохисгүй");
-  await expect.poll(async () => (await lastMessageTo("sms", owner.e164)).text).toContain("Шалтгаан: Лого зохисгүй");
+  await expect.poll(async () => (await lastNotification(owner.e164)).text).toContain("Шалтгаан: Лого зохисгүй");
 
   const visitor = await newClient(browser);
   const tab = await visitor.newPage();

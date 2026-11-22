@@ -1,6 +1,6 @@
 # Spec Delta: notifications — аппын мэдэгдэл (SMS-ийн оронд)
 
-Статус: approved (2026-11-22) · Module id: `notifications` (шинэ) · Хамаарал: `identity`
+Статус: implemented (2026-11-23) · Module id: `notifications` (шинэ) · Хамаарал: `identity`
 Өөрчлөгдөх: `identity` (notices), `custom-order`, `payments`, `bakery-admin` — мэдэгдэл илгээдэг газрууд
 
 ## Objective

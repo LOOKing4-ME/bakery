@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import { expect, newClient, test } from "./fixtures";
 import { completeProfile, login, openBakery, registerUser } from "./helpers";
-import { lastMessageTo } from "./outbox";
+import { lastNotification } from "./notices";
 
 const photo = (color: string) =>
   sharp({ create: { width: 400, height: 400, channels: 3, background: color } }).jpeg().toBuffer();
@@ -46,7 +46,7 @@ test("an admin takes a new bakery from the queue through moderation and back", a
   await expect(admin).toHaveURL(`/admin/bakeries/${slug}`);
   await admin.getByRole("button", { name: "Батлах" }).click();
   await expect(admin.getByTestId("admin-status")).toHaveText("Нээлттэй");
-  await expect.poll(async () => (await lastMessageTo("sms", owner.e164)).text).toContain("нээгдлээ");
+  await expect.poll(async () => (await lastNotification(owner.e164)).text).toContain("нээгдлээ");
 
   await admin.goto("/admin");
   await expect(admin.getByTestId("admin-row").filter({ hasText: name })).toHaveCount(0);
@@ -75,7 +75,7 @@ test("an admin takes a new bakery from the queue through moderation and back", a
   await suspend.getByLabel(/Түр хаах шалтгаан/).fill("Зургийн зохиогчийн эрх шалгаж байна");
   await suspend.getByRole("button", { name: "Түр хаах" }).click();
   await expect(admin.getByTestId("admin-status")).toHaveText("Түр хаагдсан");
-  await expect.poll(async () => (await lastMessageTo("sms", owner.e164)).text).toContain("зохиогчийн эрх");
+  await expect.poll(async () => (await lastNotification(owner.e164)).text).toContain("зохиогчийн эрх");
   expect((await tab.goto(`/b/${slug}`))?.status()).toBe(404);
   await page.goto("/dashboard");
   await expect(page.getByTestId("suspended-banner")).toContainText("зохиогчийн эрх");
@@ -83,7 +83,7 @@ test("an admin takes a new bakery from the queue through moderation and back", a
   // 4. Reopen: public again (the photo stays hidden), owner texted.
   await admin.getByRole("button", { name: "Дахин нээх" }).click();
   await expect(admin.getByTestId("admin-status")).toHaveText("Нээлттэй");
-  await expect.poll(async () => (await lastMessageTo("sms", owner.e164)).text).toContain("нээгдлээ");
+  await expect.poll(async () => (await lastNotification(owner.e164)).text).toContain("нээгдлээ");
   expect((await tab.goto(`/b/${slug}`))?.status()).toBe(200);
   await expect(cards).toHaveCount(1);
   await page.goto("/dashboard");

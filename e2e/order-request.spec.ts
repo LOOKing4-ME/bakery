@@ -2,7 +2,7 @@ import sharp from "sharp";
 import { seedExamplePricing } from "./db";
 import { expect, newClient, test } from "./fixtures";
 import { approveBakery, completeProfile, openBakery, registerUser } from "./helpers";
-import { lastMessageTo } from "./outbox";
+import { lastNotification } from "./notices";
 
 const photo = () => sharp({ create: { width: 300, height: 300, channels: 3, background: "#f4a261" } }).jpeg().toBuffer();
 
@@ -60,7 +60,7 @@ test("a customer sends a custom-cake request from the calculator", async ({ page
 
   await expect(tab).toHaveURL(/\/orders\/[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/);
   const code = tab.url().split("/").at(-1)!;
-  expect((await lastMessageTo("sms", baker.e164)).text).toContain(code);
+  expect((await lastNotification(baker.e164)).text).toContain(code);
 
   // O4: the order page shows what was sent, with the private photo, and the list links to it.
   const detail = tab.getByTestId("order-detail");

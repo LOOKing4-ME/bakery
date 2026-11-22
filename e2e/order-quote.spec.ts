@@ -1,7 +1,7 @@
 import { seedCustomOrder } from "./db";
 import { expect, newClient, test } from "./fixtures";
 import { approveBakery, completeProfile, openBakery, registerUser } from "./helpers";
-import { lastMessageTo } from "./outbox";
+import { lastNotification } from "./notices";
 
 // SPEC-custom-order.md, O5: the тогооч finds the request in the inbox, quotes a different price with a
 // note, re-quotes, and the customer sees the current quote; another тогооч cannot open it.
@@ -42,7 +42,7 @@ test("a тогооч quotes a request from the inbox and the customer sees it", 
   await form.getByRole("button", { name: "Санал илгээх" }).click();
   await expect(order.getByTestId("current-quote").getByTestId("quote-total")).toHaveText("110,000₮");
   await expect(order.getByTestId("order-status")).toHaveText("Санал илгээсэн");
-  expect((await lastMessageTo("sms", customer.e164)).text).toContain("110,000₮");
+  expect((await lastNotification(customer.e164)).text).toContain("110,000₮");
 
   // Re-quote before the customer accepts.
   await form.getByLabel("Тортны үнэ (₮)").fill("105000");
@@ -50,7 +50,7 @@ test("a тогооч quotes a request from the inbox and the customer sees it", 
   await form.getByRole("button", { name: "Саналаа шинэчлэх" }).click();
   await expect(order.getByTestId("current-quote").getByTestId("quote-total")).toHaveText("105,000₮");
   await expect(order.getByTestId("order-history")).toContainText("Үнийн санал шинэчилсэн");
-  expect((await lastMessageTo("sms", customer.e164)).text).toContain("шинэчилсэн");
+  expect((await lastNotification(customer.e164)).text).toContain("шинэчилсэн");
 
   // The customer sees only the current quote.
   await tab.goto(`/orders/${code}`);
@@ -98,7 +98,7 @@ test("a тогооч declines a request with a reason the customer gets", async 
   await decline.getByRole("button", { name: "Татгалзах" }).click();
   await expect(page.getByTestId("order-status")).toHaveText("Татгалзсан");
   await expect(page.getByTestId("quote-form")).toHaveCount(0);
-  expect((await lastMessageTo("sms", customer.e164)).text).toContain("Тэр өдөр захиалга дүүрсэн");
+  expect((await lastNotification(customer.e164)).text).toContain("Тэр өдөр захиалга дүүрсэн");
 
   await tab.goto(`/orders/${code}`);
   await expect(tab.getByTestId("closed-reason")).toHaveText("Тэр өдөр захиалга дүүрсэн");

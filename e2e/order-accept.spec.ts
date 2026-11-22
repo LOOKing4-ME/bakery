@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { seedCustomOrder } from "./db";
 import { expect, newClient, test } from "./fixtures";
 import { approveBakery, completeProfile, openBakery, registerUser } from "./helpers";
-import { lastMessageTo } from "./outbox";
+import { lastNotification } from "./notices";
 
 async function quote(page: Page, code: string, price: string, note = "") {
   await page.goto(`/dashboard/orders/${code}`);
@@ -40,8 +40,8 @@ test("the customer accepts the latest quote and both sides wait for the deposit"
   await expect(tab.getByTestId("deposit-due")).toContainText("50,000₮");
   await expect(tab.getByTestId("deposit-left")).toHaveText(/^2[34] цаг \d+ мин$/);
   await expect(tab.getByTestId("accept-form")).toHaveCount(0);
-  expect((await lastMessageTo("sms", customer.e164)).text).toContain("50,000₮");
-  expect((await lastMessageTo("sms", baker.e164)).text).toContain("зөвшөөрлөө");
+  expect((await lastNotification(customer.e164)).text).toContain("50,000₮");
+  expect((await lastNotification(baker.e164)).text).toContain("зөвшөөрлөө");
 
   await page.reload();
   await expect(page.getByTestId("order-status")).toHaveText("Урьдчилгаа хүлээж буй");
@@ -71,7 +71,7 @@ test("the customer cancels a request and the тогооч is told", async ({ pag
   await tab.getByRole("button", { name: "Тийм, цуцлах" }).click();
   await expect(tab.getByTestId("order-status")).toHaveText("Цуцалсан");
   await expect(tab.getByTestId("cancel-start")).toHaveCount(0);
-  expect((await lastMessageTo("sms", baker.e164)).text).toContain(`${code} захиалгыг захиалагч цуцаллаа`);
+  expect((await lastNotification(baker.e164)).text).toContain(`${code} захиалгыг захиалагч цуцаллаа`);
 
   await page.goto(`/dashboard/orders/${code}`);
   await expect(page.getByTestId("order-status")).toHaveText("Хэрэглэгч цуцалсан");

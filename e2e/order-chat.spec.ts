@@ -2,7 +2,7 @@ import sharp from "sharp";
 import { seedCustomOrder } from "./db";
 import { expect, newClient, test } from "./fixtures";
 import { approveBakery, completeProfile, openBakery, registerUser } from "./helpers";
-import { lastMessageTo } from "./outbox";
+import { lastNotification } from "./notices";
 
 const photo = () => sharp({ create: { width: 200, height: 200, channels: 3, background: "#e76f51" } }).jpeg().toBuffer();
 
@@ -17,7 +17,7 @@ test("the customer and the тогооч chat on an order and see what is unread"
   const tab = await client.newPage();
   const customer = await registerUser(tab, { name: "Сараа" });
   const code = seedCustomOrder(slug, customer.e164, "CHTE-2345");
-  const smsBefore = await lastMessageTo("sms", baker.e164).catch(() => null);
+  const smsBefore = await lastNotification(baker.e164).catch(() => null);
 
   await tab.goto(`/orders/${code}`);
   const chat = tab.getByTestId("chat-form");
@@ -27,7 +27,7 @@ test("the customer and the тогооч chat on an order and see what is unread"
   await expect(tab.getByTestId("chat-message")).toHaveCount(1);
   await expect(tab.getByTestId("chat-message")).toContainText("Та");
   await expect(chat.getByLabel("Мессеж")).toHaveValue("");
-  expect(await lastMessageTo("sms", baker.e164).catch(() => null)).toEqual(smsBefore);
+  expect(await lastNotification(baker.e164).catch(() => null)).toEqual(smsBefore);
 
   await page.goto("/dashboard");
   await expect(page.getByTestId("unread-total")).toHaveText("1 уншаагүй мессеж");

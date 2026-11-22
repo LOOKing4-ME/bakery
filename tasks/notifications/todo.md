@@ -38,13 +38,15 @@ Spec: [SPEC-notifications.md](../../SPEC-notifications.md) · Plan: [plan.md](pl
   - Тэмдэглэл (2026-11-22): `e2e/notifications.spec.ts`-ийг N4-өөс урагшлуулж бичсэн (375px дэлгэцийн зураг). Next.js-ийн dev badge
     доод цэсийг халхалж байсан тул `devIndicators.position = "top-right"`. Root layout cookie уншдаг тул бүх хуудас dynamic.
 
-- [ ] **N4: E2E ба coverage** — S
+- [x] **N4: E2E ба coverage** — S
   - Acceptance:
     - `e2e/db.ts`-д `lastNotification(e164)`; OTP-оос бусад `lastMessageTo("sms")` → `lastNotification`
     - `e2e/notifications.spec.ts`: хүсэлт → тогоочийн хонхонд 1 → дарахад захиалга, тоо 0; бусдын `/notifications/<id>` 404; 375px
     - `vitest.config.mts`: `src/modules/notifications/**` ≥ 85%
   - Verify: `pnpm test:coverage`, `pnpm test:e2e --workers=1`, `pnpm build`
   - Deps: N2, N3
+  - Тэмдэглэл (2026-11-23): helper нь `e2e/notices.ts` (`e2e/db.ts` биш — `sql()` үр дүн буцаадаггүй). 43/43 E2E (`--workers=1`) ногоон;
+    `notifications` coverage 100 / 85.2 / 100 / 100.
 
 ### Checkpoint: Complete
-- [ ] SPEC-notifications.md Success Criteria 1–7 · бүх команд ногоон · хэрэглэгч батлах
+- [x] SPEC-notifications.md Success Criteria 1–7 · бүх команд ногоон (E2E --workers=1) · хэрэглэгч баталсан (2026-11-23)

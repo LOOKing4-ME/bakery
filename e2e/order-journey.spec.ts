@@ -2,7 +2,7 @@ import sharp from "sharp";
 import { seedExamplePricing, seedProducts } from "./db";
 import { expect, newClient, test } from "./fixtures";
 import { approveBakery, completeProfile, openBakery, registerUser } from "./helpers";
-import { lastMessageTo } from "./outbox";
+import { lastNotification } from "./notices";
 
 const photo = () => sharp({ create: { width: 240, height: 240, channels: 3, background: "#264653" } }).jpeg().toBuffer();
 
@@ -39,7 +39,7 @@ test("custom-order journey: from the calculator to awaiting deposit, and a produ
   await expect(tab.getByTestId("order-status")).toHaveText("Үнийн санал хүлээж байна");
 
   // 2. The тогооч: SMS, dashboard, inbox.
-  expect((await lastMessageTo("sms", baker.e164)).text).toContain(code);
+  expect((await lastNotification(baker.e164)).text).toContain(code);
   await page.goto("/dashboard");
   await expect(page.getByTestId("new-orders")).toContainText("1 шинэ хүсэлт");
   await page.goto("/dashboard/orders");
@@ -65,7 +65,7 @@ test("custom-order journey: from the calculator to awaiting deposit, and a produ
   await quote.getByLabel(/Тайлбар/).fill("Хоёр давхар");
   await quote.getByRole("button", { name: /Санал илгээх/ }).click();
   await expect(page.getByTestId("current-quote").getByTestId("quote-total")).toHaveText("120,000₮");
-  expect((await lastMessageTo("sms", customer.e164)).text).toContain("120,000₮");
+  expect((await lastNotification(customer.e164)).text).toContain("120,000₮");
 
   // 5. The customer reads the reply, accepts; both sides wait for the deposit.
   await tab.goto("/orders");
