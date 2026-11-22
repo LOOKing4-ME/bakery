@@ -178,3 +178,38 @@ describe("bakerCancelAction and cancelPaidAction", () => {
     expect((await cancelPaidAction({}, form({ code: "PACT-2222" }))).error).toContain("боломжгүй");
   });
 });
+
+describe("payout actions", () => {
+  beforeEach(async () => {
+    await resetDatabase();
+    resetNext({ "x-pathname": "/admin/payouts" });
+  });
+
+  it("are for admins only; reveal is logged; a payout is recorded", async () => {
+    const { revealAccountAction, recordPayoutAction } = await import("./actions");
+    const { encrypt } = await import("@/lib/crypto");
+    const { user: owner } = await createUser();
+    const b = await openBakery(owner.id, { name: "Шилжүүлэг", slug: "act-po", phone: "99112233" });
+    if (!b.ok) throw new Error(b.error);
+    await db.bakery.update({
+      where: { id: b.value.id },
+      data: { status: "approved", bank: "khan", accountNoEnc: encrypt("5012345678"), accountLast4: "5678", accountHolder: "Б. Тогооч", bankVerified: true },
+    });
+    const { user: customer } = await createUser();
+    const order = await db.order.create({
+      data: { code: "PACT-2222", bakeryId: b.value.id, customerId: customer.id, kind: "custom", status: "handed_over", handedOverAt: new Date(Date.now() - 50 * 3_600_000), eventDate: new Date(), fulfillment: "pickup" },
+    });
+    await db.ledgerEntry.create({ data: { bakeryId: b.value.id, orderId: order.id, type: "deposit", amount: 40000 } });
+
+    await signIn(owner.id);
+    await expect(revealAccountAction({}, form({ bakeryId: b.value.id }))).rejects.toThrow();
+    const { user: adminUser } = await createUser({ name: "Админ" });
+    await db.user.update({ where: { id: adminUser.id }, data: { isAdmin: true } });
+    await signIn(adminUser.id);
+    expect(await revealAccountAction({}, form({ bakeryId: b.value.id }))).toEqual({ account: { bank: "Хаан банк", accountNumber: "5012345678", holderName: "Б. Тогооч" } });
+    expect(await revealAccountAction({}, form({ bakeryId: "nope" }))).toEqual({ error: "Данс олдсонгүй." });
+    expect((await recordPayoutAction({}, form({ bakeryId: b.value.id, amount: "50000", bankRef: "TX-1" }))).error).toContain("боломжтой дүнгээс их");
+    expect(await recordPayoutAction({}, form({ bakeryId: b.value.id, amount: "40000", bankRef: "TX-1" }))).toEqual({});
+    expect(await db.payout.count()).toBe(1);
+  });
+});

@@ -1,13 +1,13 @@
-import { seedCustomOrder } from "./db";
+import { seedCustomOrder, sql } from "./db";
 import { expect, newClient, test } from "./fixtures";
-import { approveBakery, completeProfile, openBakery, registerUser } from "./helpers";
+import { approveBakery, completeProfile, login, openBakery, registerUser } from "./helpers";
 import { lastNotification } from "./notices";
 
 // SPEC-payments.md, P4: once the quote is accepted the customer asks for a QPay invoice for the deposit and sees
 // what to pay with; the amount is the quote's; a reload shows the same invoice. P5: "Төлбөр шалгах" and a (memory) payment
 // move the order to in_progress for both sides. P6: ready, the balance, handover. (Memory gateway: no real QPay.)
-test("the customer pays the deposit and the balance through QPay; the тогооч hands it over", async ({ page, browser }, info) => {
-  test.setTimeout(120_000);
+test("the customer pays the deposit and the balance through QPay; the тогооч hands it over and is paid out", async ({ page, browser }, info) => {
+  test.setTimeout(180_000);
   const baker = await registerUser(page);
   const slug = await openBakery(page, "Төлбөр Бялуу");
   await completeProfile(page);
@@ -72,5 +72,29 @@ test("the customer pays the deposit and the balance through QPay; the тогоо
   expect((await lastNotification(customer.e164)).text).toContain("хүлээлгэж өглөө");
   await page.goto("/dashboard/orders?tab=closed");
   await expect(page.getByTestId("order-row").filter({ hasText: code })).toBeVisible();
+
+  // P8: 48 hours later the admin pays the тогооч out by hand and records it; the тогооч sees it.
+  await page.goto("/dashboard/payouts");
+  await expect(page.getByTestId("held")).toHaveText("95,000₮");
+  sql(`UPDATE "Order" SET "handedOverAt" = now() - interval '49 hours' WHERE "code" = '${code}'`);
+  const adminContext = await newClient(browser);
+  const admin = await adminContext.newPage();
+  await login(admin, "admin@test.example", "test-only-admin-password");
+  await expect(admin.getByTestId("current-user")).toBeVisible();
+  await admin.goto("/admin");
+  await admin.getByTestId("admin-payouts-link").click();
+  const row = admin.getByTestId("payout-row").filter({ hasText: "Төлбөр Бялуу" });
+  await expect(row.getByTestId("payable")).toHaveText("95,000₮");
+  await expect(row).not.toContainText("5012345678");
+  await row.getByTestId("reveal-account").click();
+  await expect(row.getByTestId("revealed-account")).toBeVisible();
+  await row.getByLabel("Гүйлгээний дугаар").fill("TX-E2E-1");
+  await row.getByRole("button", { name: "Шилжүүлснийг бүртгэх" }).click();
+  await expect(admin.getByTestId("payout-row").filter({ hasText: "Төлбөр Бялуу" })).toHaveCount(0);
+  await adminContext.close();
+  expect((await lastNotification(baker.e164)).text).toContain("95,000₮ шилжүүллээ");
+  await page.reload();
+  await expect(page.getByTestId("payable")).toHaveText("0₮");
+  await expect(page.getByTestId("payout")).toContainText("TX-E2E-1");
   await client.close();
 });

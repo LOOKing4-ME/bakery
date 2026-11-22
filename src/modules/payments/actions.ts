@@ -6,6 +6,7 @@ import { type CancelPaidError, bakerCancel, cancelPaid } from "./cancel";
 import { type CheckError, checkPayment, simulatePayment } from "./customer";
 import { type FulfilError, handOver, markReady } from "./fulfil";
 import { type InvoiceError, openInvoice } from "./invoices";
+import { type Admin, type PayoutError, recordPayout, revealPayoutAccount } from "./payouts";
 
 export type PaymentActionState = { error?: string; at?: number };
 
@@ -109,4 +110,36 @@ export async function cancelPaidAction(_prev: PaymentActionState, form: FormData
   const r = await cancelPaid(user, code);
   revalidatePath(`/orders/${code}`);
   return r.ok ? {} : { error: CANCEL_MESSAGES[r.error], at: Date.now() };
+}
+
+// ---------- Payouts (admin) ----------
+
+async function currentAdmin(): Promise<Admin> {
+  const user = await requireRole("admin");
+  return { id: user.id, label: [user.name, user.email ?? user.phone].filter(Boolean).join(" · ") };
+}
+
+export type RevealState = { account?: { bank: string; accountNumber: string; holderName: string }; error?: string };
+
+/** "Дансыг харах": the full account number, into this admin's page state only (audit-logged). */
+export async function revealAccountAction(_prev: RevealState, form: FormData): Promise<RevealState> {
+  const admin = await currentAdmin();
+  const r = await revealPayoutAccount(admin, text(form, "bakeryId"));
+  return r.ok ? { account: r.value } : { error: "Данс олдсонгүй." };
+}
+
+const PAYOUT_MESSAGES: Record<PayoutError, string> = {
+  NOT_FOUND: "Бэйкери олдсонгүй.",
+  INVALID_INPUT: "Дүн (бүхэл төгрөг) ба гүйлгээний дугаараа (3–64 тэмдэгт) шалгана уу.",
+  BANK_NOT_VERIFIED: "Данс баталгаажаагүй тул шилжүүлэх боломжгүй.",
+  MORE_THAN_PAYABLE: "Шилжүүлэх боломжтой дүнгээс их байна. Хуудсаа дахин ачаална уу.",
+  DUPLICATE_REFERENCE: "Энэ гүйлгээний дугаар аль хэдийн бүртгэгдсэн.",
+};
+
+/** The admin records a bank transfer they made to a bakery. */
+export async function recordPayoutAction(_prev: PaymentActionState, form: FormData): Promise<PaymentActionState> {
+  const admin = await currentAdmin();
+  const r = await recordPayout(admin, text(form, "bakeryId"), { amount: text(form, "amount"), bankRef: text(form, "bankRef") });
+  revalidatePath("/admin/payouts");
+  return r.ok ? {} : { error: PAYOUT_MESSAGES[r.error], at: Date.now() };
 }

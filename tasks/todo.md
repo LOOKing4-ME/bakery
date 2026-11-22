@@ -107,7 +107,7 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
     нэхэмжлэх цуцлагдана (QPay-д best effort). Тогоочийн жагсаалтын "Хэрэглэгч цуцалсан" шошго "Цуцалсан" болсон (тогооч ч цуцлах болсон;
     шалтгаан нь `closedReason`-д). E2E: `e2e/payment-cancel.spec.ts`.
 
-- [ ] **P8: Payout** — M
+- [x] **P8: Payout** — M
   - Acceptance:
     - `/admin/payouts`: бэйкери тус бүр шилжүүлэх дүн (48 цаг, `bankVerified`), данс масктай; "Дансыг харах" →
       `AdminAction`; "Шилжүүлсэн" (гүйлгээний дугаар) → `Payout` + ledger + `AdminAction` + SMS тогоочид
@@ -115,6 +115,8 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
   - Verify: integration (48 цагийн хил, bankVerified=false, давхар тэмдэглэх), админ биш 404, HTML-д бүтэн данс байхгүй
   - Files: `src/modules/payments/payouts.ts`, `src/app/admin/payouts/*`, `src/app/dashboard/payouts/*`
   - Deps: P6
+  - Тэмдэглэл (2026-11-23): нэг бэйкерид нэг зэрэг нэг л бүртгэл (advisory lock); ижил гүйлгээний дугаар давтагдахгүй; шилжүүлсэн мэдэгдэл
+    тогоочид (SMS биш). Бүтэн данс зөвхөн "Дансыг харах" action-ий хариунд — URL, HTML-д байхгүй. E2E нь `payment-deposit.spec.ts`-д.
 
 - [ ] **P9: E2E + coverage** — M
   - Acceptance: spec-ийн E2E урсгал (memory gateway), тогооч цуцлах → буцаалт, 375px;
