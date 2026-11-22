@@ -1,73 +1,77 @@
-# Implementation Plan: custom-order (V1)
+# Implementation Plan: payments (V1)
 
-Source spec: [SPEC-custom-order.md](../SPEC-custom-order.md) · Module map: [CAPABILITY-MAP.md](../CAPABILITY-MAP.md)
-Өмнөх модулиуд: [identity](identity/plan.md), [storefront](storefront/plan.md), [bakery-admin](bakery-admin/plan.md) (дууссан)
-Статус: approved (2026-11-18)
+Source spec: [SPEC-payments.md](../SPEC-payments.md) · Module map: [CAPABILITY-MAP.md](../CAPABILITY-MAP.md)
+Өмнөх модулиуд: [identity](identity/plan.md), [storefront](storefront/plan.md), [bakery-admin](bakery-admin/plan.md),
+[custom-order](custom-order/plan.md) (дууссан)
+Статус: approved (2026-11-22)
 
 ## Overview
-Хэрэглэгч custom торт (хүсэлт → санал → зөвшөөрөх) болон бэлэн бүтээгдэхүүн захиална; захиалга бүрт чат; захиалга
-"Урьдчилгаа хүлээж байна" (24 цагийн хугацаатай) хүртэл явна. Эхлээд өгөгдөл ба төлвийн цэвэр логик, дараа нь
-custom тортын урсгалыг хэрэглэгч → тогооч → хэрэглэгч гэсэн босоо зүсмэлүүдээр, сүүлд бүтээгдэхүүн, чат, E2E.
+Хэрэглэгч урьдчилгаа, үлдэгдлээ платформын QPay-ээр төлж, захиалга `awaiting_deposit`-аас `handed_over` хүртэл явна;
+тогооч цуцалбал буцаалт, хүлээлгэж өгснөөс 48 цагийн дараа админ тогоочид гараар шилжүүлнэ. Эхлээд өгөгдөл, цэвэр
+логик, gateway; дараа нь мөнгө орох урсгал (урьдчилгаа → бэлэн → үлдэгдэл → хүлээлгэж өгөх); сүүлд цуцлалт/буцаалт, payout, E2E.
 
 ## Architecture Decisions
-1. **Төлвийн машин цэвэр функц** (`state.ts`): `(order, actor, command, now) → Result<{ to, effects }>`.
-   Шилжилт бүрийг хүснэгтээр тестэлнэ; DB код зөвхөн үүнийг дуудаж, `updateMany where status = from`-оор
-   (optimistic) бичиж, `OrderEvent`-ийг нэг транзакцид нэмнэ. Хоёр зэрэг үйлдлээс нэг нь л амжилттай.
-2. **Lazy expiry.** Cron байхгүй. Захиалгыг унших/үйлдэл хийх бүрт `expireIfDue(order, now)`: огноо өнгөрсөн эсвэл
-   `depositDueAt` өнгөрсөн бол `expired` болгож `OrderEvent` (actor = system) бичнэ. Жагсаалтууд мөн адил.
-3. **Үнэ үргэлж сервер дээр.** Хүсэлтэд `storefront.quoteCustomCake`-ээр дахин тооцож snapshot (`estimate` JSON,
-   `OrderItem`) хадгална. Санал зөвшөөрөхдөө `quoteId`-гаар тулгана (bakery-admin-ийн `reviewedVersion`-тэй ижил санаа).
-4. **Хувийн зураг тусдаа сан.** `imageStore("private")` — `PRIVATE_UPLOAD_DIR` (`.uploads-private`), `/media` үүнийг
-   хэзээ ч уншихгүй. `/orders/media/<key>` захиалгын оролцогч эсэхийг шалгаад `no-store`-оор өгнө; бусдад 404.
-5. **Эрх = 404.** `loadOrderFor(viewer, code)` хэрэглэгч эсвэл бэйкерийн эзэн (эсвэл admin, зөвхөн унших) биш бол
-   `null` → 404. Хуудас, action, media бүгд үүгээр дамжина.
-6. **SMS commit-ийн дараа**, `identity`-д шинэ `notifyUser(userId, text)` (баталгаажсан утас; алдааг log). Тогоочид
-   `notifyBakeryOwner(bakeryId, text)`. Чатад SMS байхгүй.
-7. **Чат = энгийн form + хуудас дахин ачаалах**; уншаагүй тоо `OrderRead.lastReadAt`-аас. Realtime хойшлогдсон.
+1. **Төлвийн машин custom-order-д үлдэнэ.** `state.ts`-д шинэ командууд (`depositPaid`, `markReady`, `balancePaid`,
+   `handOver`, `cancelPaid`) нэмэгдэнэ; payments тэдгээрийг custom-order-ын `tx`-тэй функцээр дууддаг. Төлөв эзэмшигч нэг л байна.
+2. **`PaymentGateway` interface.** `createInvoice`, `checkInvoice`, `refund`. `qpayGateway` (v2 HTTP, токеныг кэшлэнэ) ба
+   `memoryGateway` (тест, E2E, dev). `PAYMENT_GATEWAY=memory|qpay`; production-д memory сонгогдвол эхлэхдээ алдаа.
+3. **Callback = зөвхөн дохио.** `/api/payments/qpay/callback?token=<QPAY_CALLBACK_SECRET>&invoice=<id>` ирэхэд агуулгыг
+   үл тоож `checkInvoice`-ийг дуудна. "Төлбөр шалгах" товч мөн ижил `confirmInvoice(invoiceId)`-ийг дуудна.
+4. **Нэг транзакц, idempotent.** `confirmInvoice`: `Payment` (`qpayPaymentId @unique`), `Invoice.status=paid`
+   (`updateMany where status=open`), `LedgerEntry`, төлвийн шилжилт + `OrderEvent`. Давхардсан нь unique/guard дээр
+   унаж "аль хэдийн бүртгэгдсэн" гэж амжилттай буцна. SMS commit-ийн дараа.
+5. **Ledger append-only, тэмдэгтэй бүхэл ₮.** Төрөл бүрийн тэмдгийг нэг газар (`ledger.ts`) тодорхойлж, тогоочийн үлдэгдэл =
+   `SUM(amount)`. Мөнгө хадгалагдаж буй (платформд) дүн нь тогоочид хараахан шилжүүлэх эрхгүй хэсгийг `available`-ээс ялгана.
+6. **Payout eligibility тооцоолол, cron биш.** `handed_over` + 48 цаг эсвэл `forfeit` мөр → шилжүүлэх боломжтой. Админ
+   хуудас ачаалах үед тооцно.
+7. **Бүтэн данс зөвхөн нэг server action-аар.** `revealPayoutAccount(admin, bakeryId)` → `AdminAction` мөр бичээд дансыг
+   буцаана; клиент state-д л харагдана, URL/log/cache-д орохгүй (`no-store`).
+8. **Dev "Төлсөн гэж дуурайх"** — зөвхөн `PAYMENT_GATEWAY=memory` үед харагдах товч; memory gateway-ийн нэхэмжлэхийг
+   paid болгоод `confirmInvoice` дуудна (жинхэнэ урсгалыг давтана). E2E үүнийг ашиглана.
 
 ## Dependency graph
 ```
-O1 schema + deposit setting + private store ─→ O2 state machine (pure) ─┐
-                                                                         ├→ O3 custom request ─→ O4 customer pages + media
-                                                                         │        └──────────→ O5 тогоочийн inbox + санал ─→ O6 зөвшөөрөх/цуцлах/expiry
-                                                                         ├→ O7 бүтээгдэхүүний захиалга (O4, O5-ийн хуудсыг ашиглана)
-                                                                         └→ O8 чат (O4, O5-ийн дэлгэрэнгүй хуудсанд)
-O6, O7, O8 ─→ O9 E2E + coverage gate
+P1 schema ─→ P2 state + ledger (pure) ─┐
+P1 ───────→ P3 gateway (memory + qpay) ─┼→ P4 урьдчилгааны нэхэмжлэх ─→ P5 төлбөр батлах (callback, шалгах, хоцорсон)
+                                        │                                   └→ P6 бэлэн → үлдэгдэл → хүлээлгэж өгөх
+                                        └──────────────────────────────────────→ P7 цуцлалт + буцаалт (P5)
+P6 ─→ P8 payout (admin + тогооч)        P6, P7, P8 ─→ P9 E2E + coverage
 ```
 
 ## Task List
 Дэлгэрэнгүй: [tasks/todo.md](todo.md)
 
 ### Phase 1: Суурь
-- [x] O1: Prisma загварууд, `depositPercent` тохиргоо, хувийн зургийн сан
-- [x] O2: Төлвийн машин, урьдчилгааны тооцоо, огнооны дүрэм, expiry (цэвэр функц)
+- [ ] P1: Prisma загварууд, шинэ төлвүүд, env
+- [ ] P2: Төлвийн шинэ шилжилтүүд, цуцлалтын дүрэм, ledger (цэвэр функц)
+- [ ] P3: `PaymentGateway` — memory ба QPay v2 client
 
 ### Checkpoint A: Суурь — тест ногоон, migration цэвэр
 
-### Phase 2: Custom тортын урсгал
-- [x] O3: Хэрэглэгч custom хүсэлт илгээх (`/b/<slug>/order`, тооцоолуурын "Захиалах")
-- [x] O4: Хэрэглэгчийн `/orders`, `/orders/<code>`, `/orders/media` (эрх = 404)
-- [x] O5: Тогоочийн `/dashboard/orders` inbox, санал илгээх/шинэчлэх, татгалзах
-- [x] O6: Хэрэглэгч зөвшөөрөх/цуцлах → `awaiting_deposit`, 24 цаг, `expired`
+### Phase 2: Мөнгө орох урсгал
+- [ ] P4: Урьдчилгааны нэхэмжлэх (QR) `/orders/<code>`
+- [ ] P5: Төлбөр батлах — callback, "Төлбөр шалгах", хоцорсон төлбөр, SMS
+- [ ] P6: Тогооч "Бэлэн" → үлдэгдэл төлөх → "Хүлээлгэж өгсөн"; inbox табууд
 
-### Checkpoint B: Custom торт эцэс хүртэл гараар ажиллана — хэрэглэгч хянах
+### Checkpoint B: Урьдчилгаанаас хүлээлгэж өгөх хүртэл гараар ажиллана (memory gateway) — хэрэглэгч хянах
 
-### Phase 3: Бүтээгдэхүүн, чат, баталгаажуулалт
-- [x] O7: Бэлэн бүтээгдэхүүний захиалга
-- [x] O8: Захиалгын чат (зураг, уншаагүй тоо, 7 хоногийн дүрэм)
-- [x] O9: E2E journey + `custom-order` coverage ≥ 85% босго
+### Phase 3: Буцаалт, шилжүүлэг, баталгаажуулалт
+- [ ] P7: Төлбөрийн дараах цуцлалт, буцаалт
+- [ ] P8: Payout — `/admin/payouts` ("Дансыг харах" + audit), `/dashboard/payouts`
+- [ ] P9: E2E journey + `payments` coverage ≥ 90%
 
-### Checkpoint C: Complete — SPEC-custom-order Success Criteria 1–9 хангагдсан (2026-11-22), хэрэглэгч баталсан
+### Checkpoint C: Complete — SPEC-payments Success Criteria 1–9, хэрэглэгч батлах
 
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Хувийн зураг санамсаргүй `/media`-аар гарах | High | Тусдаа директор + `/media` route зөвхөн нийтийн санг уншина; тест: захиалгын key `/media`-д 404 |
-| IDOR — бусдын захиалга харах | High | Нэг `loadOrderFor` гарц; хуудас/action/media бүрт IDOR integration тест |
-| Зэрэг үйлдэл (санал шинэчлэх ↔ зөвшөөрөх) | Med | `quoteId` тулгалт + `updateMany where status` optimistic шилжилт; зэрэг тест |
-| Lazy expiry-г аль нэг замд мартах | Med | Бүх уншилт `loadOrderFor`/`listOrders`-оор дамжина; тест: хугацаа өнгөрсөн захиалга жагсаалт ба дэлгэрэнгүйд `expired` |
-| UB цагийн бүс ба огноо | Med | Огноог `Date` (цагийн бүсгүй) хадгалж, "өнөөдөр"-ийг `Asia/Ulaanbaatar`-аар тооцох нэг helper; тест хил дээр |
-| SMS зардал / spam | Low | Төлвийн шилжилтэд л SMS; захиалга үүсгэх rate limit (5/цаг/хэрэглэгч), мессеж (30/10 мин) |
+| Хуурамч callback-аар захиалга "төлөгдсөн" болох | High | Callback-ийн агуулгыг үл тоож `checkInvoice`; secret token; тест: check "unpaid" → юу ч өөрчлөгдөхгүй |
+| Давхар бүртгэл (callback давтагдах, шалгах товчтой зэрэг) | High | `qpayPaymentId @unique` + `updateMany where status=open`; зэрэг тест |
+| Бүтэн данс алдагдах | High | Ганц reveal action, `AdminAction` мөр, `no-store`; тест: жагсаалт/HTML-д бүтэн дугаар байхгүй |
+| QPay API-ийн нарийн ширийн (талбар, буцаалт) тодорхойгүй | Med | Gateway interface-ийн ард; QPay client-ийг mock `fetch`-ээр тестэлнэ; sandbox түлхүүр ирэхэд гараар шалгана |
+| Хуулийн/гэрээний асуудал | High | Production нээхээс өмнөх нөхцөл; код memory/sandbox-оор ажиллана |
+| Хоцорсон төлбөр ба 24 цагийн expiry-ийн уралдаан | Med | Батлахдаа `depositDueAt`/төлөвийг tx дотор шалгаж, тэнцэхгүй бол `late` + буцаалт |
+| Dev дуурайх зам production-д нээгдэх | High | `PAYMENT_GATEWAY=memory` + `NODE_ENV!=production` хоёуланг шаардана; production-д memory бол эхлэхгүй |
 
 ## Open Questions
-Байхгүй — spec-ийн бүх асуулт шийдэгдсэн.
+- QPay sandbox түлхүүр (client id/secret, invoice code) хэзээ бэлэн болох — тэр хүртэл memory gateway-ээр.
