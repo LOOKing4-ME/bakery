@@ -3,7 +3,7 @@ import { expect, newClient, test } from "./fixtures";
 import { approveBakery, completeProfile, login, openBakery, registerUser } from "./helpers";
 import { lastNotification } from "./notices";
 
-// SPEC-payments.md, P4: once the quote is accepted the customer asks for a QPay invoice for the deposit and sees
+// SPEC-payments.md, the whole module (P4–P8, checked in P9): once the quote is accepted the customer asks for a QPay invoice for the deposit and sees
 // what to pay with; the amount is the quote's; a reload shows the same invoice. P5: "Төлбөр шалгах" and a (memory) payment
 // move the order to in_progress for both sides. P6: ready, the balance, handover. (Memory gateway: no real QPay.)
 test("the customer pays the deposit and the balance through QPay; the тогооч hands it over and is paid out", async ({ page, browser }, info) => {

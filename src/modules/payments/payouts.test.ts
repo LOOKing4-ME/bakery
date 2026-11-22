@@ -155,3 +155,24 @@ describe("bakeryPayouts", () => {
     });
   });
 });
+
+describe("payouts edge cases", () => {
+  it("lists a bakery without an account (nothing to reveal) and shows the тогооч no account", async () => {
+    const { user: owner } = await createUser();
+    const b = await openBakery(owner.id, { name: "Дансгүй", slug: "po-noacct", phone: "99110000" });
+    if (!b.ok) throw new Error(b.error);
+    await handedOver(b.value.id, 10000, 72);
+    expect((await payoutQueue(NOW))[0]).toMatchObject({ bakeryId: b.value.id, bank: null, accountLast4: null, bankVerified: false, payable: 10000 });
+    expect((await bakeryPayouts(b.value.id, NOW)).account).toBeNull();
+  });
+
+  it("orders the queue by what is payable, then by name", async () => {
+    const a = await bakery();
+    const b = await bakery();
+    const c = await bakery();
+    await handedOver(a.bakeryId, 10000, 72);
+    await handedOver(b.bakeryId, 90000, 72);
+    await handedOver(c.bakeryId, 10000, 72);
+    expect((await payoutQueue(NOW)).map((r) => r.bakeryId)).toEqual([b.bakeryId, a.bakeryId, c.bakeryId]);
+  });
+});

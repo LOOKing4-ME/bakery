@@ -142,3 +142,30 @@ describe("currentInvoice", () => {
     expect(await currentInvoice(s.order.id, "balance", NOW)).toBeNull();
   });
 });
+
+describe("openInvoice edge cases", () => {
+  it("has nothing to bill without a quote, with no balance left, or after the event day", async () => {
+    const noQuote = await setup();
+    await db.order.update({ where: { id: noQuote.order.id }, data: { currentQuoteId: null } });
+    expect(await openInvoice(noQuote.customer, noQuote.order.code, "deposit", NOW)).toEqual({ ok: false, error: "INVALID_TRANSITION" });
+
+    const full = await setup("awaiting_balance");
+    await db.quote.updateMany({ where: { orderId: full.order.id }, data: { deposit: 80000, depositPercent: 100 } });
+    expect(await openInvoice(full.customer, full.order.code, "balance", NOW)).toEqual({ ok: false, error: "INVALID_TRANSITION" });
+
+    const late = await setup("awaiting_balance");
+    expect(await openInvoice(late.customer, late.order.code, "balance", new Date("2026-11-28T16:00:00Z"))).toEqual({ ok: false, error: "INVALID_TRANSITION" });
+  });
+
+  it("puts the callback secret in the callback URL when one is configured", async () => {
+    const env = await import("@/lib/env");
+    const real = env.env();
+    const spy = (await import("vitest")).vi.spyOn(env, "env").mockReturnValue({ ...real, QPAY_CALLBACK_SECRET: "s".repeat(32) });
+    const calls: string[] = [];
+    const gateway = { ...memoryGateway, createInvoice: async (i: { callbackUrl: string }) => (calls.push(i.callbackUrl), memoryGateway.createInvoice(i as never)) };
+    const s = await setup();
+    await openInvoice(s.customer, s.order.code, "deposit", NOW, gateway as never);
+    expect(calls[0]).toMatch(/\/api\/payments\/qpay\/callback\?invoice=[0-9a-f-]+&token=s{32}$/);
+    spy.mockRestore();
+  });
+});

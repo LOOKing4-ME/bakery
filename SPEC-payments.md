@@ -1,6 +1,6 @@
 # Spec: payments — V1
 
-Статус: approved (2026-11-22) · Module id: `payments` · Хамаарал: `custom-order` (мөн `identity`-ийн `getBakeryPayoutAccount`)
+Статус: implemented (2026-11-23; QPay sandbox-оор шалгаагүй) · Module id: `payments` · Хамаарал: `custom-order` (мөн `identity`-ийн `getBakeryPayoutAccount`)
 
 ## Objective
 Хэрэглэгч захиалгынхаа **урьдчилгаа** болон **үлдэгдлийг QPay-ээр** төлнө. Мөнгө **платформын нэг QPay merchant**-д

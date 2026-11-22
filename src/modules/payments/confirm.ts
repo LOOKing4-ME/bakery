@@ -100,12 +100,12 @@ async function notify(order: { code: string; customerId: string; bakeryId: strin
     await notifyUser(order.customerId, `${order.code}: таны ${sum} төлбөр захиалга хаагдсаны дараа орсон тул буцаана.`, `/orders/${order.code}`);
     return;
   }
-  const bakery = await db.bakery.findUnique({ where: { id: order.bakeryId }, select: { name: true } });
+  const bakery = await db.bakery.findUniqueOrThrow({ where: { id: order.bakeryId }, select: { name: true } });
   if (purpose === "deposit") {
-    await notifyUser(order.customerId, `${bakery?.name ?? "Бэйкери"}: ${order.code} захиалгын урьдчилгаа ${sum} төлөгдлөө. Тогооч хийж эхэлнэ.`, `/orders/${order.code}`);
+    await notifyUser(order.customerId, `${bakery.name}: ${order.code} захиалгын урьдчилгаа ${sum} төлөгдлөө. Тогооч хийж эхэлнэ.`, `/orders/${order.code}`);
     await notifyBakeryOwner(order.bakeryId, `${order.code} захиалгын урьдчилгаа ${sum} орлоо. Захиалгыг хийж эхэлнэ үү.`, `/dashboard/orders/${order.code}`);
   } else {
-    await notifyUser(order.customerId, `${bakery?.name ?? "Бэйкери"}: ${order.code} захиалгын үлдэгдэл ${sum} төлөгдлөө. Захиалга бэлэн.`, `/orders/${order.code}`);
+    await notifyUser(order.customerId, `${bakery.name}: ${order.code} захиалгын үлдэгдэл ${sum} төлөгдлөө. Захиалга бэлэн.`, `/orders/${order.code}`);
     await notifyBakeryOwner(order.bakeryId, `${order.code} захиалгын үлдэгдэл ${sum} орлоо. Хүлээлгэж өгөх боломжтой.`, `/dashboard/orders/${order.code}`);
   }
 }

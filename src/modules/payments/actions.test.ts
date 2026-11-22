@@ -213,3 +213,39 @@ describe("payout actions", () => {
     expect(await db.payout.count()).toBe(1);
   });
 });
+
+describe("late payment messages", () => {
+  beforeEach(async () => {
+    await resetDatabase();
+    memoryGateway.clear();
+    resetNext({ "x-pathname": "/orders/PACT-2222" });
+  });
+
+  it("tell the customer their money comes back", async () => {
+    const { checkPaymentAction } = await import("./actions");
+    const { user: owner } = await createUser();
+    const b = await openBakery(owner.id, { name: "Хоцорсон", slug: "act-late", phone: "99112233" });
+    if (!b.ok) throw new Error(b.error);
+    const { user: customer } = await createUser();
+    const order = await db.order.create({
+      data: {
+        code: "PACT-2222",
+        bakeryId: b.value.id,
+        customerId: customer.id,
+        kind: "custom",
+        status: "awaiting_deposit",
+        depositDueAt: new Date(Date.now() + 86_400_000),
+        eventDate: new Date(Date.now() + 10 * 86_400_000),
+        fulfillment: "pickup",
+      },
+    });
+    const quote = await db.quote.create({ data: { orderId: order.id, cakePrice: 80000, deliveryFee: 0, total: 80000, depositPercent: 50, deposit: 40000 } });
+    await db.order.update({ where: { id: order.id }, data: { currentQuoteId: quote.id } });
+    await signIn(customer.id);
+    await openInvoiceAction({}, form({ code: "PACT-2222", purpose: "deposit" }));
+    const inv = await db.invoice.findFirstOrThrow();
+    // Paid after the deposit window ended.
+    memoryGateway.markPaid(inv.qpayInvoiceId, new Date(Date.now() + 2 * 86_400_000));
+    expect((await checkPaymentAction({}, form({ code: "PACT-2222", purpose: "deposit" }))).error).toContain("буцаана");
+  });
+});

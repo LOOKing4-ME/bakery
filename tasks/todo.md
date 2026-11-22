@@ -61,7 +61,7 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
   - Deps: P2, P3
   - Тэмдэглэл (2026-11-22): `Invoice`-д QR (`qrText`, `qrImage`, `shortUrl`, `links`) хадгалдаг migration нэмсэн — дахин ачаалахад ижил QR.
     Зэрэг дарахад `pg_advisory_xact_lock` — нэг л нэхэмжлэх. Үлдэгдлийн нэхэмжлэх (арга хэмжээний өдрийн төгсгөл хүртэл) мөн бэлэн.
-    "Төлсөн гэж дуурайх" товчийг P5-д "Төлбөр шалгах"-тай хамт хийнэ (батлах логикгүйгээр утгагүй). E2E: `e2e/payment-deposit.spec.ts`.
+    "Төлсөн гэж дуурайх" товчийг P5-д "Төлбөр шалгах"-тай хамт хийнэ (батлах логикгүйгээр утгагүй). E2E: `e2e/payment-journey.spec.ts`.
 
 - [x] **P5: Төлбөр батлах** — M
   - Acceptance:
@@ -87,7 +87,7 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
   - Files: `src/modules/payments/fulfil.ts`, `src/app/dashboard/orders/[code]/*`, `src/modules/custom-order/baker.ts`
   - Deps: P5
   - Тэмдэглэл (2026-11-23): Inbox табууд P5-д хийгдсэн. Мэдэгдэл SMS биш (SPEC-notifications). "Хүлээлгэж өгсөн" нь баталгаажуулах
-    алхамтай (буцаах боломжгүй, 48 цаг эхэлнэ). Төлбөрийн түүх (`paymentHistory`) хоёр талын хуудсанд. E2E: `e2e/payment-deposit.spec.ts` урсгалыг
+    алхамтай (буцаах боломжгүй, 48 цаг эхэлнэ). Төлбөрийн түүх (`paymentHistory`) хоёр талын хуудсанд. E2E: `e2e/payment-journey.spec.ts` урсгалыг
     хүлээлгэж өгөх хүртэл үргэлжлүүлсэн.
 
 ### Checkpoint B
@@ -116,14 +116,16 @@ Spec: [SPEC-payments.md](../SPEC-payments.md) · Plan: [plan.md](plan.md)
   - Files: `src/modules/payments/payouts.ts`, `src/app/admin/payouts/*`, `src/app/dashboard/payouts/*`
   - Deps: P6
   - Тэмдэглэл (2026-11-23): нэг бэйкерид нэг зэрэг нэг л бүртгэл (advisory lock); ижил гүйлгээний дугаар давтагдахгүй; шилжүүлсэн мэдэгдэл
-    тогоочид (SMS биш). Бүтэн данс зөвхөн "Дансыг харах" action-ий хариунд — URL, HTML-д байхгүй. E2E нь `payment-deposit.spec.ts`-д.
+    тогоочид (SMS биш). Бүтэн данс зөвхөн "Дансыг харах" action-ий хариунд — URL, HTML-д байхгүй. E2E нь `payment-journey.spec.ts`-д.
 
-- [ ] **P9: E2E + coverage** — M
+- [x] **P9: E2E + coverage** — M
   - Acceptance: spec-ийн E2E урсгал (memory gateway), тогооч цуцлах → буцаалт, 375px;
     `vitest.config.mts`-д `src/modules/payments/**` ≥ 90%
   - Verify: `pnpm test:coverage`, `pnpm test:e2e --workers=1`, `pnpm build`
   - Files: `e2e/payment-*.spec.ts`, `vitest.config.mts`
   - Deps: P6, P7, P8
+  - Тэмдэглэл (2026-11-23): `payment-deposit.spec.ts` → `payment-journey.spec.ts` (урьдчилгаа → бэлэн → үлдэгдэл → хүлээлгэж өгөх →
+    шилжүүлэг, 375px), `payment-cancel.spec.ts`. Coverage 98.0 / 93.9 / 98.6 / 99.7.
 
 ### Checkpoint C: Complete
-- [ ] SPEC-payments.md Success Criteria 1–9 · бүх команд ногоон · хэрэглэгч батлах
+- [x] SPEC-payments.md Success Criteria 1–9 · бүх команд ногоон (E2E --workers=1, memory gateway) · хэрэглэгч баталсан (2026-11-23)

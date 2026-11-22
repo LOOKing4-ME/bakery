@@ -145,3 +145,25 @@ describe("cancelPaid (the customer)", () => {
     }
   });
 });
+
+describe("cancel edge cases", () => {
+  it("still cancels when QPay will not cancel the open invoice (a late payment is refunded anyway)", async () => {
+    const s = await paidOrder();
+    await markReady(s.baker, s.order.code, later(1));
+    await openInvoice(s.viewer, s.order.code, "balance", later(2));
+    memoryGateway.failNext("cancelInvoice");
+    const log = (await import("vitest")).vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await bakerCancel(s.baker, s.order.code, { reason: "Тоног төхөөрөмж эвдэрсэн" }, later(3))).ok).toBe(true);
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
+  });
+
+  it("cancels once when the customer clicks twice at once", async () => {
+    const s = await paidOrder();
+    // Two clicks at once: one cancels, the other finds the order already moved.
+    await Promise.all([cancelPaid(s.viewer, s.order.code, later(1)), cancelPaid(s.viewer, s.order.code, later(1))]).then((rs) => {
+      expect(rs.filter((r) => r.ok)).toHaveLength(1);
+      expect(rs.filter((r) => !r.ok).map((r) => !r.ok && r.error)).toEqual([expect.stringMatching(/CONFLICT|INVALID_TRANSITION/)]);
+    });
+  });
+});

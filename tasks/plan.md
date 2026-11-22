@@ -58,9 +58,9 @@ P6 ─→ P8 payout (admin + тогооч)        P6, P7, P8 ─→ P9 E2E + cov
 ### Phase 3: Буцаалт, шилжүүлэг, баталгаажуулалт
 - [x] P7: Төлбөрийн дараах цуцлалт, буцаалт
 - [x] P8: Payout — `/admin/payouts` ("Дансыг харах" + audit), `/dashboard/payouts`
-- [ ] P9: E2E journey + `payments` coverage ≥ 90%
+- [x] P9: E2E journey + `payments` coverage ≥ 90%
 
-### Checkpoint C: Complete — SPEC-payments Success Criteria 1–9, хэрэглэгч батлах
+### Checkpoint C: Complete — SPEC-payments Success Criteria 1–9 хангагдсан (2026-11-23), хэрэглэгч баталсан
 
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |
