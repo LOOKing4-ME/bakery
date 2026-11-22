@@ -110,13 +110,14 @@ Spec: [SPEC-custom-order.md](../SPEC-custom-order.md) · Plan: [plan.md](plan.md
   - Deps: O4, O5
   - Тэмдэглэл: уншсан тэмдэг зөвхөн урагшилна (GREATEST); илгээгч өөрийн мессежийг уншсанд тооцогдоно; хуудас 20 сек тутам `router.refresh()` (realtime биш); `/media`-д чатын зураг 404.
 
-- [ ] **O9: E2E + coverage gate** — S
+- [x] **O9: E2E + coverage gate** — S
   - Acceptance: spec-ийн E2E (тооцоолуур → хүсэлт зурагтай → тогооч SMS/inbox → чат хоёр тийш → өөр үнээр санал →
     зөвшөөрөх → хоёул "Урьдчилгаа хүлээж байна"; бүтээгдэхүүний захиалга → хүлээж авах; бусдын захиалга 404; 375px);
     `src/modules/custom-order/**` coverage ≥ 85% босго
   - Verify: `pnpm test:coverage && pnpm test:e2e && pnpm build`
   - Files: `e2e/order-*.spec.ts`, `e2e/helpers.ts`, `vitest.config.mts`
   - Deps: O6, O7, O8
+  - Тэмдэглэл 2026-11-22: `e2e/order-journey.spec.ts`; custom-order coverage 95.3 / 92.7 / 93.3 / 97.5 (stmts/branch/func/lines). E2E 41/41 `--workers=1`; 2 worker-т энэ машин дээр бүртгэлийн алхам timeout (O7-оос өмнөх commit дээр ч адил).
 
 ### Checkpoint C: Complete
-- [ ] SPEC-custom-order.md Success Criteria 1–9 · бүх команд ногоон · хэрэглэгч батлах
+- [x] SPEC-custom-order.md Success Criteria 1–9 · бүх команд ногоон (E2E --workers=1) · хэрэглэгч баталсан (2026-11-22)

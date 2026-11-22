@@ -9,7 +9,7 @@ vi.mock("next/headers", async () => (await import("../../../test/next-mock")).he
 vi.mock("next/navigation", async () => (await import("../../../test/next-mock")).navigationModule);
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
-const { declineOrderAction, sendQuoteAction } = await import("./baker-actions");
+const { acceptProductsAction, declineOrderAction, sendQuoteAction } = await import("./baker-actions");
 const { createSession } = await import("../identity/session");
 const { setSessionCookie } = await import("../identity/session-cookie");
 const { openBakery } = await import("../identity/bakery");
@@ -77,5 +77,28 @@ describe("baker order actions", () => {
     expect((await sendQuoteAction({}, form({ code: "ACTS-2222", cakePrice: "90000" }))).error).toContain("тайлбар");
     expect(await declineOrderAction({}, form({ code: "ACTS-2222", reason: "Тэр өдөр дүүрсэн" }))).toMatchObject({ saved: true });
     expect((await db.order.findUniqueOrThrow({ where: { code: "ACTS-2222" } })).status).toBe("declined");
+  });
+});
+
+describe("acceptProductsAction", () => {
+  beforeEach(async () => {
+    await resetDatabase();
+    resetNext({ "x-pathname": "/dashboard/orders/PRDA-2222" });
+  });
+
+  it("takes a product order once; a custom order cannot be taken this way", async () => {
+    const s = await bakery("act-products");
+    const { user: customer } = await createUser();
+    const base = { bakeryId: s.bakeryId, customerId: customer.id, eventDate: new Date(Date.now() + 5 * 86_400_000), fulfillment: "pickup" as const };
+    await db.order.create({ data: { ...base, code: "PRDA-2222", kind: "products", items: { create: [{ name: "Эклер", unitPrice: 4000, qty: 5 }] } } });
+    await db.order.create({ data: { ...base, code: "PRDB-2222", kind: "custom" } });
+    await signIn(s.owner.id);
+
+    expect(await acceptProductsAction({}, form({ code: "PRDA-2222" }))).toMatchObject({ saved: true });
+    const saved = await db.order.findUniqueOrThrow({ where: { code: "PRDA-2222" }, include: { currentQuote: true } });
+    expect(saved).toMatchObject({ status: "awaiting_deposit", currentQuote: { total: 20000, deposit: 10000 } });
+    expect((await acceptProductsAction({}, form({ code: "PRDA-2222" }))).error).toContain("боломжгүй");
+    expect((await acceptProductsAction({}, form({ code: "PRDB-2222" }))).error).toContain("боломжгүй");
+    expect((await acceptProductsAction({}, form({ code: "NOPE-2222" }))).error).toBe("Захиалга олдсонгүй.");
   });
 });

@@ -161,3 +161,21 @@ describe("cancelOrder", () => {
     expect(await cancelOrder(s.viewer, s.order.code, NOW)).toEqual({ ok: false, error: "INVALID_TRANSITION" });
   });
 });
+
+describe("double clicks", () => {
+  it("accepting twice at once moves the order once and writes one event", async () => {
+    const s = await setup();
+    const quoteId = await quoted(s);
+    const results = await Promise.all([1, 2, 3].map(() => acceptQuote(s.viewer, s.order.code, quoteId, NOW)));
+    expect(results.filter((r) => r.ok)).toHaveLength(1);
+    for (const r of results.filter((r) => !r.ok)) expect(["CONFLICT", "INVALID_TRANSITION"]).toContain(!r.ok && r.error);
+    expect(await db.orderEvent.count({ where: { orderId: s.order.id, to: "awaiting_deposit" } })).toBe(1);
+  });
+
+  it("an order that falls due expires once, however many look at it", async () => {
+    const s = await setup();
+    const late = new Date("2026-11-26T02:00:00Z");
+    await Promise.all([loadOrderFor(s.viewer, s.order.code, late), loadOrderFor(s.baker, s.order.code, late), cancelOrder(s.viewer, s.order.code, late)]);
+    expect(await db.orderEvent.count({ where: { orderId: s.order.id, to: "expired" } })).toBe(1);
+  });
+});
