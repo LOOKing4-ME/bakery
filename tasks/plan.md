@@ -23,7 +23,7 @@ Source spec: [SPEC-reviews.md](../SPEC-reviews.md) · Module map: [CAPABILITY-MA
 ## Task List
 Дэлгэрэнгүй: [tasks/todo.md](todo.md)
 - [x] R1: `Review` загвар, `reviews` модуль (бичих/засах, дундаж, нийтийн ба тогоочийн жагсаалт, нуух), мэдэгдэл
-- [ ] R2: Захиалагчийн үнэлгээний форм `/orders/<code>`; тогоочийн `/dashboard/reviews`
+- [x] R2: Захиалагчийн үнэлгээний форм `/orders/<code>`; тогоочийн `/dashboard/reviews`
 - [ ] R3: `/b/<slug>`-д дундаж + дэлгэх жагсаалт; админ нуух `/admin/bakeries/<slug>`
 - [ ] R4: E2E + `reviews` coverage ≥ 85%
 

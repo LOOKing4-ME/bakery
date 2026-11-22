@@ -5,6 +5,8 @@ import { isOpen, chatOpen, loadOrderFor, readThread } from "@/modules/custom-ord
 import { requireUser } from "@/modules/identity";
 import { currentInvoice, paymentHistory } from "@/modules/payments";
 import { CancelPaid } from "./payment-controls";
+import { ReviewForm } from "./review-form";
+import { reviewFor } from "@/modules/reviews";
 import { PaymentPanel } from "./payment-panel";
 import { DepositDue, OrderHistory, OrderSummary, PaymentHistory, QuoteSummary } from "../order-summary";
 import { OrderChat } from "../order-chat";
@@ -23,6 +25,7 @@ export default async function OrderDetailPage({ params }: Props) {
   const { order } = loaded;
   const messages = await readThread(order, user.id);
   const payments = await paymentHistory(order.id);
+  const review = order.status === "handed_over" ? await reviewFor(order.id) : null;
 
   return (
     <article data-testid="order-detail">
@@ -60,6 +63,7 @@ export default async function OrderDetailPage({ params }: Props) {
           invoice={await currentInvoice(order.id, "balance")}
         />
       )}
+      {order.status === "handed_over" && <ReviewForm code={order.code} existing={review} />}
       {order.currentQuote && <QuoteSummary quote={order.currentQuote} title={order.kind === "products" ? "Захиалгын дүн" : "Тогоочийн үнийн санал"} kind={order.kind} />}
       {order.status === "quoted" && order.currentQuote && (
         <AcceptQuote code={order.code} quoteId={order.currentQuote.id} deposit={order.currentQuote.deposit} />

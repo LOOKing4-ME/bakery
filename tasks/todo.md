@@ -15,13 +15,14 @@ Spec: [SPEC-reviews.md](../SPEC-reviews.md) · Plan: [plan.md](plan.md)
   - Files: `prisma/schema.prisma`, `src/modules/reviews/{review,summary,names,index}.ts` + тест
   - Deps: —
 
-- [ ] **R2: Захиалагч ба тогоочийн хуудас** — M
+- [x] **R2: Захиалагч ба тогоочийн хуудас** — M
   - Acceptance:
     - `/orders/<code>` (`handed_over`): 5 одны сонголт + сэтгэгдэл, "Бэйкерийн хуудсанд олон нийтэд харагдана"; өгсөн бол харуулж "Засах";
       нуусан бол "Админ нуусан"
     - `/dashboard/reviews`: дундаж, тоо, жагсаалт (од, сэтгэгдэл, код → захиалга, огноо, "Засварласан", "Админ нуусан"); самбараас холбоос
   - Verify: action тест (нэвтрээгүй → /login, бусад → алдаа), браузерт 375px
   - Deps: R1
+  - Тэмдэглэл (2026-11-23): `e2e/reviews.spec.ts`-ийн эхний хэсгийг R2-д бичсэн (375px). `REVIEW_LIMITS` нь client-д зориулж `limits.ts`-д.
 
 - [ ] **R3: Нийтийн хуудас ба админ нуух** — M
   - Acceptance:

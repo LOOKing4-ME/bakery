@@ -9,7 +9,9 @@ import { type Viewer, loadOrderFor } from "../custom-order/access";
 import { notifyBakeryOwner } from "../notifications/notify";
 import { shortName } from "./names";
 
-export const REVIEW_LIMITS = { comment: 1000, perHour: 20 } as const;
+import { REVIEW_LIMITS } from "./limits";
+
+export { REVIEW_LIMITS };
 
 export type ReviewError = "NOT_FOUND" | "INVALID_INPUT" | "INVALID_TRANSITION" | "RATE_LIMITED";
 
