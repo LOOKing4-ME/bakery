@@ -7,7 +7,7 @@ import { lastNotification } from "./notices";
 const photo = () => sharp({ create: { width: 300, height: 300, channels: 3, background: "#f4a261" } }).jpeg().toBuffer();
 
 // SPEC-custom-order.md, O3: calculator → login → pre-filled request with a photo → the тогооч gets an SMS.
-test("a customer sends a custom-cake request from the calculator", async ({ page, browser }) => {
+test("a customer sends a custom-cake request from the calculator", async ({ page, browser }, info) => {
   // A long journey (three users, two pages each); on the shared dev server it can pass a minute.
   test.setTimeout(120_000);
   const baker = await registerUser(page);
@@ -98,6 +98,7 @@ test("a customer sends a custom-cake request from the calculator", async ({ page
     await tab.goto(url);
     await expect(tab.locator("main")).toBeVisible();
     expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    if (url === orderUrl) await tab.screenshot({ path: info.outputPath("order-form.png"), fullPage: true });
   }
   await client.close();
 });

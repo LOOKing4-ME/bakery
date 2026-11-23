@@ -32,7 +32,7 @@ export function ForgotForm() {
         <input type="hidden" name="intent" value="reset" />
         <input type="hidden" name="phone" value={state.phone} />
         {state.notice && !state.error && (
-          <p role="status" data-testid="forgot-sent" className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">
+          <p role="status" data-testid="forgot-sent" className="rounded-2xl bg-success-soft px-3 py-2 text-sm text-success">
             {state.notice}
           </p>
         )}
@@ -59,7 +59,7 @@ export function ForgotForm() {
       <form action={action}>
         <input type="hidden" name="intent" value="send" />
         <input type="hidden" name="phone" value={state.phone} />
-        <button type="submit" disabled={pending} className="text-sm text-stone-600 hover:text-stone-900">
+        <button type="submit" disabled={pending} className="min-h-11 w-full text-[15px] font-bold text-brand">
           Код дахин илгээх
         </button>
       </form>

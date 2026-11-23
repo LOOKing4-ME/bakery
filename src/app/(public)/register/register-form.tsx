@@ -49,12 +49,12 @@ export function RegisterForm({ next }: { next?: string }) {
         <input type="hidden" name="intent" value="verify" />
         <input type="hidden" name="phone" value={state.phone} />
         {next && <input type="hidden" name="next" value={next} />}
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-muted">
           <span data-testid="otp-phone">{state.phone}</span> дугаарт илгээсэн 6 оронтой кодыг оруулж бүртгэлээ
           баталгаажуулна уу.
         </p>
         {state.notice && !state.error && (
-          <p role="status" className="text-sm text-green-700">
+          <p role="status" className="text-sm text-success">
             {state.notice}
           </p>
         )}
@@ -73,7 +73,7 @@ export function RegisterForm({ next }: { next?: string }) {
       <form action={action}>
         <input type="hidden" name="intent" value="resend" />
         <input type="hidden" name="phone" value={state.phone} />
-        <button type="submit" disabled={pending} className="text-sm text-stone-600 hover:text-stone-900">
+        <button type="submit" disabled={pending} className="min-h-11 w-full text-[15px] font-bold text-brand">
           Код дахин илгээх
         </button>
       </form>

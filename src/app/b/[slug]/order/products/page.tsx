@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { earliestDate } from "@/modules/custom-order";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/modules/identity";
 import { DISTRICTS, getFulfillment, getPublicBakery, listProducts } from "@/modules/storefront";
 import { PRODUCT_ORDER_LIMITS } from "@/modules/custom-order/limits";
@@ -41,23 +42,20 @@ export default async function ProductOrderPage({ params, searchParams }: Props) 
   const latest = ymd(new Date(earliestDate(now, 0).getTime() + 365 * 86_400_000));
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pb-16 pt-6">
-      <Link href={`/b/${bakery.slug}`} className="text-sm text-stone-500 hover:text-stone-800">
-        ← {bakery.name}
-      </Link>
-      <h1 className="mt-3 text-2xl font-semibold">Бэлэн бүтээгдэхүүн захиалах</h1>
-      <p className="mt-1 text-sm text-stone-600">
+    <main className="mx-auto max-w-md px-4 pb-8 pt-3">
+      <PageHeader title="Бэлэн бүтээгдэхүүн захиалах" back={{ href: `/b/${bakery.slug}`, label: `${bakery.name} руу буцах` }} />
+      <p className="mb-5 mt-1 text-[15px] text-muted">
         Тогооч захиалгыг хүлээж авмагц урьдчилгаа ({handover.depositPercent}%) 24 цагийн дотор төлнө.
       </p>
 
       {user.bakeryId === bakery.id ? (
-        <p data-testid="order-unavailable" className="mt-6 rounded-lg bg-stone-100 p-4 text-sm text-stone-700">
+        <EmptyState data-testid="order-unavailable">
           Өөрийн бэйкериэс захиалах боломжгүй.
-        </p>
+        </EmptyState>
       ) : products.length === 0 ? (
-        <p data-testid="order-unavailable" className="mt-6 rounded-lg bg-stone-100 p-4 text-sm text-stone-700">
+        <EmptyState data-testid="order-unavailable">
           Энэ бэйкерид одоогоор захиалах бүтээгдэхүүн алга.
-        </p>
+        </EmptyState>
       ) : (
         <ProductOrderForm
           slug={bakery.slug}

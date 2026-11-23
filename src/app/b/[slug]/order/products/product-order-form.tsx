@@ -3,9 +3,10 @@
 import { startTransition, useActionState, useState } from "react";
 import { formatMnt } from "@/lib/money";
 import { type ProductOrderFormState, createProductOrderAction } from "@/modules/custom-order/actions";
+import { inputClass } from "@/components/ui/styles";
 import { FormError, SubmitButton } from "@/app/(public)/auth-ui";
 import { PRODUCT_ORDER_LIMITS } from "@/modules/custom-order/limits";
-import { type Delivery, EventSection, HandoverSection, type Pickup, input } from "../fields";
+import { type Delivery, EventSection, HandoverSection, type Pickup } from "../fields";
 
 type Line = { id: string; name: string; price: number; leadDays: number };
 
@@ -44,14 +45,14 @@ export function ProductOrderForm(p: Props) {
     >
       <input type="hidden" name="slug" value={p.slug} />
 
-      <section className="rounded-lg border border-stone-200 bg-white p-4">
-        <h2 className="mb-3 font-semibold">Бүтээгдэхүүн</h2>
+      <section className="rounded-3xl bg-surface shadow-card p-4">
+        <h2 className="mb-3 text-lg font-extrabold">Бүтээгдэхүүн</h2>
         <ul className="space-y-2 text-sm">
           {p.products.map((x) => (
             <li key={x.id} className="flex items-center justify-between gap-3">
               <span className="min-w-0">
-                <span className="block font-medium">{x.name}</span>
-                <span className="text-stone-500">
+                <span className="block font-bold">{x.name}</span>
+                <span className="text-muted">
                   {formatMnt(x.price)}
                   {x.leadDays > 0 && ` · ${x.leadDays} хоногийн өмнө`}
                 </span>
@@ -61,7 +62,7 @@ export function ProductOrderForm(p: Props) {
                 value={qty[x.id] ?? 0}
                 onChange={(e) => setQty({ ...qty, [x.id]: Number(e.target.value) })}
                 aria-label={`${x.name}: тоо ширхэг`}
-                className="w-20 shrink-0 rounded-lg border border-stone-300 bg-white px-2 py-2 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-200"
+                className="min-h-12 w-20 shrink-0 rounded-2xl bg-field px-3 text-base font-bold"
               >
                 {Array.from({ length: PRODUCT_ORDER_LIMITS.maxQty + 1 }, (_, n) => (
                   <option key={n} value={n}>
@@ -72,22 +73,22 @@ export function ProductOrderForm(p: Props) {
             </li>
           ))}
         </ul>
-        <p className="mt-3 flex justify-between border-t border-stone-200 pt-2 font-semibold">
+        <p className="mt-3 flex justify-between border-t border-line pt-2 font-extrabold">
           <span>Бүтээгдэхүүний дүн</span>
           <span data-testid="products-subtotal">{formatMnt(subtotal)}</span>
         </p>
         {p.delivery && p.delivery.fee > 0 && (
-          <p className="mt-1 text-xs text-stone-500">Хүргүүлбэл {formatMnt(p.delivery.fee)} нэмэгдэнэ.</p>
+          <p className="mt-1 text-sm text-muted">Хүргүүлбэл {formatMnt(p.delivery.fee)} нэмэгдэнэ.</p>
         )}
       </section>
 
       <EventSection earliest={earliest} latest={p.latest} values={blank(p)} />
       <HandoverSection pickup={p.pickup} delivery={p.delivery} values={blank(p)} />
 
-      <section className="rounded-lg border border-stone-200 bg-white p-4">
-        <label className="block text-sm">
-          <span className="mb-1 block font-medium">Тайлбар (заавал биш)</span>
-          <textarea name="note" rows={3} maxLength={2000} placeholder="Савлагаа, бичих үг, харшил гэх мэт" className={input} />
+      <section className="rounded-3xl bg-surface shadow-card p-4">
+        <label className="block text-[15px]">
+          <span className="mb-1.5 block font-extrabold">Тайлбар (заавал биш)</span>
+          <textarea name="note" rows={3} maxLength={2000} placeholder="Савлагаа, бичих үг, харшил гэх мэт" className={inputClass} />
         </label>
       </section>
 

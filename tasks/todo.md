@@ -29,7 +29,7 @@ Spec: [SPEC-site-design.md](../SPEC-site-design.md) · Plan: [plan.md](plan.md)
   - Acceptance: уусдаг ковер, нимгэн мөр, од + сэтгэгдэл, 2 багана, тогтсон 2 товч (нөхцөлөөр); тооцоолуур, портфолио, холбоо барих доор; preview анхааруулга
   - Verify: storefront-public/portfolio/calculator/products, reviews E2E
   - Deps: D1
-- [ ] **D5: Маягтууд ба нэвтрэлт** — M
+- [x] **D5: Маягтууд ба нэвтрэлт** — M
   - Acceptance: `/b/<slug>/order`, `/order/products`, login/register/forgot шинэ компонентоор; алдаа гарсан үед бичсэн утга хадгалагдана
   - Verify: auth, password-reset, order-request, order-products E2E
   - Deps: D1

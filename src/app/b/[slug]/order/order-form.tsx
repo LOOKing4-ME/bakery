@@ -3,9 +3,10 @@
 import { startTransition, useActionState } from "react";
 import { type OrderFormState, type OrderFormValues, createCustomOrderAction } from "@/modules/custom-order/actions";
 import type { PricingConfig } from "@/modules/storefront/quote";
+import { inputClass } from "@/components/ui/styles";
 import { FormError, SubmitButton } from "@/app/(public)/auth-ui";
 import { Calculator } from "../calculator";
-import { type Delivery, EventSection, HandoverSection, type Pickup, input } from "./fields";
+import { type Delivery, EventSection, HandoverSection, type Pickup } from "./fields";
 
 type Props = {
   slug: string;
@@ -61,28 +62,28 @@ function Fields({ values, ...p }: Props & { values: OrderFormValues }) {
       <EventSection earliest={p.earliest} latest={p.latest} values={values} />
       <HandoverSection pickup={p.pickup} delivery={p.delivery} values={values} />
 
-      <section className="space-y-3 rounded-lg border border-stone-200 bg-white p-4">
-        <h2 className="font-semibold">Загвар</h2>
-        <label className="block text-sm">
-          <span className="mb-1 block font-medium">Загварын зураг (5 хүртэл, заавал биш)</span>
+      <section className="space-y-3 rounded-3xl bg-surface shadow-card p-4">
+        <h2 className="text-lg font-extrabold">Загвар</h2>
+        <label className="block text-[15px]">
+          <span className="mb-1.5 block font-extrabold">Загварын зураг (5 хүртэл, заавал биш)</span>
           <input
             name="images"
             type="file"
             multiple
             accept="image/jpeg,image/png,image/webp"
-            className="max-w-full text-sm file:mr-2 file:rounded-lg file:border-0 file:bg-stone-200 file:px-3 file:py-1.5"
+            className="max-w-full text-sm file:mr-2 file:rounded-full file:border-0 file:bg-tint file:min-h-11 file:px-4 file:py-2 file:font-bold file:text-brand"
           />
-          <span className="mt-1 block text-xs text-stone-500">Зөвхөн та болон тогооч харна. Зураг бүр 5 MB хүртэл.</span>
+          <span className="mt-1 block text-sm text-muted">Зөвхөн та болон тогооч харна. Зураг бүр 5 MB хүртэл.</span>
         </label>
-        <label className="block text-sm">
-          <span className="mb-1 block font-medium">Тайлбар</span>
+        <label className="block text-[15px]">
+          <span className="mb-1.5 block font-extrabold">Тайлбар</span>
           <textarea
             name="note"
             rows={4}
             maxLength={2000}
             defaultValue={values.note}
             placeholder="Өнгө, бичих үг, харшил гэх мэт"
-            className={input}
+            className={inputClass}
           />
         </label>
       </section>
