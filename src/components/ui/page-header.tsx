@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-type Props = { title: string; back?: { href: string; label: string }; action?: ReactNode };
+type Props = { title: ReactNode; back?: { href: string; label: string }; action?: ReactNode };
 
 /** The top row of an inner page: a round back button, the title and an optional action. */
 export function PageHeader({ title, back, action }: Props) {

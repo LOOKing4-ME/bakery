@@ -15,8 +15,8 @@ const when = (d: Date) =>
 
 export function Row({ label, strong, children }: { label: string; strong?: boolean; children: React.ReactNode }) {
   return (
-    <div className={`flex justify-between gap-4 ${strong ? "border-t border-stone-200 pt-1 font-semibold" : ""}`}>
-      <dt className="text-stone-600">{label}</dt>
+    <div className={`flex justify-between gap-4 ${strong ? "border-t border-line pt-1 font-extrabold" : ""}`}>
+      <dt className="text-muted">{label}</dt>
       <dd className="text-right">{children}</dd>
     </div>
   );
@@ -24,9 +24,9 @@ export function Row({ label, strong, children }: { label: string; strong?: boole
 
 export function QuoteSummary({ quote, title, kind = "custom" }: { quote: NonNullable<OrderDetail["currentQuote"]>; title: string; kind?: OrderDetail["kind"] }) {
   return (
-    <section className="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-4" data-testid="current-quote">
-      <h2 className="font-semibold">{title}</h2>
-      <dl className="mt-2 space-y-1 text-sm">
+    <section className="mt-6 rounded-3xl bg-warn-soft p-4" data-testid="current-quote">
+      <h2 className="text-lg font-extrabold">{title}</h2>
+      <dl className="mt-2 space-y-1 text-[15px]">
         <Row label={kind === "products" ? "Бүтээгдэхүүн" : "Торт"}>{formatMnt(quote.cakePrice)}</Row>
         {quote.deliveryFee > 0 && <Row label="Хүргэлт">{formatMnt(quote.deliveryFee)}</Row>}
         <Row label="Нийт" strong>
@@ -38,7 +38,7 @@ export function QuoteSummary({ quote, title, kind = "custom" }: { quote: NonNull
         <Row label="Үлдэгдэл (бэлэн болоход)">{formatMnt(quote.total - quote.deposit)}</Row>
       </dl>
       {quote.note && (
-        <p className="mt-2 whitespace-pre-line text-sm text-stone-700" data-testid="quote-note">
+        <p className="mt-2 whitespace-pre-line text-sm text-ink" data-testid="quote-note">
           {quote.note}
         </p>
       )}
@@ -50,8 +50,8 @@ export function OrderSummary({ order, audience }: { order: OrderDetail; audience
   const estimate = (order.estimate ?? {}) as Estimate;
   return (
     <>
-      <section className="mt-6 space-y-1 rounded-lg border border-stone-200 bg-white p-4 text-sm">
-        <h2 className="mb-2 font-semibold">Дэлгэрэнгүй</h2>
+      <section className="mt-6 space-y-1 rounded-3xl bg-surface p-4 text-[15px] shadow-card">
+        <h2 className="mb-2 text-lg font-extrabold">Дэлгэрэнгүй</h2>
         <dl className="space-y-1">
           {audience === "baker" && <Row label="Захиалагч">{order.customer.name}</Row>}
           <Row label="Огноо">{ymd(order.eventDate)}</Row>
@@ -70,8 +70,8 @@ export function OrderSummary({ order, audience }: { order: OrderDetail; audience
       </section>
 
       {order.kind === "custom" && estimate.sizeName && (
-        <section className="mt-4 rounded-lg border border-stone-200 bg-white p-4 text-sm" data-testid="estimate">
-          <h2 className="mb-2 font-semibold">{audience === "baker" ? "Захиалагчийн сонголт (тооцоолуур)" : "Таны сонголт (тооцоолуур)"}</h2>
+        <section className="mt-4 rounded-3xl bg-surface p-4 text-[15px] shadow-card" data-testid="estimate">
+          <h2 className="mb-2 text-lg font-extrabold">{audience === "baker" ? "Захиалагчийн сонголт (тооцоолуур)" : "Таны сонголт (тооцоолуур)"}</h2>
           <dl className="space-y-1">
             <Row label={estimate.sizeName}>{formatMnt(estimate.base ?? 0)}</Row>
             {(estimate.lines ?? []).map((l, i) => (
@@ -84,14 +84,14 @@ export function OrderSummary({ order, audience }: { order: OrderDetail; audience
             </Row>
           </dl>
           {!order.currentQuote && isOpen(order.status) && audience === "customer" && (
-            <p className="mt-2 text-xs text-stone-500">Эцсийн үнийг тогооч санал болгоно.</p>
+            <p className="mt-2 text-xs text-muted">Эцсийн үнийг тогооч санал болгоно.</p>
           )}
         </section>
       )}
 
       {order.items.length > 0 && (
-        <section className="mt-4 rounded-lg border border-stone-200 bg-white p-4 text-sm">
-          <h2 className="mb-2 font-semibold">Бүтээгдэхүүн</h2>
+        <section className="mt-4 rounded-3xl bg-surface p-4 text-[15px] shadow-card">
+          <h2 className="mb-2 text-lg font-extrabold">Бүтээгдэхүүн</h2>
           <dl className="space-y-1">
             {order.items.map((i) => (
               <Row key={i.id} label={`${i.name} × ${i.qty}`}>
@@ -108,21 +108,21 @@ export function OrderSummary({ order, audience }: { order: OrderDetail; audience
       )}
 
       {(order.note || order.referenceKeys.length > 0) && (
-        <section className="mt-4 rounded-lg border border-stone-200 bg-white p-4 text-sm">
-          <h2 className="mb-2 font-semibold">Загвар</h2>
+        <section className="mt-4 rounded-3xl bg-surface p-4 text-[15px] shadow-card">
+          <h2 className="mb-2 text-lg font-extrabold">Загвар</h2>
           {order.note && (
-            <p className="whitespace-pre-line text-stone-700" data-testid="order-note">
+            <p className="whitespace-pre-line text-ink" data-testid="order-note">
               {order.note}
             </p>
           )}
           {order.referenceKeys.length > 0 && (
-            <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5" data-testid="reference-images">
+            <ul className="mt-3 grid grid-cols-3 gap-2 " data-testid="reference-images">
               {order.referenceKeys.map((key) => (
                 <li key={key}>
                   {/* Plain <img>: the image optimizer would fetch without the viewer's cookie and cache publicly. */}
                   <a href={`/orders/media/${key}`} target="_blank" rel="noreferrer">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/orders/media/${key}`} alt="Загварын зураг" className="aspect-square w-full rounded-lg object-cover" />
+                    <img src={`/orders/media/${key}`} alt="Загварын зураг" className="aspect-square w-full rounded-2xl object-cover" />
                   </a>
                 </li>
               ))}
@@ -137,13 +137,13 @@ export function OrderSummary({ order, audience }: { order: OrderDetail; audience
 export function OrderHistory({ events, kind = "custom" }: { events: OrderDetail["events"]; kind?: OrderDetail["kind"] }) {
   return (
     <section className="mt-6">
-      <h2 className="font-semibold">Түүх</h2>
-      <ol className="mt-2 space-y-2 border-l-2 border-stone-200 pl-4 text-sm" data-testid="order-history">
+      <h2 className="text-lg font-extrabold">Түүх</h2>
+      <ol className="mt-2 space-y-2 border-l-2 border-line pl-4 text-sm" data-testid="order-history">
         {events.map((e) => (
           <li key={e.id}>
-            <span className="font-medium">{eventLabel(e, kind)}</span>
-            <span className="ml-2 text-stone-500">{when(e.at)}</span>
-            {e.reason && <span className="block text-stone-600">{e.reason}</span>}
+            <span className="font-bold">{eventLabel(e, kind)}</span>
+            <span className="ml-2 text-muted">{when(e.at)}</span>
+            {e.reason && <span className="block text-muted">{e.reason}</span>}
           </li>
         ))}
       </ol>
@@ -157,14 +157,14 @@ export function DepositDue({ dueAt, deposit, audience, now = new Date() }: { due
   const hours = Math.floor(left / 3_600_000);
   const minutes = Math.floor((left % 3_600_000) / 60_000);
   return (
-    <section className="mt-6 rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm" data-testid="deposit-due">
-      <p className="font-semibold text-emerald-900">
+    <section className="mt-6 rounded-2xl border border-success bg-success-soft p-4 text-sm" data-testid="deposit-due">
+      <p className="font-extrabold text-success">
         Урьдчилгаа {formatMnt(deposit)} — {ubMonthDayTime(dueAt)} хүртэл
       </p>
-      <p className="mt-1 text-emerald-900">
+      <p className="mt-1 text-success">
         Үлдсэн хугацаа: <span data-testid="deposit-left">{hours} цаг {minutes} мин</span>. Хугацаандаа төлөгдөхгүй бол захиалга автоматаар хаагдана.
       </p>
-      <p className="mt-1 text-xs text-stone-600">
+      <p className="mt-1 text-xs text-muted">
         {audience === "customer" ? "QPay-ээр банкны аппаасаа төлнө." : "Төлбөр орж ирэхэд захиалга \"Хийж байна\" болж, танд мэдэгдэл очно."}
       </p>
     </section>
@@ -175,13 +175,13 @@ export function DepositDue({ dueAt, deposit, audience, now = new Date() }: { due
 export function PaymentHistory({ payments }: { payments: PaymentLine[] }) {
   if (payments.length === 0) return null;
   return (
-    <section className="mt-4 rounded-lg border border-stone-200 bg-white p-4 text-sm" data-testid="payment-history">
-      <h2 className="mb-2 font-semibold">Төлбөр</h2>
+    <section className="mt-4 rounded-3xl bg-surface p-4 text-[15px] shadow-card" data-testid="payment-history">
+      <h2 className="mb-2 text-lg font-extrabold">Төлбөр</h2>
       <dl className="space-y-1">
         {payments.map((p, i) => (
           <Row key={i} label={`${p.purpose === "deposit" ? "Урьдчилгаа" : "Үлдэгдэл"} · ${ubMonthDayTime(p.paidAt)}`}>
             {formatMnt(p.amount)}
-            {(p.late || p.refunded) && <span className="ml-1 text-xs text-stone-500">({p.refunded ? "буцаасан" : "буцаагдана"})</span>}
+            {(p.late || p.refunded) && <span className="ml-1 text-xs text-muted">({p.refunded ? "буцаасан" : "буцаагдана"})</span>}
           </Row>
         ))}
       </dl>

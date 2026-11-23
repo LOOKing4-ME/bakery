@@ -10,6 +10,8 @@ export type CustomerOrderRow = {
   eventDate: Date;
   createdAt: Date;
   bakeryName: string;
+  /** The customer's first reference photo (private; served by /orders/media). */
+  photoKey: string | null;
   /** The current quote's total, else the calculator estimate (custom) or the items' sum (products). */
   total: number;
   /** Chat messages from the bakery the customer has not read. */
@@ -35,6 +37,7 @@ export async function listCustomerOrders(customerId: string, now: Date = new Dat
       createdAt: true,
       estimate: true,
       deliveryFee: true,
+      referenceKeys: true,
       bakery: { select: { name: true } },
       currentQuote: { select: { total: true } },
       items: { select: { unitPrice: true, qty: true } },
@@ -49,6 +52,7 @@ export async function listCustomerOrders(customerId: string, now: Date = new Dat
     eventDate: o.eventDate,
     createdAt: o.createdAt,
     bakeryName: o.bakery.name,
+    photoKey: o.referenceKeys[0] ?? null,
     total:
       o.currentQuote?.total ??
       (o.kind === "custom" ? estimateTotal(o.estimate) : o.items.reduce((s, i) => s + i.unitPrice * i.qty, 0)),

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import { type ChatFormState, postMessageAction } from "@/modules/custom-order/chat-actions";
+import { buttonClass, inputClass } from "@/components/ui/styles";
 import { FormError } from "@/app/(public)/auth-ui";
 
 export function ChatForm({ code }: { code: string }) {
@@ -34,7 +35,7 @@ export function ChatForm({ code }: { code: string }) {
           rows={2}
           maxLength={1000}
           placeholder="Мессеж бичих…"
-          className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-200"
+          className={inputClass}
         />
       </label>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -45,13 +46,13 @@ export function ChatForm({ code }: { code: string }) {
             type="file"
             multiple
             accept="image/jpeg,image/png,image/webp"
-            className="max-w-full text-sm file:mr-2 file:rounded-lg file:border-0 file:bg-stone-200 file:px-3 file:py-1.5"
+            className="max-w-full text-sm file:mr-2 file:rounded-full file:border-0 file:bg-tint file:min-h-11 file:px-4 file:font-bold file:text-brand"
           />
         </label>
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-amber-700 px-4 py-2 font-medium text-white hover:bg-amber-800 disabled:opacity-60"
+          className={buttonClass()}
         >
           {pending ? "Илгээж байна…" : "Илгээх"}
         </button>

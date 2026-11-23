@@ -6,7 +6,7 @@ import { createUser } from "../../../test/factories";
 import type { Viewer } from "../custom-order/access";
 import { CODE_ALPHABET } from "../custom-order/code";
 import { openBakery } from "../identity/bakery";
-import { REVIEW_LIMITS, listBakeryReviews, listPublicReviews, ratingAverages, ratingSummary, reviewFor, setReviewHidden, submitReview } from "./review";
+import { REVIEW_LIMITS, listBakeryReviews, listPublicReviews, ratingAverages, ratingSummary, reviewFor, reviewedCodes, setReviewHidden, submitReview } from "./review";
 
 const NOW = new Date("2026-11-23T02:00:00Z");
 const later = (m: number) => new Date(NOW.getTime() + m * 60_000);
@@ -150,6 +150,8 @@ describe("summary and lists", () => {
     const o = await order(a.bakeryId);
     await submitReview(o.viewer, o.order.code, { rating: "2", comment: "" }, NOW);
     expect(await ratingSummary(b.bakeryId)).toBeNull();
+    expect(await reviewedCodes(o.viewer.id)).toEqual(new Set([o.order.code]));
+    expect(await reviewedCodes("someone-else")).toEqual(new Set());
     expect(await listBakeryReviews(b.bakeryId)).toEqual([]);
   });
 });

@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { seedCustomOrder } from "./db";
+import { seedCustomOrder, sql } from "./db";
 import { expect, newClient, test } from "./fixtures";
 import { approveBakery, completeProfile, openBakery, registerUser } from "./helpers";
 import { lastNotification } from "./notices";
@@ -76,5 +76,44 @@ test("the customer cancels a request and the тогооч is told", async ({ pag
   await page.goto(`/dashboard/orders/${code}`);
   await expect(page.getByTestId("order-status")).toHaveText("Цуцалсан");
   await expect(page.getByTestId("decline-form")).toHaveCount(0);
+  await client.close();
+});
+
+// Site design: what the customer must do comes first; finished orders are on their own tab; the order shows its progress.
+test("the order list puts the customer's turn first and keeps finished orders apart", async ({ page, browser }, info) => {
+  await registerUser(page);
+  const slug = await openBakery(page, "Жагсаалт Бялуу");
+  await completeProfile(page);
+  approveBakery(slug);
+  const client = await newClient(browser);
+  const tab = await client.newPage();
+  await tab.setViewportSize({ width: 375, height: 812 });
+  const customer = await registerUser(tab);
+  const waiting = seedCustomOrder(slug, customer.e164, "WATT-2345");
+  const making = seedCustomOrder(slug, customer.e164, "MAKE-2345");
+  const given = seedCustomOrder(slug, customer.e164, "GVEN-2345");
+  sql(`UPDATE "Order" SET "status" = 'awaiting_deposit', "depositDueAt" = now() + interval '20 hours', "createdAt" = now() - interval '2 hours' WHERE "code" = '${waiting}'`);
+  sql(`UPDATE "Order" SET "status" = 'in_progress' WHERE "code" = '${making}'`);
+  sql(`UPDATE "Order" SET "status" = 'handed_over', "handedOverAt" = now(), "closedAt" = now() WHERE "code" = '${given}'`);
+
+  await tab.goto("/orders");
+  const rows = tab.getByTestId("order-row");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText(waiting); // older, but it waits for the customer
+  expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await tab.screenshot({ path: info.outputPath("orders.png") });
+
+  await tab.getByTestId("tab-done").click();
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText(given);
+  await expect(rows).toContainText("Үнэлгээ өгөх");
+  await rows.click();
+  await expect(tab.getByTestId("order-step")).toHaveText("6/6 · Авсан");
+  await expect(tab.getByTestId("review-form")).toBeVisible();
+
+  await tab.goto(`/orders/${making}`);
+  await expect(tab.getByTestId("order-step")).toHaveText("4/6 · Хийж байна");
+  await expect(tab.getByTestId("main-action")).toHaveCount(0); // the тогооч's turn
+  await tab.screenshot({ path: info.outputPath("order.png") });
   await client.close();
 });

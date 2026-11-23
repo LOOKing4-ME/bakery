@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isOpen, chatOpen, loadOrderFor, readThread } from "@/modules/custom-order";
+import { ActionBar } from "@/components/ui/action-bar";
+import { PageHeader } from "@/components/ui/page-header";
+import { chatOpen, customerAction, isDone, isOpen, loadOrderFor, readThread } from "@/modules/custom-order";
 import { requireUser } from "@/modules/identity";
 import { currentInvoice, paymentHistory } from "@/modules/payments";
 import { CancelPaid } from "./payment-controls";
@@ -13,7 +15,7 @@ import { reviewFor } from "@/modules/reviews";
 import { PaymentPanel } from "./payment-panel";
 import { DepositDue, OrderHistory, OrderSummary, PaymentHistory, QuoteSummary } from "../order-summary";
 import { OrderChat } from "../order-chat";
-import { StatusBadge } from "../status-badge";
+import { OrderProgress } from "../order-progress";
 import { AcceptQuote, CancelOrder } from "./customer-controls";
 
 type Props = { params: Promise<{ code: string }> };
@@ -31,26 +33,36 @@ export default async function OrderDetailPage({ params }: Props) {
   const review = order.status === "handed_over" ? await reviewFor(order.id) : null;
   const dispute = order.status === "handed_over" ? await disputeFor(order.id) : null;
   const now = new Date();
+  const action = customerAction(order.status, review !== null);
 
   return (
-    <article data-testid="order-detail">
-      <Link href="/orders" className="text-sm text-stone-500 hover:text-stone-800">
-        ← Миний захиалга
-      </Link>
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="font-mono text-2xl font-semibold" data-testid="order-code">
-          {order.code}
-        </h1>
-        <StatusBadge status={order.status} kind={order.kind} />
+    <article data-testid="order-detail" className={action === "accept" ? "pb-32" : ""}>
+      <PageHeader
+        title={
+          <span className="font-mono" data-testid="order-code">
+            {order.code}
+          </span>
+        }
+        back={{ href: isDone(order.status) ? "/orders?tab=done" : "/orders", label: "Захиалгууд руу буцах" }}
+        action={
+          <a href="#chat" aria-label="Чат" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-tint text-brand">
+            <svg aria-hidden viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round">
+              <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" />
+            </svg>
+          </a>
+        }
+      />
+      <div className="mt-2">
+        <OrderProgress status={order.status} kind={order.kind} />
       </div>
-      <p className="mt-1 text-stone-600">
-        <Link href={`/b/${order.bakery.slug}`} className="font-medium text-amber-800 hover:underline">
+      <p className="mt-3 text-muted">
+        <Link href={`/b/${order.bakery.slug}`} className="inline-flex min-h-11 items-center text-lg font-extrabold text-brand">
           {order.bakery.name}
         </Link>{" "}
-        · {order.kind === "custom" ? "Custom торт" : "Бэлэн бүтээгдэхүүн"}
+        · {order.kind === "custom" ? "Өөрийн торт" : "Бэлэн бүтээгдэхүүн"}
       </p>
       {order.closedReason && (
-        <p className="mt-3 rounded-lg bg-stone-100 p-3 text-sm text-stone-700" data-testid="closed-reason">
+        <p className="mt-3 rounded-2xl bg-field p-3 text-sm text-ink" data-testid="closed-reason">
           {order.closedReason}
         </p>
       )}
@@ -71,27 +83,29 @@ export default async function OrderDetailPage({ params }: Props) {
       {dispute && <DisputeStatus dispute={dispute} audience="customer" />}
       {order.status === "handed_over" && <ReviewForm code={order.code} existing={review} />}
       {order.currentQuote && <QuoteSummary quote={order.currentQuote} title={order.kind === "products" ? "Захиалгын дүн" : "Тогоочийн үнийн санал"} kind={order.kind} />}
-      {order.status === "quoted" && order.currentQuote && (
-        <AcceptQuote code={order.code} quoteId={order.currentQuote.id} deposit={order.currentQuote.deposit} />
-      )}
       <OrderSummary order={order} audience="customer" />
       <PaymentHistory payments={payments} />
       <OrderHistory events={order.events} kind={order.kind} />
       <OrderChat code={order.code} messages={messages} open={chatOpen(order, new Date())} />
       {isOpen(order.status) && (
-        <div className="mt-8">
+        <div className="mt-6">
           <CancelOrder code={order.code} />
         </div>
       )}
       {!dispute && disputeWindowOpen(order, now) && (
-        <div className="mt-8">
+        <div className="mt-6">
           <DisputeForm code={order.code} />
         </div>
       )}
       {order.status === "in_progress" && order.currentQuote && (
-        <div className="mt-8">
+        <div className="mt-6">
           <CancelPaid code={order.code} deposit={order.currentQuote.deposit} />
         </div>
+      )}
+      {action === "accept" && order.currentQuote && (
+        <ActionBar data-testid="main-action">
+          <AcceptQuote code={order.code} quoteId={order.currentQuote.id} deposit={order.currentQuote.deposit} />
+        </ActionBar>
       )}
     </article>
   );

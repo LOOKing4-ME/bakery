@@ -9,18 +9,18 @@ const who = (m: ChatMessage) => (m.from === "me" ? "Та" : m.from === "baker" ?
 /** The order's chat, shared by the customer and тогооч pages. `open` is false once it is read-only. */
 export function OrderChat({ code, messages, open }: { code: string; messages: ChatMessage[]; open: boolean }) {
   return (
-    <section className="mt-6" aria-labelledby="chat-title">
-      <h2 id="chat-title" className="font-semibold">
+    <section id="chat" className="mt-7 scroll-mt-4" aria-labelledby="chat-title">
+      <h2 id="chat-title" className="text-xl font-extrabold">
         Чат
       </h2>
       {messages.length === 0 ? (
-        <p className="mt-2 text-sm text-stone-500">Загвар, хүргэлтийн нарийн зүйлийг энд ярилцана.</p>
+        <p className="mt-2 text-sm text-muted">Загвар, хүргэлтийн нарийн зүйлийг энд ярилцана.</p>
       ) : (
         <ol className="mt-3 space-y-3" data-testid="chat-thread">
           {messages.map((m) => (
             <li key={m.id} className={`flex ${m.from === "me" ? "justify-end" : "justify-start"}`} data-testid="chat-message">
-              <div className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${m.from === "me" ? "bg-amber-100" : "border border-stone-200 bg-white"}`}>
-                <p className="text-xs text-stone-500">
+              <div className={`max-w-[85%] rounded-[1.375rem] px-4 py-2.5 text-base ${m.from === "me" ? "bg-brand text-white" : "bg-surface shadow-card"}`}>
+                <p className={`text-xs ${m.from === "me" ? "text-white/85" : "text-muted"}`}>
                   {who(m)} · {when(m.createdAt)}
                 </p>
                 {m.body && <p className="mt-0.5 whitespace-pre-line break-words">{m.body}</p>}
@@ -48,7 +48,7 @@ export function OrderChat({ code, messages, open }: { code: string; messages: Ch
           <ChatRefresh />
         </>
       ) : (
-        <p className="mt-3 rounded-lg bg-stone-100 p-3 text-sm text-stone-600" data-testid="chat-closed">
+        <p className="mt-3 rounded-2xl bg-field p-3 text-sm text-muted" data-testid="chat-closed">
           Захиалга хаагдсанаас хойш 7 хоног өнгөрсөн тул чат зөвхөн уншигдана.
         </p>
       )}

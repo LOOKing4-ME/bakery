@@ -11,18 +11,18 @@ const LABEL: Record<Dispute["status"], string> = {
 /** The dispute on an order, as both sides see it. */
 export function DisputeStatus({ dispute, audience }: { dispute: Dispute; audience: "customer" | "baker" }) {
   return (
-    <section className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm" data-testid="dispute-status">
-      <h2 className="font-semibold text-red-900">{LABEL[dispute.status]}</h2>
-      <p className="mt-1 whitespace-pre-line break-words text-stone-800">
-        <span className="text-stone-500">{audience === "customer" ? "Таны бичсэн: " : "Захиалагчийн бичсэн: "}</span>
+    <section className="mt-6 rounded-3xl bg-danger-soft p-4 text-[15px]" data-testid="dispute-status">
+      <h2 className="font-extrabold text-danger">{LABEL[dispute.status]}</h2>
+      <p className="mt-1 whitespace-pre-line break-words text-ink">
+        <span className="text-muted">{audience === "customer" ? "Таны бичсэн: " : "Захиалагчийн бичсэн: "}</span>
         {dispute.reason}
       </p>
       {dispute.status === "open" && audience === "baker" && (
-        <p className="mt-2 text-xs text-stone-600">Шийдвэр гартал энэ захиалгын мөнгө танд шилжихгүй.</p>
+        <p className="mt-2 text-xs text-muted">Шийдвэр гартал энэ захиалгын мөнгө танд шилжихгүй.</p>
       )}
       {dispute.resolution && (
-        <p className="mt-2 text-stone-800">
-          <span className="text-stone-500">Админы шийдвэр: </span>
+        <p className="mt-2 text-ink">
+          <span className="text-muted">Админы шийдвэр: </span>
           {dispute.resolution}
           {dispute.refundAmount ? ` (${formatMnt(dispute.refundAmount)})` : ""}
         </p>

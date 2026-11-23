@@ -5,6 +5,7 @@ export {
   listPublicReviews,
   ratingAverages,
   ratingSummary,
+  reviewedCodes,
   REVIEW_LIMITS,
   reviewFor,
   setReviewHidden,
