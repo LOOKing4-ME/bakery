@@ -3,6 +3,7 @@ export { shortName } from "./names";
 export {
   listBakeryReviews,
   listPublicReviews,
+  ratingAverages,
   ratingSummary,
   REVIEW_LIMITS,
   reviewFor,

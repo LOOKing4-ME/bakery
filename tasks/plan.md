@@ -22,7 +22,7 @@ Source spec: [SPEC-site-design.md](../SPEC-site-design.md) · Module map: [CAPAB
 ## Task List
 Дэлгэрэнгүй: [tasks/todo.md](todo.md)
 - [x] D1: Token, Nunito, нийтлэг компонент, доод цэс — M
-- [ ] D2: Нүүрний өгөгдөл (хайлт, олон шүүлтүүр, зураг, од) — M
+- [x] D2: Нүүрний өгөгдөл (хайлт, олон шүүлтүүр, зураг, од) — M
 - [ ] D3: Нүүр хуудас — M
 
 ### Checkpoint 1 — хэрэглэгч нүүрийг localhost дээр үзнэ

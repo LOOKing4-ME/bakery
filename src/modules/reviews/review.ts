@@ -83,6 +83,12 @@ export async function ratingSummary(bakeryId: string): Promise<{ average: number
   return { average: Math.round(a._avg.rating * 10) / 10, count: a._count._all };
 }
 
+/** The average of each bakery that has visible reviews, for lists. One query. */
+export async function ratingAverages(bakeryIds: string[]): Promise<Map<string, number>> {
+  const rows = await db.review.groupBy({ by: ["bakeryId"], where: { bakeryId: { in: bakeryIds }, hiddenAt: null }, _avg: { rating: true } });
+  return new Map(rows.flatMap((r) => (r._avg.rating === null ? [] : [[r.bakeryId, Math.round(r._avg.rating * 10) / 10] as const])));
+}
+
 export interface PublicReview {
   rating: number;
   comment: string;

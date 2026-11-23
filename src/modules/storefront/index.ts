@@ -16,7 +16,7 @@ export {
   type BakeryImage,
   type ImageKind,
 } from "./moderation";
-export { PAGE_SIZE, listBakeries, type BakeryCard, type DiscoveryFilter } from "./discovery";
+export { PAGE_SIZE, discoveryHref, listBakeries, parseDiscovery, type BakeryCard, type DiscoveryFilter } from "./discovery";
 export {
   removeBrandImageAction,
   addPortfolioAction,

@@ -1,10 +1,10 @@
 import type { BakeryStatus, District, EventType } from "@prisma/client";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { resetDatabase } from "../../../test/db";
 import { createUser } from "../../../test/factories";
 import { openBakery } from "../identity/bakery";
-import { PAGE_SIZE, listBakeries } from "./discovery";
+import { CARD_IMAGES, PAGE_SIZE, discoveryHref, listBakeries, parseDiscovery } from "./discovery";
 
 async function bakery(
   slug: string,
@@ -14,10 +14,11 @@ async function bakery(
     eventTypes?: EventType[];
     delivers?: District[];
     prices?: number[];
+    name?: string;
   } = {},
 ) {
   const { user } = await createUser();
-  const r = await openBakery(user.id, { name: slug.toUpperCase(), slug, phone: "99112233" });
+  const r = await openBakery(user.id, { name: opts.name ?? slug.toUpperCase(), slug, phone: "99112233" });
   if (!r.ok) throw new Error(r.error);
   const id = r.value.id;
   await db.bakery.update({ where: { id }, data: { status: opts.status ?? "approved", registerNo: "УБ12345678" } });
@@ -51,12 +52,15 @@ describe("listBakeries", () => {
     expect(total).toBe(2);
     expect(items.map((b) => b.slug).sort()).toEqual(["no-sizes", "open-one"]);
     expect(items.find((b) => b.slug === "open-one")).toEqual({
+      id: expect.any(String),
       slug: "open-one",
       name: "OPEN-ONE",
       district: "khan_uul",
       eventTypes: ["wedding"],
       logoKey: null,
       minBasePrice: 45000,
+      delivers: false,
+      images: [],
     });
     expect(items.find((b) => b.slug === "no-sizes")?.minBasePrice).toBeNull();
     expect(JSON.stringify(items)).not.toContain("УБ12345678");
@@ -66,15 +70,15 @@ describe("listBakeries", () => {
     await bakery("in-khan-uul", { district: "khan_uul" });
     await bakery("delivers-there", { district: "bayangol", delivers: ["khan_uul"] });
     await bakery("elsewhere", { district: "bayangol", delivers: ["sukhbaatar"] });
-    expect(await slugs({ district: "khan_uul" })).toEqual(["delivers-there", "in-khan-uul"]);
+    expect(await slugs({ districts: ["khan_uul"] })).toEqual(["delivers-there", "in-khan-uul"]);
   });
 
   it("filters by event type, and by both (spec: Хан-Уул + Хурим)", async () => {
     await bakery("wedding-khan-uul", { district: "khan_uul", eventTypes: ["wedding", "birthday"] });
     await bakery("birthday-khan-uul", { district: "khan_uul", eventTypes: ["birthday"] });
     await bakery("wedding-bayangol", { district: "bayangol", eventTypes: ["wedding"] });
-    expect(await slugs({ eventType: "wedding" })).toEqual(["wedding-bayangol", "wedding-khan-uul"]);
-    expect(await slugs({ district: "khan_uul", eventType: "wedding" })).toEqual(["wedding-khan-uul"]);
+    expect(await slugs({ eventTypes: ["wedding"] })).toEqual(["wedding-bayangol", "wedding-khan-uul"]);
+    expect(await slugs({ districts: ["khan_uul"], eventTypes: ["wedding"] })).toEqual(["wedding-khan-uul"]);
   });
 
   it(`pages by ${PAGE_SIZE}`, async () => {
@@ -89,6 +93,93 @@ describe("listBakeries", () => {
   });
 
   it("reports one page when there is nothing", async () => {
-    expect(await listBakeries({ district: "nalaikh" })).toEqual({ items: [], total: 0, page: 1, pageCount: 1 });
+    expect(await listBakeries({ districts: ["nalaikh"] })).toEqual({ items: [], total: 0, page: 1, pageCount: 1 });
+  });
+});
+
+describe("listBakeries: several filters, search and card details", () => {
+  beforeEach(resetDatabase);
+
+  it("matches any of several districts or events, and all kinds of filter together", async () => {
+    await bakery("wedding-khan", { district: "khan_uul", eventTypes: ["wedding"] });
+    await bakery("kids-bayan", { district: "bayangol", eventTypes: ["kids"], delivers: ["bayangol"] });
+    await bakery("corp-khan", { district: "khan_uul", eventTypes: ["corporate"] });
+    expect(await slugs({ eventTypes: ["wedding", "kids"] })).toEqual(["kids-bayan", "wedding-khan"]);
+    expect(await slugs({ districts: ["khan_uul", "bayangol"], eventTypes: ["kids", "corporate"] })).toEqual(["corp-khan", "kids-bayan"]);
+    expect(await slugs({ districts: [], eventTypes: [] })).toHaveLength(3);
+  });
+
+  it("filters by delivery; with districts, by delivery to them", async () => {
+    await bakery("no-delivery", { district: "khan_uul" });
+    await bakery("to-bayangol", { district: "khan_uul", delivers: ["bayangol"] });
+    await bakery("to-khan", { district: "bayangol", delivers: ["khan_uul"] });
+    const off = await bakery("switched-off", { district: "khan_uul", delivers: ["khan_uul"] });
+    await db.storefrontProfile.update({ where: { bakeryId: off }, data: { deliveryEnabled: false } });
+    expect(await slugs({ delivery: true })).toEqual(["to-bayangol", "to-khan"]);
+    expect(await slugs({ delivery: true, districts: ["khan_uul"] })).toEqual(["to-khan"]);
+    const { items } = await listBakeries();
+    expect(items.filter((b) => b.delivers).map((b) => b.slug).sort()).toEqual(["to-bayangol", "to-khan"]);
+  });
+
+  it("searches names without regard to case, as plain text, approved bakeries only", async () => {
+    await bakery("nomin", { name: "Номин Бялуу" });
+    await bakery("draft-nomin", { name: "Номин ноорог", status: "draft" });
+    await bakery("percent", { name: "100% Торт" });
+    expect(await slugs({ q: "номин" })).toEqual(["nomin"]);
+    expect(await slugs({ q: "  БЯЛУУ " })).toEqual(["nomin"]);
+    expect(await slugs({ q: "%" })).toEqual(["percent"]);
+    expect(await slugs({ q: "_" })).toEqual([]);
+    expect(await slugs({ q: "   " })).toHaveLength(2);
+  });
+
+  it("shows product photos: one of each product first, at most five, never hidden or unavailable ones", async () => {
+    const id = await bakery("photos");
+    const product = (name: string, position: number, imageKeys: string[], available = true) =>
+      db.product.create({ data: { bakeryId: id, name, price: 1000, position, imageKeys, available } });
+    await product("A", 0, ["a1", "a2", "a3"]);
+    await product("B", 1, ["b-hidden", "b2"]);
+    await product("C", 2, ["c1"], false);
+    await product("D", 3, ["d1", "d2"]);
+    await product("E", 4, []);
+    await db.hiddenImage.create({ data: { imageKey: "b-hidden", bakeryId: id } });
+    expect((await listBakeries()).items[0].images).toEqual(["a1", "b2", "d1", "a2", "d2"]);
+    expect(CARD_IMAGES).toBe(5);
+  });
+
+  it("reads every card's products in one query", async () => {
+    const spy = vi.spyOn(db.product, "findMany");
+    for (let i = 0; i < 4; i++) await bakery(`many-${i}`);
+    await listBakeries();
+    expect(spy).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+  });
+});
+
+describe("parseDiscovery and discoveryHref", () => {
+  it("reads single and repeated values, ignores anything unknown, and keeps old links working", () => {
+    expect(parseDiscovery({ district: "khan_uul", event: "wedding" })).toEqual({
+      q: "",
+      districts: ["khan_uul"],
+      eventTypes: ["wedding"],
+      delivery: false,
+      page: 1,
+    });
+    expect(parseDiscovery({ district: ["khan_uul", "toString", "khan_uul"], event: ["kids", "__proto__"], delivery: "1", q: " торт ", page: "3" })).toEqual({
+      q: "торт",
+      districts: ["khan_uul"],
+      eventTypes: ["kids"],
+      delivery: true,
+      page: 3,
+    });
+    expect(parseDiscovery({ q: ["a", "b"], page: "-2", delivery: "yes" })).toEqual({ q: "a", districts: [], eventTypes: [], delivery: false, page: 1 });
+    expect(parseDiscovery({ q: "x".repeat(200) }).q).toHaveLength(80);
+  });
+
+  it("builds a link that parses back to the same filter", () => {
+    const f = parseDiscovery({ district: ["khan_uul", "bayangol"], event: "kids", delivery: "1", q: "бялуу & торт" });
+    const href = discoveryHref({ ...f, page: 2 });
+    const u = new URL(href, "http://x");
+    expect(parseDiscovery({ district: u.searchParams.getAll("district"), event: u.searchParams.getAll("event"), delivery: u.searchParams.get("delivery")!, q: u.searchParams.get("q")!, page: u.searchParams.get("page")! })).toEqual({ ...f, page: 2 });
+    expect(discoveryHref(parseDiscovery({}))).toBe("/");
   });
 });

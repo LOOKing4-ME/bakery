@@ -10,11 +10,12 @@ Spec: [SPEC-site-design.md](../SPEC-site-design.md) · Plan: [plan.md](plan.md)
   - Verify: `Sheet`-ийн focus/Esc E2E эсвэл unit; контраст ≥ 4.5:1 тест; notifications E2E
   - Deps: —
   - Тэмдэглэл (2026-11-23): 23 контраст тест, 46/46 E2E. `Sheet`-ийн focus/Esc-ийг анх ашиглах D3-ын E2E шалгана.
-- [ ] **D2: Нүүрний өгөгдөл** — M
+- [x] **D2: Нүүрний өгөгдөл** — M
   - Acceptance: `listBakeries({ q, districts, eventTypes, delivery, page })`; карт: `images` (≤ 5, available, нуугдаагүй), `rating`, `delivers`;
     хуучин `?district=&event=` ажиллана; query тоо тогтмол; буруу утгыг үл тооно
   - Verify: integration (хосолсон шүүлтүүр, хайлт, нуугдсан/дууссан бүтээгдэхүүн, draft/suspended, нуугдсан сэтгэгдэл)
   - Deps: —
+  - Тэмдэглэл (2026-11-23): "Хүргэлттэй" + дүүрэг хамт бол тэр дүүрэгт хүргэдгийг л гаргана. Одны дундаж `ratingAverages` (reviews). Картын `minBasePrice`-ийг D3 хасна.
 - [ ] **D3: Нүүр хуудас** — M
   - Acceptance: саравч, уриа, хайлт; гүйлгэхэд уусна, шүүлтүүр тогтоно; олон сонголт, дүүргийн `Sheet`; солигддог зурагтай карт; хоосон төлөв; JS-гүй шүүлтүүр ажиллана
   - Verify: storefront-discovery E2E шинэчлэх + гүйлгэх, олон шүүлтүүр, reduced-motion

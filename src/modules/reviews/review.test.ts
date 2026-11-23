@@ -6,7 +6,7 @@ import { createUser } from "../../../test/factories";
 import type { Viewer } from "../custom-order/access";
 import { CODE_ALPHABET } from "../custom-order/code";
 import { openBakery } from "../identity/bakery";
-import { REVIEW_LIMITS, listBakeryReviews, listPublicReviews, ratingSummary, reviewFor, setReviewHidden, submitReview } from "./review";
+import { REVIEW_LIMITS, listBakeryReviews, listPublicReviews, ratingAverages, ratingSummary, reviewFor, setReviewHidden, submitReview } from "./review";
 
 const NOW = new Date("2026-11-23T02:00:00Z");
 const later = (m: number) => new Date(NOW.getTime() + m * 60_000);
@@ -132,6 +132,7 @@ describe("summary and lists", () => {
     // An admin hides the 5-star one.
     expect(await db.$transaction((tx) => setReviewHidden(s.bakeryId, ids[0], true, tx, later(10)))).toEqual({ ok: true, value: { changed: true } });
     expect(await ratingSummary(s.bakeryId)).toEqual({ average: 4, count: 2 });
+    expect(await ratingAverages([s.bakeryId, "none"])).toEqual(new Map([[s.bakeryId, 4]]));
     expect((await listPublicReviews(s.bakeryId, 20)).items).toHaveLength(2);
     const own = await listBakeryReviews(s.bakeryId);
     expect(own).toHaveLength(3);
