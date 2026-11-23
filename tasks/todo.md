@@ -50,10 +50,11 @@ Spec: [SPEC-site-design.md](../SPEC-site-design.md) · Plan: [plan.md](plan.md)
   - Acceptance: самбар, захиалга, шилжүүлэг, сэтгэгдэл, профайл, storefront-ийн бүх тохиргоо шинэ харагдацтай
   - Verify: bakery-profile, storefront-*, order-quote, payment-journey E2E
   - Deps: D1
-- [ ] **D9: Хөдөлгөөн** — M
+- [x] **D9: Хөдөлгөөн** — M
   - Acceptance: spec-ийн хүснэгт; эхлээд View Transitions туршилт; reduced-motion; дундуур дарж болно
   - Verify: E2E (шилжилтийн үед дарах, буцах, reduced-motion); navigation тест ногоон
   - Deps: D3–D8
+  - Тэмдэглэл (2026-11-23): View Transitions 250 мс хүлээнэ, удаан хуудас шилжилтгүй гарч, дээр нь явцын зураас. Бүтэн хуудасны skeleton (`loading.tsx`) хийгээгүй: 404 хариуны кодыг 200 болгоно; зөвхөн зургийн skeleton.
 - [ ] **D10: Дуусгах** — M
   - Acceptance: `src/app` (admin-аас бусад) амбер/stone 0 (тестээр); хүртээмж; бүх E2E; coverage босго; build
   - Verify: бүх команд

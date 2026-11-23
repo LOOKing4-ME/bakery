@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { FormError } from "@/app/(public)/auth-ui";
 import { ActionBar } from "@/components/ui/action-bar";
 import { Button } from "@/components/ui/button";
@@ -116,6 +116,12 @@ export function PaymentFlow({ code, due, invoice, paid }: Props) {
   );
 }
 
+const SPRINKLES = Array.from({ length: 14 }, (_, i) => {
+  const angle = (i / 14) * Math.PI * 2;
+  const far = 120 + (i % 3) * 26;
+  return [Math.round(Math.cos(angle) * far), Math.round(Math.sin(angle) * far), 120 + i * 37, ["bg-caramel", "bg-tint", "bg-danger"][i % 3]] as const;
+});
+
 function Paid({ purpose, amount, onClose }: { purpose: Purpose; amount: number; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -131,11 +137,21 @@ function Paid({ purpose, amount, onClose }: { purpose: Purpose; amount: number; 
     >
       <div className="mx-auto flex h-full max-w-md flex-col px-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-          <svg aria-hidden viewBox="0 0 132 132" width="132" height="132">
-            <circle cx="66" cy="66" r="66" className="fill-brand" />
-            <circle cx="66" cy="66" r="46" fill="#fff" />
-            <path d="m46 67 14 14 27-29" fill="none" className="stroke-brand" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <div className="relative">
+            {SPRINKLES.map(([x, y, turn, color], i) => (
+              <span
+                key={i}
+                aria-hidden
+                className={`sprinkle absolute left-1/2 top-1/2 -ml-1 -mt-2 h-4 w-2 rounded-full ${color}`}
+                style={{ "--x": `${x}px`, "--y": `${y}px`, "--turn": `${turn}deg` } as CSSProperties}
+              />
+            ))}
+            <svg aria-hidden viewBox="0 0 132 132" width="132" height="132" className="paid-mark relative">
+              <circle cx="66" cy="66" r="66" className="fill-brand" />
+              <circle cx="66" cy="66" r="46" fill="#fff" />
+              <path d="m46 67 14 14 27-29" fill="none" className="paid-tick stroke-brand" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
           <h2 id="paid-title" className="mt-3 text-[28px] font-extrabold">
             Төлбөр амжилттай
           </h2>

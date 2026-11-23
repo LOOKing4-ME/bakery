@@ -182,8 +182,8 @@ function Awning() {
 function Card({ bakery: b, rating }: { bakery: BakeryCard; rating?: number }) {
   const place = [b.district && DISTRICTS[b.district], b.delivers && "Хүргэлттэй"].filter(Boolean).join(" · ");
   return (
-    <Link href={`/b/${b.slug}`} data-testid="bakery-card" className="block overflow-hidden rounded-[1.625rem] bg-surface shadow-card">
-      <div className="relative h-[218px] bg-tint">
+    <Link href={`/b/${b.slug}`} data-testid="bakery-card" data-shares="" className="press block overflow-hidden rounded-[1.625rem] bg-surface shadow-card">
+      <div data-share="cover" className="relative h-[218px] bg-tint">
         {b.images.length > 0 ? (
           <CardPhotos urls={b.images.map(imageUrl)} />
         ) : b.logoKey ? (
@@ -200,11 +200,11 @@ function Card({ bakery: b, rating }: { bakery: BakeryCard; rating?: number }) {
         />
       </div>
       <div className="flex items-center gap-3 px-4 pb-4 pt-3.5">
-        <span className="relative flex size-[46px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-xl font-extrabold text-white">
+        <span data-share="logo" className="relative flex size-[46px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-xl font-extrabold text-white">
           {b.logoKey ? <Image src={imageUrl(b.logoKey)} alt="" fill unoptimized className="object-cover" /> : <span aria-hidden>{b.name.slice(0, 1)}</span>}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-lg font-extrabold leading-snug [overflow-wrap:anywhere]">{b.name}</span>
+          <span data-share="name" className="block w-fit text-lg font-extrabold leading-snug [overflow-wrap:anywhere]">{b.name}</span>
           {place && <span className="block text-sm text-muted">{place}</span>}
         </span>
         {rating !== undefined && (

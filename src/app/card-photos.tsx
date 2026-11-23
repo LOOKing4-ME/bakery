@@ -18,6 +18,7 @@ export function CardPhotos({ urls }: { urls: string[] }) {
   const [loaded, setLoaded] = useState(1);
   const [visible, setVisible] = useState(false);
   const [held, setHeld] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -74,6 +75,7 @@ export function CardPhotos({ urls }: { urls: string[] }) {
         }
       }}
     >
+      {!ready && <div aria-hidden className="absolute inset-0 bg-field motion-safe:animate-pulse" />}
       {urls.slice(0, Math.max(shownCount, current + 1)).map((url, i) => (
         <Image
           key={url}
@@ -82,6 +84,7 @@ export function CardPhotos({ urls }: { urls: string[] }) {
           fill
           unoptimized
           draggable={false}
+          onLoad={() => setReady(true)}
           className={`object-cover transition-opacity duration-700 motion-reduce:transition-none ${i === current ? "opacity-100" : "opacity-0"}`}
         />
       ))}

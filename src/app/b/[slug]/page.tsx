@@ -86,14 +86,14 @@ export default async function BakeryPage({ params, searchParams }: Props) {
       <TopBar name={bakery.name} />
 
       <FadeOnScroll data-testid="bakery-intro">
-        <div className="relative h-[280px] bg-linear-to-br from-brand to-tint">
+        <div data-share-target="cover" className="relative h-[280px] bg-linear-to-br from-brand to-tint">
           {sf.coverKey && <Image src={imageUrl(sf.coverKey)} alt="" fill priority unoptimized className="object-cover" />}
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-44 bg-linear-to-b from-page/0 to-page to-90%" />
         </div>
 
         <div className="relative -mt-16 px-4">
           <div className="flex items-center gap-3">
-            <span className="relative flex size-[70px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-surface bg-brand text-3xl font-extrabold text-white">
+            <span data-share-target="logo" className="relative flex size-[70px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-surface bg-brand text-3xl font-extrabold text-white">
               {sf.logoKey ? (
                 <Image src={imageUrl(sf.logoKey)} alt={`${bakery.name} лого`} fill unoptimized className="object-cover" />
               ) : (
@@ -101,7 +101,7 @@ export default async function BakeryPage({ params, searchParams }: Props) {
               )}
             </span>
             <div className="min-w-0">
-              <h1 className="text-2xl font-extrabold leading-tight [overflow-wrap:anywhere]" data-testid="bakery-title">
+              <h1 data-share-target="name" className="w-fit text-2xl font-extrabold leading-tight [overflow-wrap:anywhere]" data-testid="bakery-title">
                 {bakery.name}
               </h1>
               <p className="text-sm text-muted">{[sf.district && DISTRICTS[sf.district], sf.deliveryEnabled && "Хүргэлттэй"].filter(Boolean).join(" · ")}</p>

@@ -23,7 +23,7 @@ export function TopBar({ name }: { name: string }) {
         data-solid={solid}
         className={`flex h-[68px] items-center gap-3 px-3 transition-colors duration-200 motion-reduce:transition-none ${solid ? "bg-page shadow-card" : ""}`}
       >
-        <Link href="/" aria-label="Нүүр хуудас руу буцах" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-surface text-brand-deep shadow-card">
+        <Link href="/" data-back="" aria-label="Нүүр хуудас руу буцах" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-surface text-brand-deep shadow-card">
           <svg aria-hidden viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M19 12H5M11 6l-6 6 6 6" />
           </svg>

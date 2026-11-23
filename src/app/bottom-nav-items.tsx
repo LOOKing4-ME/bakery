@@ -72,6 +72,7 @@ export function BottomNavItems({ signedIn, unread }: { signedIn: boolean; unread
               aria-label={showBadge ? `${item.label}, ${unread} уншаагүй` : item.label}
               aria-current={isActive ? "page" : undefined}
               data-testid={`nav-${item.key}`}
+              data-nav-pill={isActive ? "" : undefined}
               className={
                 isActive
                   ? "flex h-14 items-center gap-2.5 rounded-full bg-brand-deep py-1.5 pl-1.5 pr-5 text-white"

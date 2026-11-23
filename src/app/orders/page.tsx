@@ -43,7 +43,7 @@ export default async function MyOrders({ searchParams }: { searchParams: Promise
         <ul className="mt-4 space-y-3.5" data-testid="order-list">
           {orders.map((o) => (
             <li key={o.code}>
-              <Link href={`/orders/${o.code}`} className={`flex gap-3.5 p-3.5 ${cardClass}`} data-testid="order-row">
+              <Link href={`/orders/${o.code}`} className={`press flex gap-3.5 p-3.5 ${cardClass}`} data-testid="order-row">
                 <span className="flex h-[104px] w-[92px] shrink-0 items-center justify-center overflow-hidden rounded-[1.125rem] bg-tint text-brand">
                   {o.photoKey ? (
                     // eslint-disable-next-line @next/next/no-img-element -- private photo, see order-summary.tsx

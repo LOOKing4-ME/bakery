@@ -1,7 +1,7 @@
 // Class strings shared by buttons, links that look like buttons, and form controls.
 
 const BUTTON =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-2 text-center text-base font-extrabold leading-tight disabled:opacity-60";
+  "press inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-2 text-center text-base font-extrabold leading-tight disabled:opacity-60";
 
 const VARIANTS = {
   primary: "bg-brand text-white hover:bg-brand-deep",
@@ -16,7 +16,7 @@ export type ButtonVariant = keyof typeof VARIANTS;
 export const buttonClass = (variant: ButtonVariant = "primary", extra = "") => `${BUTTON} ${VARIANTS[variant]} ${extra}`.trim();
 
 export const chipClass = (active: boolean, extra = "") =>
-  `inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-[15px] font-bold ${
+  `press inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-[15px] font-bold ${
     active ? "bg-brand text-white" : "bg-tint text-brand"
   } ${extra}`.trim();
 

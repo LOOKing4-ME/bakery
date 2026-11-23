@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Nunito } from "next/font/google";
 import { BottomNav } from "./bottom-nav";
+import { NavMotion } from "./nav-motion";
 import "./globals.css";
 
 // Downloaded at build time and served by us; the visitor's browser never contacts Google. cyrillic-ext has Ө and Ү.
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-screen bg-page pb-28 font-sans text-ink antialiased">
         {children}
         <BottomNav />
+        <NavMotion />
       </body>
     </html>
   );
