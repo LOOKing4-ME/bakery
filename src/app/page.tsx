@@ -4,7 +4,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonClass, chipClass, inputClass } from "@/components/ui/styles";
 import { imageUrl } from "@/lib/images/store";
-import { getCurrentUser, logoutAction } from "@/modules/identity";
+import { getCurrentUser } from "@/modules/identity";
 import { ratingAverages } from "@/modules/reviews";
 import { type BakeryCard, DISTRICTS, EVENT_TYPES, discoveryHref, listBakeries, parseDiscovery } from "@/modules/storefront";
 import { CardPhotos } from "./card-photos";
@@ -34,20 +34,12 @@ export default async function Home({ searchParams }: Props) {
           <p className="text-[15px] text-muted">Зууханаас дөнгөж гарсан шинэхэн амт</p>
 
           {user ? (
-            <form action={logoutAction} className="mt-2 flex flex-wrap items-center gap-x-4 text-sm">
-              <span data-testid="current-user" className="font-bold">
+            <p className="mt-1 text-[15px] text-muted">
+              Сайн байна уу,{" "}
+              <span data-testid="current-user" className="font-extrabold text-ink">
                 {user.name}
               </span>
-              <Link href="/orders" className="flex min-h-11 items-center font-bold text-brand">
-                Миний захиалга
-              </Link>
-              <Link href="/dashboard" className="flex min-h-11 items-center font-bold text-brand">
-                {user.bakeryId ? "Миний бэйкери" : "Бэйкери нээх"}
-              </Link>
-              <button type="submit" className="min-h-11 font-bold text-muted">
-                Гарах
-              </button>
-            </form>
+            </p>
           ) : (
             <nav aria-label="Бүртгэл" className="mt-3 flex gap-2">
               <Link href="/login" className={buttonClass("soft", "flex-1")}>

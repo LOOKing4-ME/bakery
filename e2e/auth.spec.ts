@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { freshPhone, login, registerUser, smsCode, wrongCode } from "./helpers";
+import { freshPhone, login, logout, registerUser, smsCode, wrongCode } from "./helpers";
 
 test("register with an SMS code, then log in with phone or email and the password", async ({ page }) => {
   const email = `e2e-${Date.now()}@example.mn`;
@@ -27,8 +27,7 @@ test("register with an SMS code, then log in with phone or email and the passwor
   expect(cookie?.sameSite).toBe("Lax");
 
   for (const identifier of [phone.local, email]) {
-    await page.getByRole("button", { name: "Гарах" }).click();
-    await expect(page.getByRole("link", { name: "Нэвтрэх" })).toBeVisible();
+    await logout(page);
     await login(page, identifier, "password123");
     await expect(page.getByTestId("current-user")).toHaveText("Тест Хэрэглэгч");
   }
@@ -36,8 +35,7 @@ test("register with an SMS code, then log in with phone or email and the passwor
 
 test("wrong password shows an error and keeps the identifier", async ({ page }) => {
   const user = await registerUser(page);
-  await page.getByRole("button", { name: "Гарах" }).click();
-  await expect(page.getByRole("link", { name: "Нэвтрэх" })).toBeVisible(); // logout finished
+  await logout(page);
   await login(page, user.local, "wrong-password");
   await expect(page.getByTestId("form-error")).toHaveText("Утас/имэйл эсвэл нууц үг буруу байна.");
   await expect(page.getByLabel("Утас эсвэл имэйл")).toHaveValue(user.local);

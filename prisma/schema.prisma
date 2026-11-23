@@ -178,6 +178,7 @@ model StorefrontProfile {
   depositPercent    Int         @default(50) // 50–100, share of the total paid up front
   pickupEnabled     Boolean     @default(true)
   deliveryEnabled   Boolean     @default(false)
+  deliveryWanted    Boolean     @default(false) // said "delivers" when opening; offered to customers only once deliveryEnabled
   deliveryFee       Int         @default(0) // ₮
   deliveryDistricts District[]
   updatedAt         DateTime    @updatedAt

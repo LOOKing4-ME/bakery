@@ -37,6 +37,7 @@ test("the тогооч gets in-app notifications and opens them from the bottom 
   await expect(page.getByTestId("nav-notifications")).toHaveAttribute("aria-current", "page");
   const items = page.getByTestId("notification");
   await expect(items).toHaveCount(2);
+  await expect(page.getByTestId("notification-day")).toHaveText(["Өнөөдөр"]);
   await expect(items.first()).toContainText(`Шинэ захиалгын хүсэлт ${code}`);
   await expect(items.last()).toContainText("нээгдлээ");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);

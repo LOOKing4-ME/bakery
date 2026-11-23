@@ -70,3 +70,20 @@ describe("fulfillment", () => {
     expect(await saveFulfillment(id, { ...both, ...change })).toEqual({ ok: false, error: "INVALID_INPUT" });
   });
 });
+
+describe("the delivery answer given when opening", () => {
+  beforeEach(resetDatabase);
+
+  it("is not an offer, and the saved settings replace it", async () => {
+    const { user } = await createUser();
+    const r = await openBakery(user.id, { name: "Сайхан", slug: "wants-delivery", phone: "99112233", delivers: "yes" });
+    if (!r.ok) throw new Error(r.error);
+    const row = () => db.storefrontProfile.findUniqueOrThrow({ where: { bakeryId: r.value.id } });
+    expect((await row()).deliveryWanted).toBe(true);
+    expect((await getFulfillment(r.value.id)).delivery).toEqual({ enabled: false, fee: 0, districts: [] });
+    await saveFulfillment(r.value.id, { ...both, deliveryEnabled: false });
+    expect((await row()).deliveryWanted).toBe(false);
+    await saveFulfillment(r.value.id, both);
+    expect((await row()).deliveryWanted).toBe(true);
+  });
+});

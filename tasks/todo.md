@@ -38,13 +38,13 @@ Spec: [SPEC-site-design.md](../SPEC-site-design.md) · Plan: [plan.md](plan.md)
   - Verify: order-*, payment-*, reviews, platform-admin E2E; төлөв → гол товч unit тест
   - Deps: D1
   - Тэмдэглэл (2026-11-23): хоёр commit: жагсаалт, дэлгэрэнгүй, чат; дараа нь төлбөрийн `Sheet`, автомат шалгалт, амжилтын дэлгэц.
-- [ ] **D7: Мэдэгдэл, профайл, бэйкери нээх** — M
+- [x] **D7: Мэдэгдэл, профайл, бэйкери нээх** — M
   - Acceptance: өдрөөр бүлэглэсэн мэдэгдэл; `/profile`; Гарах баталгаажуулалт; migration `deliveryWanted`; бэйкери нээхэд заавал Тийм/Үгүй; самбарт сануулга
   - Verify: integration (`deliveryWanted` хадгалах, хүргэлт санал болгохгүй), bakery, notifications, auth E2E
   - Deps: D1
 
 ### Checkpoint 2
-- [ ] Захиалагчийн бүх хуудсыг хэрэглэгч үзсэн
+- [x] Захиалагчийн бүх хуудсыг хэрэглэгч үзсэн, баталсан (2026-11-23)
 
 - [ ] **D8: Тогоочийн тал** — L (2 commit)
   - Acceptance: самбар, захиалга, шилжүүлэг, сэтгэгдэл, профайл, storefront-ийн бүх тохиргоо шинэ харагдацтай

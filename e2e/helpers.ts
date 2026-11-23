@@ -35,6 +35,14 @@ export async function registerUser(page: Page, opts: { name?: string; email?: st
   return { ...phone, name, password };
 }
 
+/** Signs out from the profile (asked to confirm) and ends on the home page. */
+export async function logout(page: Page) {
+  await page.goto("/profile");
+  await page.getByTestId("logout-start").click();
+  await page.getByRole("button", { name: "Тийм, гарах" }).click();
+  await expect(page.getByRole("link", { name: "Нэвтрэх" })).toBeVisible();
+}
+
 export async function login(page: Page, identifier: string, password: string) {
   await page.goto("/login");
   await page.getByLabel("Утас эсвэл имэйл").fill(identifier);
@@ -48,6 +56,7 @@ export async function openBakery(page: Page, name = "Сайхан Бялуу") {
   await page.goto("/dashboard/bakery/new");
   await page.getByLabel("Бэйкерийн нэр").fill(name);
   await page.getByLabel("Дэлгүүрийн хаяг").fill(slug);
+  await page.getByRole("radio", { name: /Үгүй/ }).check();
   await page.getByRole("button", { name: "Бэйкери нээх" }).click();
   await expect(page.getByTestId("bakery-status")).toHaveText("Ноорог");
   return slug;

@@ -8,9 +8,9 @@ import { type SlugError, checkSlug } from "./slug";
 
 export type OpenBakeryError = "INVALID_INPUT" | "INVALID_PHONE" | SlugError | "SLUG_TAKEN" | "ALREADY_OWNER";
 
-const openInput = z.object({ name: nameSchema, slug: z.string(), phone: z.string() });
+const openInput = z.object({ name: nameSchema, slug: z.string(), phone: z.string(), delivers: z.enum(["yes", "no"]).optional() });
 
-/** Step 1 of opening a bakery: name, address and contact phone. The bakery starts as a draft. */
+/** Step 1 of opening a bakery: name, address, contact phone and whether it delivers. The bakery starts as a draft. */
 export async function openBakery(userId: string, input: unknown): Promise<Result<Bakery, OpenBakeryError>> {
   const parsed = openInput.safeParse(input);
   if (!parsed.success) return err("INVALID_INPUT");
@@ -25,7 +25,15 @@ export async function openBakery(userId: string, input: unknown): Promise<Result
 
   try {
     const bakery = await db.bakery.create({
-      data: { ownerId: userId, name: parsed.data.name, slug: slug.value, phone, status: "draft" },
+      data: {
+        ownerId: userId,
+        name: parsed.data.name,
+        slug: slug.value,
+        phone,
+        status: "draft",
+        // Only the owner's answer. Customers are offered delivery once a fee and districts are set (storefront).
+        ...(parsed.data.delivers ? { storefront: { create: { deliveryWanted: parsed.data.delivers === "yes" } } } : {}),
+      },
     });
     return ok(bakery);
   } catch (e) {

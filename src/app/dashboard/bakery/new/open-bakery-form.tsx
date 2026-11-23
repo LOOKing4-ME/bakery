@@ -1,26 +1,37 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { openBakeryAction, type OpenBakeryState } from "@/modules/identity/actions";
 import { suggestSlug } from "@/modules/identity/slug";
 import { FormError, SubmitButton } from "@/app/(public)/auth-ui";
+import { Field } from "@/components/ui/field";
+import { inputClass } from "@/components/ui/styles";
 
-const inputClass =
-  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-200";
+const DELIVERS = [
+  { value: "yes", label: "Тийм", hint: "Хүргэж өгнө" },
+  { value: "no", label: "Үгүй", hint: "Зөвхөн ирж авна" },
+] as const;
 
 export function OpenBakeryForm({ defaultPhone }: { defaultPhone: string }) {
   const [state, action, pending] = useActionState<OpenBakeryState, FormData>(openBakeryAction, {});
   const [name, setName] = useState(state.values?.name ?? "");
   const [slug, setSlug] = useState(state.values?.slug ?? "");
+  const [delivers, setDelivers] = useState(state.values?.delivers ?? "");
   // Keep suggesting an address from the name until the owner types one themselves.
   const [slugEdited, setSlugEdited] = useState(Boolean(state.values?.slug));
 
   return (
-    <form action={action} className="space-y-4">
-      <FormError message={state.error} />
-
-      <label className="block">
-        <span className="mb-1 block text-sm font-medium">Бэйкерийн нэр</span>
+    <form
+      action={action}
+      onSubmit={(e) => {
+        // Sent inside a transition: a refused submit keeps what was typed and chosen (React resets <form action>).
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="space-y-4"
+    >
+      <Field label="Бэйкерийн нэр">
         <input
           name="name"
           required
@@ -32,12 +43,13 @@ export function OpenBakeryForm({ defaultPhone }: { defaultPhone: string }) {
           }}
           className={inputClass}
         />
-      </label>
+      </Field>
 
-      <label className="block">
-        <span className="mb-1 block text-sm font-medium">Дэлгүүрийн хаяг</span>
-        <div className="flex items-stretch overflow-hidden rounded-lg border border-stone-300 bg-white focus-within:border-amber-600 focus-within:ring-2 focus-within:ring-amber-200">
-          <span className="flex items-center bg-stone-100 px-3 text-sm text-stone-500">/b/</span>
+      <Field label="Дэлгүүрийн хаяг" hint="Латин жижиг үсэг, тоо, зураас. Үйлчлүүлэгчид энэ хаягаар таны дэлгүүрт орно.">
+        <span className="flex items-stretch overflow-hidden rounded-2xl bg-field has-focus-visible:outline-2 has-focus-visible:outline-brand">
+          <span aria-hidden className="flex items-center pl-4 text-muted">
+            /b/
+          </span>
           <input
             name="slug"
             required
@@ -48,27 +60,33 @@ export function OpenBakeryForm({ defaultPhone }: { defaultPhone: string }) {
               setSlug(e.target.value);
               setSlugEdited(true);
             }}
-            className="min-w-0 flex-1 px-3 py-2 outline-none"
-            aria-describedby="slug-hint"
+            className="min-h-12 min-w-0 flex-1 bg-transparent px-1 py-3 text-base outline-none"
           />
-        </div>
-        <span id="slug-hint" className="mt-1 block text-xs text-stone-500">
-          Латин жижиг үсэг, тоо, зураас. Үйлчлүүлэгчид энэ хаягаар таны дэлгүүрт орно.
         </span>
-      </label>
+      </Field>
 
-      <label className="block">
-        <span className="mb-1 block text-sm font-medium">Холбоо барих утас</span>
-        <input
-          name="phone"
-          type="tel"
-          inputMode="tel"
-          required
-          defaultValue={state.values?.phone ?? defaultPhone}
-          className={inputClass}
-        />
-      </label>
+      <Field label="Холбоо барих утас">
+        <input name="phone" type="tel" inputMode="tel" required defaultValue={state.values?.phone ?? defaultPhone} className={inputClass} />
+      </Field>
 
+      <fieldset>
+        <legend className="pb-2.5 text-lg font-extrabold">Хүргэлттэй юу?</legend>
+        <div className="grid grid-cols-2 gap-3">
+          {DELIVERS.map((o) => (
+            <label
+              key={o.value}
+              className="relative flex min-h-[88px] cursor-pointer flex-col justify-center rounded-3xl border-2 border-line bg-surface px-4 py-3 has-checked:border-brand has-checked:bg-field has-focus-visible:outline-2 has-focus-visible:outline-brand"
+            >
+              <input type="radio" name="delivers" value={o.value} required checked={delivers === o.value} onChange={() => setDelivers(o.value)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+              <span className="text-lg font-extrabold">{o.label}</span>
+              <span className="text-sm text-muted">{o.hint}</span>
+            </label>
+          ))}
+        </div>
+        <p className="mt-2 text-sm text-muted">Хүргэлтийн үнэ, дүүргээ дараа нь тохируулна.</p>
+      </fieldset>
+
+      <FormError message={state.error} />
       <SubmitButton pending={pending}>{pending ? "Нээж байна…" : "Бэйкери нээх"}</SubmitButton>
     </form>
   );

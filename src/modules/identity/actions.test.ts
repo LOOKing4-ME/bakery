@@ -156,16 +156,22 @@ describe("bakery actions", () => {
     const { user } = await createUser();
     await signInAs(user.id);
 
-    const bad = await actions.openBakeryAction({}, form({ name: "Сайхан", slug: "admin", phone: "99112233" }));
+    const bad = await actions.openBakeryAction({}, form({ name: "Сайхан", slug: "admin", phone: "99112233", delivers: "no" }));
+    for (const delivers of ["", "maybe"]) {
+      const unanswered = await actions.openBakeryAction({}, form({ name: "Сайхан", slug: "my-shop", phone: "99112233", delivers }));
+      expect(unanswered).toMatchObject({ values: { slug: "my-shop" }, error: "Хүргэлттэй эсэхээ сонгоно уу." });
+    }
     expect(bad).toMatchObject({ values: { slug: "admin" }, error: expect.stringContaining("ашиглах боломжгүй") });
 
-    expect(await redirectOf(() => actions.openBakeryAction({}, form({ name: "Сайхан", slug: "my-shop", phone: "99112233" })))).toBe(
+    expect(await redirectOf(() => actions.openBakeryAction({}, form({ name: "Сайхан", slug: "my-shop", phone: "99112233", delivers: "yes" })))).toBe(
       "/dashboard",
     );
-    expect(await redirectOf(() => actions.openBakeryAction({}, form({ name: "Дахин", slug: "other", phone: "99112233" })))).toBe(
+    expect(await redirectOf(() => actions.openBakeryAction({}, form({ name: "Дахин", slug: "other", phone: "99112233", delivers: "no" })))).toBe(
       "/dashboard",
     );
     expect(await db.bakery.count()).toBe(1);
+    // "Delivers" is only remembered: nothing is offered until a fee and districts are set.
+    expect(await db.storefrontProfile.findFirstOrThrow()).toMatchObject({ deliveryWanted: true, deliveryEnabled: false, deliveryDistricts: [] });
 
     const invalid = await actions.saveProfileAction({}, form({ ...profile, registerNo: "1234567" }));
     expect(invalid).toMatchObject({ error: expect.stringContaining("Регистрийн дугаар"), values: { bank: "khan" } });

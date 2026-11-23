@@ -78,7 +78,7 @@ test("a customer sends a custom-cake request from the calculator", async ({ page
   expect((await tab.request.get(photoUrl.replace("/orders/media/", "/media/"))).status()).toBe(404);
 
   await tab.goto("/");
-  await tab.getByRole("link", { name: "Миний захиалга" }).click();
+  await tab.getByTestId("nav-orders").click();
   await expect(tab.getByTestId("order-row")).toHaveCount(1);
   await tab.getByTestId("order-row").click();
   await expect(tab).toHaveURL(new RegExp(`/orders/${code}$`));

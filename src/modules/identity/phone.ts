@@ -8,3 +8,6 @@ export function normalizePhone(input: string): string | null {
   const match = /^(?:\+?976)?([5689]\d{7})$/.exec(compact);
   return match ? `+976${match[1]}` : null;
 }
+
+/** "+97699112233" → "9911 ••••", for showing people their own number without spelling it out on screen. */
+export const maskPhone = (e164: string) => `${e164.replace(/^\+976/, "").slice(0, 4)} ••••`;

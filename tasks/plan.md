@@ -29,7 +29,7 @@ Source spec: [SPEC-site-design.md](../SPEC-site-design.md) · Module map: [CAPAB
 - [x] D4: Бэйкерийн хуудас — M
 - [x] D5: Захиалгын маягтууд, нэвтрэх/бүртгүүлэх/нууц үг — M
 - [x] D6: Захиалгууд, чат, маргаан, төлбөрийн цонх — L (2 commit: жагсаалт+дэлгэрэнгүй, төлбөр)
-- [ ] D7: Мэдэгдэл, `/profile`, бэйкери нээх (`deliveryWanted`) — M
+- [x] D7: Мэдэгдэл, `/profile`, бэйкери нээх (`deliveryWanted`) — M
 
 ### Checkpoint 2 — захиалагчийн тал бүтэн
 - [ ] D8: Тогоочийн самбар ба дэд хуудсууд — L (2 commit: самбар+захиалга, storefront тохиргоо)

@@ -129,7 +129,7 @@ export async function logoutAction(): Promise<void> {
 
 // ---------- Open a bakery (step 1) ----------
 
-export type OpenBakeryState = { error?: string; values?: { name: string; slug: string; phone: string } };
+export type OpenBakeryState = { error?: string; values?: { name: string; slug: string; phone: string; delivers: string } };
 
 const BAKERY_MESSAGES = {
   INVALID_INPUT: "Бэйкерийн нэрийг оруулна уу (80 тэмдэгтээс ихгүй).",
@@ -142,7 +142,8 @@ const BAKERY_MESSAGES = {
 
 export async function openBakeryAction(_prev: OpenBakeryState, form: FormData): Promise<OpenBakeryState> {
   const user = await requireUser();
-  const values = { name: field(form, "name"), slug: field(form, "slug"), phone: field(form, "phone") };
+  const values = { name: field(form, "name"), slug: field(form, "slug"), phone: field(form, "phone"), delivers: field(form, "delivers") };
+  if (values.delivers !== "yes" && values.delivers !== "no") return { values, error: "Хүргэлттэй эсэхээ сонгоно уу." };
   const result = await openBakery(user.id, values);
   if (!result.ok) {
     if (result.error === "ALREADY_OWNER") redirect("/dashboard");

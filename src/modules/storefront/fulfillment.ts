@@ -58,6 +58,8 @@ export async function saveFulfillment(bakeryId: string, input: unknown): Promise
   const data = {
     pickupEnabled: d.pickupEnabled,
     deliveryEnabled: d.deliveryEnabled,
+    // The answer given when opening the bakery is now replaced by the actual settings.
+    deliveryWanted: d.deliveryEnabled,
     deliveryFee: d.deliveryFee,
     deliveryDistricts: districts,
     ...(deposit ? { depositPercent: deposit.data } : {}),

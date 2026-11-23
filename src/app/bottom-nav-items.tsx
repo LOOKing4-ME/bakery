@@ -12,14 +12,14 @@ const ITEMS: { key: Key; label: string; href: string; needsLogin: boolean }[] = 
   { key: "home", label: "Нүүр", href: "/", needsLogin: false },
   { key: "notifications", label: "Мэдэгдэл", href: "/notifications", needsLogin: true },
   { key: "orders", label: "Захиалга", href: "/orders", needsLogin: true },
-  { key: "profile", label: "Профайл", href: "/dashboard", needsLogin: true },
+  { key: "profile", label: "Профайл", href: "/profile", needsLogin: true },
 ];
 
 function activeKey(path: string): Key | null {
   if (path === "/" || path.startsWith("/b/")) return "home";
   if (path.startsWith("/notifications")) return "notifications";
   if (path.startsWith("/orders")) return "orders";
-  if (path.startsWith("/dashboard")) return "profile";
+  if (path.startsWith("/profile") || path.startsWith("/dashboard")) return "profile";
   return null;
 }
 

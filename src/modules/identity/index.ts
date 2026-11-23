@@ -25,3 +25,4 @@ export {
   type ProfileState,
   type RegisterState,
 } from "./actions";
+export { maskPhone } from "./phone";

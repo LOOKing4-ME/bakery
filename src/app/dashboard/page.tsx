@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { bakeryOrderCounts, unreadTotal } from "@/modules/custom-order";
 import { BANKS, getOwnedBakery, isProfileComplete, requireUser } from "@/modules/identity";
+import { getStorefrontProfile } from "@/modules/storefront";
 
 const STATUS: Record<string, { label: string; className: string; note: string }> = {
   draft: {
@@ -28,6 +29,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   if (!bakery) redirect("/dashboard/bakery/new");
   const orderCounts = await bakeryOrderCounts(bakery.id);
   const unread = await unreadTotal(user.id, { bakeryId: bakery.id });
+  const storefront = await getStorefrontProfile(bakery.id);
   const status = STATUS[bakery.status];
   const complete = isProfileComplete(bakery);
 
@@ -58,6 +60,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </div>
       ) : (
         <p className="mt-6 rounded-lg border border-stone-200 bg-white p-4 text-stone-700">{status.note}</p>
+      )}
+
+      {storefront.deliveryWanted && !storefront.deliveryEnabled && (
+        <Link href="/dashboard/storefront/fulfillment" data-testid="delivery-reminder" className="mt-4 block rounded-3xl bg-warn-soft p-4 text-[15px] font-bold text-warn">
+          Хүргэлтийн үнэ, дүүргээ оруулна уу. Оруулах хүртэл захиалагчид хүргэлт санал болгохгүй. →
+        </Link>
       )}
 
       <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4">

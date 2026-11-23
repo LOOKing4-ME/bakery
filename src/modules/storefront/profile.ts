@@ -20,6 +20,7 @@ const DEFAULTS: StorefrontSettings = {
   depositPercent: 50,
   pickupEnabled: true,
   deliveryEnabled: false,
+  deliveryWanted: false,
   deliveryFee: 0,
   deliveryDistricts: [],
 };

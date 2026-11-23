@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 const SESSION_COOKIE = "session"; // keep in sync with src/modules/identity/session-cookie.ts
-const PROTECTED = ["/dashboard", "/admin"];
+const PROTECTED = ["/dashboard", "/admin", "/profile"];
 
 /**
  * Optimistic gate only: sends visitors without a session cookie to /login early.
