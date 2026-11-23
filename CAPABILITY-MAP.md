@@ -18,8 +18,12 @@ custom торт захиалга авдаг, төлбөр нь платформ�
 | `bakery-admin` | Админ вэб: шалгагдаж буй бэйкериудын жагсаалт, дэлгэрэнгүй, батлах / данс дахин баталгаажуулах, түр хаах; зохисгүй зураг нуух (CLI-г орлоно) | identity, storefront | [SPEC-bakery-admin.md](SPEC-bakery-admin.md) |
 | `reviews` | Хүлээлгэж өгсөн захиалга бүрт 1–5 од, сэтгэгдэл (зураггүй); бэйкерийн хуудсанд дундаж + дарахад жагсаалт; админ нууна | custom-order, storefront, notifications | [SPEC-reviews.md](SPEC-reviews.md) |
 | `platform-admin` | Маргаан (бүтэн / хэсэгчилсэн буцаалт, татгалзах), амжилтгүй буцаалт, админы захиалга харах (шилжүүлэг payments-д) | identity, custom-order, payments, notifications | [SPEC-platform-admin.md](SPEC-platform-admin.md) |
+| `site-design` | Өнгө, фонт, нийтлэг хэсэг, одоо байгаа хуудсуудын шинэ харагдац | бүх дээрх | [SPEC-site-design.md](SPEC-site-design.md) |
+| `cake-builder` | Захиалгат тортны сонголт (тогооч тэмдэглэнэ), 3D торт бүтээх | site-design, storefront, custom-order | — |
+| `cart-chat` | Бүтээгдэхүүний ангилал, сагс, чатын жагсаалт, "Асуух", 5 товчтой цэс | site-design, storefront, custom-order, notifications | — |
+| `admin-design` | Админы бараан самбар (PC, утас) | site-design, bakery-admin, platform-admin | — |
 
-Хийх дараалал: identity → storefront → bakery-admin → custom-order → payments (P1–P5) → **notifications** → payments (P6–P9) → reviews → platform-admin → **сайтын дизайн**
+Хийх дараалал: identity → storefront → bakery-admin → custom-order → payments (P1–P5) → **notifications** → payments (P6–P9) → reviews → platform-admin → **site-design → cake-builder → cart-chat → admin-design** (2026-11-23, mockup батлагдсан)
 
 **Сайтын дизайн** (бүх модулийн дараа, 2026-11-22 шийдсэн): модуль бүрийн UI одоогийн Tailwind загвараар (амбер) ажиллагаатай
 хийгдэнэ; бүх дэлгэц бэлэн болсны дараа нэг дор дизайн (mockup → батлах → бүх хуудсанд хэрэгжүүлэх) хийнэ. E2E нь товчны нэр,

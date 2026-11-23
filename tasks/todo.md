@@ -1,48 +1,59 @@
-# Tasks: platform-admin (V1)
+# Tasks: site-design
 
-Spec: [SPEC-platform-admin.md](../SPEC-platform-admin.md) · Plan: [plan.md](plan.md)
-Бүх task-д: эхлээд тест (TDD), дуусахад `pnpm lint && pnpm typecheck && pnpm test` ногоон. Шинэ мэдэгдлийн текстийг commit-оос өмнө батлуулна.
+Spec: [SPEC-site-design.md](../SPEC-site-design.md) · Plan: [plan.md](plan.md)
+Бүх task-д: логикт эхлээд тест (TDD); дуусахад `pnpm lint && pnpm typecheck && pnpm test` ногоон, холбогдох E2E ногоон
+(`--workers=1`), 375px-д хэвтээ scroll-гүй, шинэ харагдацын зургийг хэрэглэгчид үзүүлнэ. Commit зөвхөн хэрэглэгч хэлэхэд.
 
-- [x] **A1: Загварууд ба дүрмүүд** — M
-  - Acceptance:
-    - Migration: `Dispute`, `DisputeStatus`, `RefundStatus.manual`, `Refund.bankRef?`, `Refund.disputeId?`,
-      `AdminActionType` += `resolve_dispute`, `retry_refund`, `record_manual_refund`, `view_order_chat`
-    - `bakeryBalance`: нээлттэй маргаантай захиалга held (payments/ledger, payouts)
-    - `canViewOrderImage`: админд зөвхөн маргаантай захиалгын зураг
-  - Verify: payments/custom-order-ын тестүүд ногоон + шинэ тест (held, зургийн хандалт)
+- [ ] **D1: Суурь** — M
+  - Acceptance: `@theme` token; Nunito (cyrillic, cyrillic-ext); `Button`, `Chip`, `Field`, `Card`, `Sheet`, `PageHeader`, `EmptyState`;
+    доод цэс ба root layout шинэ өнгөтэй (4 товч хэвээр); 404/403 хуудас
+  - Verify: `Sheet`-ийн focus/Esc E2E эсвэл unit; контраст ≥ 4.5:1 тест; notifications E2E
   - Deps: —
-  - Тэмдэглэл (2026-11-23): маргааны зураг (`Dispute.imageKeys`) мөн `/orders/media`-аар оролцогч ба админд л харагдана.
+- [ ] **D2: Нүүрний өгөгдөл** — M
+  - Acceptance: `listBakeries({ q, districts, eventTypes, delivery, page })`; карт: `images` (≤ 5, available, нуугдаагүй), `rating`, `delivers`;
+    хуучин `?district=&event=` ажиллана; query тоо тогтмол; буруу утгыг үл тооно
+  - Verify: integration (хосолсон шүүлтүүр, хайлт, нуугдсан/дууссан бүтээгдэхүүн, draft/suspended, нуугдсан сэтгэгдэл)
+  - Deps: —
+- [ ] **D3: Нүүр хуудас** — M
+  - Acceptance: саравч, уриа, хайлт; гүйлгэхэд уусна, шүүлтүүр тогтоно; олон сонголт, дүүргийн `Sheet`; солигддог зурагтай карт; хоосон төлөв; JS-гүй шүүлтүүр ажиллана
+  - Verify: storefront-discovery E2E шинэчлэх + гүйлгэх, олон шүүлтүүр, reduced-motion
+  - Deps: D1, D2
 
-- [x] **A2: Маргаан нээх ба шийдэх** — M
-  - Acceptance:
-    - `openDispute(viewer, code, { reason }, images, now)`: захиалагч, `handed_over`, 48 цагийн дотор, нэг л; зураг хувийн санд; тогоочид мэдэгдэл
-    - `resolveDispute(admin, disputeId, { outcome: full|partial|reject, amount?, reason }, now)`: lock, нэг л шийдвэр, дүн ≤ төлсөн,
-      Refund (`pending`/`manual`), ledger, `AdminAction`; commit-ийн дараа QPay буцаалт; хоёр талд мэдэгдэл
-    - `/orders/<code>`: "Асуудал мэдэгдэх" (48 цаг), маргааны төлөв; `/dashboard/orders/<code>`: маргааны төлөв
-  - Verify: integration (хил, эрх, held, гурван шийдвэр, ledger нийлбэр, зэрэг)
-  - Deps: A1
-  - Тэмдэглэл (2026-11-23): бүтэн буцаалт QPay-ээр зөвхөн бүхэл төлбөрт; бусад тохиолдолд `manual`. `e2e/platform-admin.spec.ts`-ийн эхний хэсэг (маргаан нээх) бичигдсэн.
+### Checkpoint 1
+- [ ] Хэрэглэгч нүүрийг үзэж баталсан
 
-- [x] **A3: Админы маргаан ба буцаалт** — M
-  - Acceptance:
-    - `/admin/disputes`: нээлттэй эхэнд; `/admin/disputes/<id>`: захиалга, шалтгаан, зураг, чат (харсныг бүртгэнэ), шийдвэрийн форм
-    - `/admin/refunds`: `failed` / `manual` — "QPay-ээр дахин оролдох", "Гараар буцаасан" (гүйлгээний дугаар); захиалагчид мэдэгдэл
-  - Verify: action тест (anon → /login, админ бус → 403), давхар бүртгэл үгүй
-  - Deps: A2
-  - Тэмдэглэл (2026-11-23): "дахин оролдох" эхлээд буцаалтыг `pending` болгож авдаг тул хоёр админ зэрэг дарахад QPay-д нэг л хүсэлт. E2E-д нэмэгдсэн.
+- [ ] **D4: Бэйкерийн хуудас** — M
+  - Acceptance: уусдаг ковер, нимгэн мөр, од + сэтгэгдэл, 2 багана, тогтсон 2 товч (нөхцөлөөр); тооцоолуур, портфолио, холбоо барих доор; preview анхааруулга
+  - Verify: storefront-public/portfolio/calculator/products, reviews E2E
+  - Deps: D1
+- [ ] **D5: Маягтууд ба нэвтрэлт** — M
+  - Acceptance: `/b/<slug>/order`, `/order/products`, login/register/forgot шинэ компонентоор; алдаа гарсан үед бичсэн утга хадгалагдана
+  - Verify: auth, password-reset, order-request, order-products E2E
+  - Deps: D1
+- [ ] **D6: Захиалга ба төлбөр** — L (2 commit)
+  - Acceptance: Идэвхтэй/Дууссан таб, хийх зүйлтэй нь дээр; явцын зураас, нэг гол товч; чат, үнэлгээ, маргаан, цуцлах; төлбөрийн `Sheet`, амжилт, хугацаа дууссан
+  - Verify: order-*, payment-*, reviews, platform-admin E2E; төлөв → гол товч unit тест
+  - Deps: D1
+- [ ] **D7: Мэдэгдэл, профайл, бэйкери нээх** — M
+  - Acceptance: өдрөөр бүлэглэсэн мэдэгдэл; `/profile`; Гарах баталгаажуулалт; migration `deliveryWanted`; бэйкери нээхэд заавал Тийм/Үгүй; самбарт сануулга
+  - Verify: integration (`deliveryWanted` хадгалах, хүргэлт санал болгохгүй), bakery, notifications, auth E2E
+  - Deps: D1
 
-- [x] **A4: Админы захиалга харах** — S
-  - Acceptance: `/admin/orders` (кодоор хайх, төлөвөөр шүүх, 50-аар); `/admin/orders/<code>` (төлөв, түүх, санал, төлбөр, буцаалт,
-    ledger, маргаан; чат зөвхөн маргаантай); админы нүүрт холбоосууд (Захиалга, Маргаан, Буцаалт, Шилжүүлэг)
-  - Verify: integration/route тест, 375px
-  - Deps: A1
-  - Тэмдэглэл (2026-11-23): дэлгэрэнгүйд чат харуулахгүй — "Маргаан ба чат" холбоосоор маргааны хуудас руу (тэнд бүртгэгдэнэ).
+### Checkpoint 2
+- [ ] Захиалагчийн бүх хуудсыг хэрэглэгч үзсэн
 
-- [x] **A5: E2E ба coverage** — S
-  - Acceptance: spec-ийн E2E (`e2e/platform-admin.spec.ts`); `vitest.config.mts`-д `src/modules/platform-admin/**` ≥ 90%
-  - Verify: `pnpm test:coverage`, `pnpm test:e2e --workers=1`, `pnpm build`
-  - Deps: A2–A4
-  - Тэмдэглэл (2026-11-23): coverage 98.0 / 92.2 / 94.9 / 100. E2E нь A2–A4-т алхам алхмаар бичигдсэн.
+- [ ] **D8: Тогоочийн тал** — L (2 commit)
+  - Acceptance: самбар, захиалга, шилжүүлэг, сэтгэгдэл, профайл, storefront-ийн бүх тохиргоо шинэ харагдацтай
+  - Verify: bakery-profile, storefront-*, order-quote, payment-journey E2E
+  - Deps: D1
+- [ ] **D9: Хөдөлгөөн** — M
+  - Acceptance: spec-ийн хүснэгт; эхлээд View Transitions туршилт; reduced-motion; дундуур дарж болно
+  - Verify: E2E (шилжилтийн үед дарах, буцах, reduced-motion); navigation тест ногоон
+  - Deps: D3–D8
+- [ ] **D10: Дуусгах** — M
+  - Acceptance: `src/app` (admin-аас бусад) амбер/stone 0 (тестээр); хүртээмж; бүх E2E; coverage босго; build
+  - Verify: бүх команд
+  - Deps: D9
 
-### Checkpoint: Complete
-- [x] SPEC-platform-admin.md Success Criteria 1–7 · бүх команд ногоон (E2E --workers=1) · хэрэглэгч баталсан (2026-11-23)
+### Checkpoint 3: Complete
+- [ ] SPEC-site-design Success Criteria 1–5 · бүх команд ногоон · хэрэглэгч баталсан

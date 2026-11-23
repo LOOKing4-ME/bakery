@@ -1,41 +1,51 @@
-# Implementation Plan: platform-admin (V1)
+# Implementation Plan: site-design
 
-Source spec: [SPEC-platform-admin.md](../SPEC-platform-admin.md) · Module map: [CAPABILITY-MAP.md](../CAPABILITY-MAP.md)
-Өмнөх модулиуд: [identity](identity/plan.md), [storefront](storefront/plan.md), [bakery-admin](bakery-admin/plan.md),
-[custom-order](custom-order/plan.md), [notifications](notifications/plan.md), [payments](payments/plan.md), [reviews](reviews/plan.md) (дууссан)
-Статус: approved (2026-11-23)
+Source spec: [SPEC-site-design.md](../SPEC-site-design.md) · Module map: [CAPABILITY-MAP.md](../CAPABILITY-MAP.md)
+Өмнөх модуль: [platform-admin](platform-admin/plan.md) (дууссан) · Статус: approved (2026-11-23)
 
 ## Overview
-Захиалагч хүлээлгэж өгснөөс хойш 48 цагийн дотор маргаан нээж, тэр захиалгын мөнгө тогтоогдоно; админ бүтэн / хэсэгчлэн буцаах
-эсвэл татгалзана. Амжилтгүй ба хэсэгчилсэн буцаалтыг админ дахин оролдох эсвэл гараар бүртгэнэ. Админ захиалгыг кодоор хайж харна;
-чат ба хувийн зургийг зөвхөн маргаантайд. Эхлээд өгөгдөл ба мөнгө тогтоох дүрэм, дараа нь маргааны урсгал, буцаалт, захиалга харах, E2E.
+Эхлээд token, фонт, нийтлэг компонент, доод цэс. Дараа нь захиалагчийн хуудсуудыг урсгалаар нь (нүүр → бэйкери → захиалга → төлбөр →
+мэдэгдэл, профайл), дараа нь тогоочийн тал, эцэст нь шилжилтийн хөдөлгөөн ба бүрэн E2E. Task бүрийн дараа сайт ажиллагаатай,
+шинэ хуудасны зургийг хэрэглэгчид үзүүлнэ.
 
 ## Architecture Decisions
-1. **Маргаан захиалгын төлөвийг өөрчлөхгүй.** `Dispute` тусдаа (`orderId @unique`); захиалга `handed_over` хэвээр.
-2. **Мөнгө тогтоох payments-ийн ledger дээр.** `bakeryBalance`-ийн `OrderState`-д `disputed` нэмэгдэнэ: нээлттэй маргаантай
-   захиалга 48 цаг өнгөрсөн ч held. Payments-ийн одоогийн тест хэвээр ногоон.
-3. **Шийдвэр нэг транзакцид, payments-ийн lock-тэй.** `Dispute` шинэчлэх, `Refund` (бүтэн: `pending` → QPay; хэсэгчилсэн: `manual`),
-   ledger-ийн сөрөг мөр, `AdminAction` — `invoice:<orderId>` advisory lock дор; `updateMany where status=open` тул нэг л шийдвэр.
-   QPay дуудлага commit-ийн дараа (`sendRefunds`).
-4. **Хэсэгчилсэн дүнг төлбөрүүдэд хуваарилах:** үлдэгдлийн төлбөрөөс эхэлж, дараа нь урьдчилгаа (Refund бүр нэг Payment-тэй холбоотой).
-5. **Админы хувийн өгөгдөлд хандалт маргаанаар хязгаарлагдана.** `canViewOrderImage` админд зөвхөн маргаантай захиалгад;
-   `/admin/orders/<code>`-ийн чат зөвхөн маргаантайд, харах бүрт `AdminAction(view_order_chat)`.
-6. **Админы бүх зам `requireRole("admin")`** (layout ба хуудас бүр; action бүр).
+1. **Token нь Tailwind 4 `@theme`-д** (`bg-brand`, `text-ink` …). Хуучин ангиллыг хуудас хуудсаар нь солино; нэг дор find/replace хийхгүй.
+2. **Нийтлэг компонент `src/components/ui/`**, анхдагчаар server component; `Sheet` нь native `<dialog>` (focus, Esc хөтчөөс).
+3. **Дүрэм хөдлөхгүй.** Энэ модуль `src/modules/**`-аас зөвхөн `storefront/discovery` (хайлт, шүүлтүүр, зураг, од), бэйкери нээх
+   (`deliveryWanted`) хоёрыг өөрчилнө.
+4. **Нүүрний өгөгдөл тогтмол тооны query-гээр:** бэйкериуд, тэдний бүтээгдэхүүний зураг, нуугдсан зураг, одны дундаж тус бүр нэг query.
+5. **Гүйлгэхэд уусах** — зөвхөн `transform`/`opacity`, боломжтой бол CSS scroll timeline, үгүй бол нэг жижиг client hook; JS-гүй үед дээд хэсэг энгийнээр гүйнэ.
+6. **Шилжилт** — `document.startViewTransition`-ийг ашигласан өөрийн жижиг холбоос/hook. Next-ийн `experimental.viewTransition`-д
+   найдахгүй (туршилтын). D9-ийн эхэнд туршиж, navigation эвдэх бол шилжилтийг CSS орох хөдөлгөөн болгож багасгаад хэрэглэгчид хэлнэ.
+7. **Admin хуучнаараа.** `admin-design` хүртэл амбер ангилал зөвхөн `src/app/admin`-д үлдэнэ.
 
 ## Task List
 Дэлгэрэнгүй: [tasks/todo.md](todo.md)
-- [x] A1: Загварууд (`Dispute`, `RefundStatus.manual`, `Refund.bankRef/disputeId`, `AdminActionType`); маргаантай мөнгө held; хувийн зургийн дүрэм
-- [x] A2: Маргаан нээх (захиалагч) ба шийдэх (админ) — модуль, мэдэгдэл; захиалгын хуудсанд маргааны хэсэг
-- [x] A3: `/admin/disputes` (жагсаалт, дэлгэрэнгүй чат/зурагтай, шийдвэр) ба `/admin/refunds` (дахин оролдох, гараар бүртгэх)
-- [x] A4: `/admin/orders` (хайх, дэлгэрэнгүй); админы цэс
-- [x] A5: E2E + `platform-admin` coverage ≥ 90%
+- [ ] D1: Token, Nunito, нийтлэг компонент, доод цэс — M
+- [ ] D2: Нүүрний өгөгдөл (хайлт, олон шүүлтүүр, зураг, од) — M
+- [ ] D3: Нүүр хуудас — M
 
-### Checkpoint: Complete — SPEC-platform-admin Success Criteria 1–7 хангагдсан (2026-11-23), хэрэглэгч баталсан
+### Checkpoint 1 — хэрэглэгч нүүрийг localhost дээр үзнэ
+- [ ] D4: Бэйкерийн хуудас — M
+- [ ] D5: Захиалгын маягтууд, нэвтрэх/бүртгүүлэх/нууц үг — M
+- [ ] D6: Захиалгууд, чат, маргаан, төлбөрийн цонх — L (2 commit: жагсаалт+дэлгэрэнгүй, төлбөр)
+- [ ] D7: Мэдэгдэл, `/profile`, бэйкери нээх (`deliveryWanted`) — M
+
+### Checkpoint 2 — захиалагчийн тал бүтэн
+- [ ] D8: Тогоочийн самбар ба дэд хуудсууд — L (2 commit: самбар+захиалга, storefront тохиргоо)
+- [ ] D9: Хөдөлгөөн — M
+- [ ] D10: E2E, хүртээмж, үлдсэн ангилал цэвэрлэх — M
+
+### Checkpoint 3: Complete — Success Criteria 1–5, хэрэглэгч батална
 
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Маргаантай мөнгө шилжүүлэгдэх | High | `bakeryBalance`-д `disputed`; `recordPayout` мөн тэр тооцоог ашигладаг; тест |
-| Төлсөнөөс их буцаах / давхар шийдвэр | High | Дүнг серверт тооцох; lock + `updateMany where status=open`; зэрэг тест |
-| Админ хувийн чат/зургийг шалтгаангүй харах | Med | Маргаантай л; харах бүрийг бүртгэх; тест |
-| Гараар бүртгэлийг давхар хийх | Med | `updateMany where status in (failed, manual)`; тест |
+| Загвар солихдоо төлбөр/захиалгын үйлдлийг эвдэх | High | Server action, форм нэрс хөндөхгүй; task бүрт холбогдох E2E; D10-д бүгд |
+| View Transitions ба App Router зөрчилдөх | Med | D9-ийн эхэнд туршилт; дэмжихгүй бол энгийн навигац |
+| Картын зураг дата их идэх | Med | Эхний зургаас бусдыг харагдсан үед; ≤ 5; `sizes` зөв |
+| Тогтсон товч + доод цэс агуулга дарах | Med | Нэг нийтлэг доод зайн token; 375px E2E |
+| Nunito татахад build интернэт шаардах | Low | Татаж чадахгүй бол фонтын файлыг `next/font/local`-оор (асууж байж) |
+
+## Open Questions
+Байхгүй.
