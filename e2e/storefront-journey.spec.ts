@@ -73,7 +73,8 @@ test("an owner sets up the whole storefront; a customer finds it and prices a ca
   // Found on the home page with Хан-Уул + Хурим (criterion 3).
   await tab.goto("/?district=khan_uul&event=wedding");
   const card = tab.getByTestId("bakery-card").filter({ hasText: name });
-  await expect(card).toContainText("Суурь үнэ 80,000₮-өөс");
+  await expect(card).toContainText("Хан-Уул · Хүргэлттэй");
+  await expect(card).not.toContainText("₮");
   await card.click();
   await expect(tab).toHaveURL(`/b/${slug}`);
 

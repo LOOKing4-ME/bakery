@@ -43,7 +43,7 @@ const slugs = async (filter: Parameters<typeof listBakeries>[0] = {}) =>
 describe("listBakeries", () => {
   beforeEach(resetDatabase);
 
-  it("lists only approved bakeries, with their cheapest base price", async () => {
+  it("lists only approved bakeries, with public details and no price", async () => {
     await bakery("open-one", { district: "khan_uul", eventTypes: ["wedding"], prices: [80000, 45000] });
     await bakery("no-sizes");
     for (const status of ["draft", "pending", "suspended"] as const) await bakery(`hidden-${status}`, { status });
@@ -56,13 +56,10 @@ describe("listBakeries", () => {
       slug: "open-one",
       name: "OPEN-ONE",
       district: "khan_uul",
-      eventTypes: ["wedding"],
       logoKey: null,
-      minBasePrice: 45000,
       delivers: false,
       images: [],
     });
-    expect(items.find((b) => b.slug === "no-sizes")?.minBasePrice).toBeNull();
     expect(JSON.stringify(items)).not.toContain("УБ12345678");
   });
 

@@ -13,9 +13,7 @@ export type BakeryCard = {
   slug: string;
   name: string;
   district: District | null;
-  eventTypes: EventType[];
   logoKey: string | null;
-  minBasePrice: number | null;
   delivers: boolean;
   images: string[];
 };
@@ -94,8 +92,7 @@ export async function listBakeries(filter: DiscoveryFilter = {}) {
         id: PUBLIC_BAKERY_SELECT.id,
         slug: PUBLIC_BAKERY_SELECT.slug,
         name: PUBLIC_BAKERY_SELECT.name,
-        storefront: { select: { district: true, eventTypes: true, logoKey: true, deliveryEnabled: true } },
-        cakeSizes: { select: { basePrice: true }, orderBy: { basePrice: "asc" }, take: 1 },
+        storefront: { select: { district: true, logoKey: true, deliveryEnabled: true } },
         hiddenImages: { select: { imageKey: true } },
       },
     }),
@@ -116,9 +113,7 @@ export async function listBakeries(filter: DiscoveryFilter = {}) {
       slug: b.slug,
       name: b.name,
       district: b.storefront?.district ?? null,
-      eventTypes: b.storefront?.eventTypes ?? [],
       logoKey: logo && !hidden.has(logo) ? logo : null,
-      minBasePrice: b.cakeSizes[0]?.basePrice ?? null,
       delivers: b.storefront?.deliveryEnabled ?? false,
       images: cardImages(photos),
     };
