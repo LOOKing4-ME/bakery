@@ -33,11 +33,11 @@ Spec: [SPEC-site-design.md](../SPEC-site-design.md) · Plan: [plan.md](plan.md)
   - Acceptance: `/b/<slug>/order`, `/order/products`, login/register/forgot шинэ компонентоор; алдаа гарсан үед бичсэн утга хадгалагдана
   - Verify: auth, password-reset, order-request, order-products E2E
   - Deps: D1
-- [ ] **D6: Захиалга ба төлбөр** — L (2 commit)
+- [x] **D6: Захиалга ба төлбөр** — L (2 commit)
   - Acceptance: Идэвхтэй/Дууссан таб, хийх зүйлтэй нь дээр; явцын зураас, нэг гол товч; чат, үнэлгээ, маргаан, цуцлах; төлбөрийн `Sheet`, амжилт, хугацаа дууссан
   - Verify: order-*, payment-*, reviews, platform-admin E2E; төлөв → гол товч unit тест
   - Deps: D1
-  - Тэмдэглэл (2026-11-23): 1-р хэсэг (жагсаалт, дэлгэрэнгүй, чат, үнэлгээ, маргаан) дууссан; төлбөрийн `Sheet` үлдсэн.
+  - Тэмдэглэл (2026-11-23): хоёр commit: жагсаалт, дэлгэрэнгүй, чат; дараа нь төлбөрийн `Sheet`, автомат шалгалт, амжилтын дэлгэц.
 - [ ] **D7: Мэдэгдэл, профайл, бэйкери нээх** — M
   - Acceptance: өдрөөр бүлэглэсэн мэдэгдэл; `/profile`; Гарах баталгаажуулалт; migration `deliveryWanted`; бэйкери нээхэд заавал Тийм/Үгүй; самбарт сануулга
   - Verify: integration (`deliveryWanted` хадгалах, хүргэлт санал болгохгүй), bakery, notifications, auth E2E

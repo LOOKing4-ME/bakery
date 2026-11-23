@@ -32,7 +32,7 @@ const CHECK_MESSAGES: Record<CheckError, string> = {
   GATEWAY_REJECTED: "QPay энэ нэхэмжлэхийг танихгүй байна. Тогоочтой холбогдоно уу.",
 };
 
-const LATE = "Захиалга хаагдсаны дараа төлбөр орсон тул буцаана. SMS-ээр мэдэгдэнэ.";
+const LATE = "Захиалга хаагдсаны дараа төлбөр орсон тул буцаана. Буцаасан тухай мэдэгдэл ирнэ.";
 
 const purposeOf = (form: FormData) => (text(form, "purpose") === "balance" ? "balance" : "deposit");
 

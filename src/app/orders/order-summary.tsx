@@ -157,11 +157,11 @@ export function DepositDue({ dueAt, deposit, audience, now = new Date() }: { due
   const hours = Math.floor(left / 3_600_000);
   const minutes = Math.floor((left % 3_600_000) / 60_000);
   return (
-    <section className="mt-6 rounded-2xl border border-success bg-success-soft p-4 text-sm" data-testid="deposit-due">
-      <p className="font-extrabold text-success">
+    <section className="mt-6 rounded-3xl bg-warn-soft p-4 text-[15px] text-warn" data-testid="deposit-due">
+      <p className="font-extrabold">
         Урьдчилгаа {formatMnt(deposit)} — {ubMonthDayTime(dueAt)} хүртэл
       </p>
-      <p className="mt-1 text-success">
+      <p className="mt-1">
         Үлдсэн хугацаа: <span data-testid="deposit-left">{hours} цаг {minutes} мин</span>. Хугацаандаа төлөгдөхгүй бол захиалга автоматаар хаагдана.
       </p>
       <p className="mt-1 text-xs text-muted">

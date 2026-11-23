@@ -26,16 +26,24 @@ test("the customer pays the deposit and the balance through QPay; the тогоо
   await tab.getByRole("button", { name: "Саналыг зөвшөөрөх" }).click();
   await expect(tab.getByTestId("order-status")).toHaveText("Урьдчилгаа хүлээж байна");
   const panel = tab.getByTestId("payment-panel");
-  await panel.getByRole("button", { name: "Урьдчилгаа 47,500₮ төлөх" }).click();
+  const pay = tab.getByTestId("main-action").getByRole("button");
+  await expect(pay).toHaveText("Урьдчилгаа төлөх · 47,500₮");
+  await pay.click(); // opens the sheet and asks for the invoice
   await expect(panel.getByTestId("invoice-amount")).toHaveText("47,500₮");
   await expect(panel.getByTestId("invoice-qr-text")).toContainText("memory:");
   const qr = await panel.getByTestId("invoice-qr-text").textContent();
 
   await tab.reload();
+  await expect(panel).toBeHidden();
+  await pay.click();
   await expect(tab.getByTestId("invoice-qr-text")).toHaveText(qr!);
+  await tab.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(pay).toBeFocused();
+  await pay.click();
   await tab.setViewportSize({ width: 375, height: 812 });
   expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-  await tab.getByTestId("payment-panel").screenshot({ path: info.outputPath("payment-panel.png") });
+  await tab.screenshot({ path: info.outputPath("payment-panel.png") });
   await tab.setViewportSize({ width: 1280, height: 900 });
 
   // P5: nothing is paid until the gateway says so; then the order moves on and both sides hear about it.
@@ -45,6 +53,14 @@ test("the customer pays the deposit and the balance through QPay; the тогоо
   await panelNow.getByRole("button", { name: /Төлсөн гэж дуурайх/ }).click();
   await expect(tab.getByTestId("order-status")).toHaveText("Урьдчилгаа төлөгдсөн — хийж байна");
   await expect(tab.getByTestId("payment-panel")).toHaveCount(0);
+  const paidScreen = tab.getByTestId("paid-screen");
+  await expect(paidScreen).toContainText("47,500₮");
+  await tab.setViewportSize({ width: 375, height: 812 });
+  await tab.screenshot({ path: info.outputPath("paid.png") });
+  await paidScreen.getByRole("button", { name: "Захиалга руу буцах" }).click();
+  await expect(paidScreen).toHaveCount(0);
+  await tab.reload();
+  await expect(paidScreen).toHaveCount(0); // only right after paying
   expect((await lastNotification(baker.e164)).text).toContain("47,500₮ орлоо");
   expect((await lastNotification(customer.e164)).text).toContain("төлөгдлөө");
 
@@ -60,8 +76,17 @@ test("the customer pays the deposit and the balance through QPay; the тогоо
   await tab.goto(`/orders/${code}`);
   await expect(tab.getByTestId("order-status")).toHaveText("Бэлэн — үлдэгдлээ төлнө үү");
   const balance = tab.getByTestId("payment-panel");
-  await balance.getByRole("button", { name: "Үлдэгдэл 47,500₮ төлөх" }).click();
-  await balance.getByRole("button", { name: /Төлсөн гэж дуурайх/ }).click();
+  await pay.click();
+  await expect(balance.getByTestId("invoice-qr-text")).toBeVisible();
+  // Paid in another window (as with a bank app); coming back, this page notices by itself.
+  const elsewhere = await client.newPage();
+  await elsewhere.goto(`/orders/${code}`);
+  await elsewhere.getByTestId("main-action").getByRole("button").click();
+  await elsewhere.getByTestId("payment-panel").getByRole("button", { name: /Төлсөн гэж дуурайх/ }).click();
+  await expect(elsewhere.getByTestId("paid-screen")).toBeVisible();
+  await elsewhere.close();
+  await tab.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(paidScreen).toContainText("бүрэн төлөгдлөө");
   await expect(tab.getByTestId("order-status")).toHaveText("Бэлэн — авахад бэлэн");
   await expect(tab.getByTestId("payment-history")).toContainText("Урьдчилгаа");
   await expect(tab.getByTestId("payment-history")).toContainText("Үлдэгдэл");

@@ -12,7 +12,8 @@ import { DisputeForm } from "./dispute-form";
 import { DisputeStatus } from "../dispute-status";
 import { disputeFor, disputeWindowOpen } from "@/modules/platform-admin";
 import { reviewFor } from "@/modules/reviews";
-import { PaymentPanel } from "./payment-panel";
+import { PaymentFlow } from "./payment-flow";
+import { InvoiceContents } from "./payment-panel";
 import { DepositDue, OrderHistory, OrderSummary, PaymentHistory, QuoteSummary } from "../order-summary";
 import { OrderChat } from "../order-chat";
 import { OrderProgress } from "../order-progress";
@@ -34,9 +35,13 @@ export default async function OrderDetailPage({ params }: Props) {
   const dispute = order.status === "handed_over" ? await disputeFor(order.id) : null;
   const now = new Date();
   const action = customerAction(order.status, review !== null);
+  const purpose: "deposit" | "balance" | null = action === "pay_deposit" ? "deposit" : action === "pay_balance" ? "balance" : null;
+  const quote = order.currentQuote;
+  const due = purpose && quote ? { purpose, amount: purpose === "deposit" ? quote.deposit : quote.total - quote.deposit } : null;
+  const invoice = due && (await currentInvoice(order.id, due.purpose));
 
   return (
-    <article data-testid="order-detail" className={action === "accept" ? "pb-32" : ""}>
+    <article data-testid="order-detail" className={action === "accept" || due ? "pb-32" : ""}>
       <PageHeader
         title={
           <span className="font-mono" data-testid="order-code">
@@ -67,18 +72,7 @@ export default async function OrderDetailPage({ params }: Props) {
         </p>
       )}
       {order.status === "awaiting_deposit" && order.depositDueAt && order.currentQuote && (
-        <>
-          <DepositDue dueAt={order.depositDueAt} deposit={order.currentQuote.deposit} audience="customer" />
-          <PaymentPanel code={order.code} purpose="deposit" amount={order.currentQuote.deposit} invoice={await currentInvoice(order.id, "deposit")} />
-        </>
-      )}
-      {order.status === "awaiting_balance" && order.currentQuote && (
-        <PaymentPanel
-          code={order.code}
-          purpose="balance"
-          amount={order.currentQuote.total - order.currentQuote.deposit}
-          invoice={await currentInvoice(order.id, "balance")}
-        />
+        <DepositDue dueAt={order.depositDueAt} deposit={order.currentQuote.deposit} audience="customer" />
       )}
       {dispute && <DisputeStatus dispute={dispute} audience="customer" />}
       {order.status === "handed_over" && <ReviewForm code={order.code} existing={review} />}
@@ -107,6 +101,13 @@ export default async function OrderDetailPage({ params }: Props) {
           <AcceptQuote code={order.code} quoteId={order.currentQuote.id} deposit={order.currentQuote.deposit} />
         </ActionBar>
       )}
+      {/* Always here, so it is still mounted when the payment it waited for arrives. */}
+      <PaymentFlow
+        code={order.code}
+        due={due}
+        invoice={due && invoice ? <InvoiceContents code={order.code} purpose={due.purpose} invoice={invoice} /> : null}
+        paid={payments.filter((p) => !p.late).map((p) => ({ purpose: p.purpose, amount: p.amount }))}
+      />
     </article>
   );
 }

@@ -2,23 +2,11 @@
 
 import { useActionState, useState } from "react";
 import { formatMnt } from "@/lib/money";
-import { type PaymentActionState, cancelPaidAction, checkPaymentAction, openInvoiceAction, simulatePaymentAction } from "@/modules/payments/actions";
+import { type PaymentActionState, cancelPaidAction, checkPaymentAction, simulatePaymentAction } from "@/modules/payments/actions";
 import { buttonClass } from "@/components/ui/styles";
 import { FormError, SubmitButton } from "@/app/(public)/auth-ui";
 
 type Purpose = "deposit" | "balance";
-
-export function OpenInvoice({ code, purpose, label }: { code: string; purpose: Purpose; label: string }) {
-  const [state, action, pending] = useActionState<PaymentActionState, FormData>(openInvoiceAction, {});
-  return (
-    <form action={action} className="mt-3 space-y-2" data-testid="open-invoice-form">
-      <input type="hidden" name="code" value={code} />
-      <input type="hidden" name="purpose" value={purpose} />
-      <FormError message={state.error} />
-      <SubmitButton pending={pending}>{pending ? "QPay нэхэмжлэх үүсгэж байна…" : label}</SubmitButton>
-    </form>
-  );
-}
 
 /** "Төлбөр шалгах", and in development a button that pretends the bank paid. */
 export function InvoiceActions({ code, purpose, simulate }: { code: string; purpose: Purpose; simulate: boolean }) {

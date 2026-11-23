@@ -14,9 +14,10 @@ async function quoteAcceptPay(baker: Page, customer: Page, code: string) {
   await customer.goto(`/orders/${code}`);
   await customer.getByRole("button", { name: "Саналыг зөвшөөрөх" }).click();
   const panel = customer.getByTestId("payment-panel");
-  await panel.getByRole("button", { name: /Урьдчилгаа .* төлөх/ }).click();
+  await customer.getByTestId("main-action").getByRole("button", { name: /Урьдчилгаа төлөх/ }).click();
   await panel.getByRole("button", { name: /Төлсөн гэж дуурайх/ }).click();
   await expect(customer.getByTestId("order-status")).toHaveText("Урьдчилгаа төлөгдсөн — хийж байна");
+  await customer.getByTestId("paid-screen").getByRole("button", { name: "Захиалга руу буцах" }).click();
 }
 
 test("after the deposit: the тогооч cancels and refunds; the customer cancels and keeps nothing", async ({ page, browser }) => {
