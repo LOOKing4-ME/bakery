@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { PageHeader } from "@/components/ui/page-header";
 import { imageUrl } from "@/lib/images/store";
 import { requireRole } from "@/modules/identity";
 import { PORTFOLIO_LIMIT, deletePortfolioAction, hiddenImageKeys, listPortfolio } from "@/modules/storefront";
@@ -13,24 +13,21 @@ export default async function PortfolioPage() {
   const [items, hidden] = await Promise.all([listPortfolio(user.bakeryId!), hiddenImageKeys(user.bakeryId!)]);
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <Link href="/dashboard/storefront" className="text-sm text-stone-500 hover:text-stone-800">
-        ← Дэлгүүрийн хуудас
-      </Link>
-      <h1 className="mt-4 text-2xl font-semibold">Портфолио</h1>
-      <p className="mt-2 mb-6 text-stone-600">
+    <div>
+      <PageHeader title="Портфолио" back={{ href: "/dashboard/storefront", label: "Дэлгүүрийн хуудас руу буцах" }} />
+      <p className="mb-5 mt-1 text-[15px] text-muted">
         Өмнө хийсэн тортныхоо зургийг оруулаарай. Үйлчлүүлэгчид арга хэмжээгээр шүүж харна. ({items.length}/{PORTFOLIO_LIMIT})
       </p>
 
-      <section className="rounded-lg border border-stone-200 bg-white p-4">
-        <h2 className="mb-3 font-semibold">Шинэ зураг</h2>
+      <section className="rounded-3xl bg-surface shadow-card p-4">
+        <h2 className="mb-3 text-lg font-extrabold">Шинэ зураг</h2>
         <AddPortfolioForm full={items.length >= PORTFOLIO_LIMIT} />
       </section>
 
       <ul className="mt-6 space-y-4">
         {items.map((p) => (
-          <li key={p.id} data-testid="portfolio-item" className="grid gap-3 rounded-lg border border-stone-200 bg-white p-3 sm:grid-cols-[160px_1fr]">
-            <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-stone-100 sm:w-40">
+          <li key={p.id} data-testid="portfolio-item" className="grid gap-3 rounded-3xl bg-surface shadow-card p-3 ">
+            <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-field ">
               {hidden.has(p.imageKey) ? (
                 <HiddenBadge className="absolute inset-0" />
               ) : (
@@ -49,7 +46,7 @@ export default async function PortfolioPage() {
               />
               <form action={deletePortfolioAction} className="mt-2">
                 <input type="hidden" name="id" value={p.id} />
-                <button type="submit" className="text-sm text-stone-500 hover:text-red-700">
+                <button type="submit" className="min-h-11 text-[15px] font-bold text-danger">
                   Устгах
                 </button>
               </form>

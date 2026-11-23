@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { PageHeader } from "@/components/ui/page-header";
 import { notFound } from "next/navigation";
 import { depositFor, chatOpen, loadOrderFor, PAID_STATUSES, readThread } from "@/modules/custom-order";
 import { requireRole } from "@/modules/identity";
@@ -35,19 +35,26 @@ export default async function BakerOrderPage({ params }: Props) {
   const productsTotal = order.items.reduce((s, i) => s + i.unitPrice * i.qty, 0) + order.deliveryFee;
 
   return (
-    <article className="mx-auto max-w-2xl" data-testid="baker-order">
-      <Link href="/dashboard/orders" className="text-sm text-stone-500 hover:text-stone-800">
-        ← Захиалга
-      </Link>
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="font-mono text-2xl font-semibold" data-testid="order-code">
-          {order.code}
-        </h1>
-        <StatusBadge status={order.status} audience="baker" />
-      </div>
-      <p className="mt-1 text-stone-600">{order.kind === "custom" ? "Custom торт" : "Бэлэн бүтээгдэхүүн"}</p>
+    <article data-testid="baker-order">
+      <PageHeader
+        title={
+          <span className="font-mono" data-testid="order-code">
+            {order.code}
+          </span>
+        }
+        back={{ href: "/dashboard/orders", label: "Захиалга руу буцах" }}
+        action={
+          <a href="#chat" aria-label="Чат" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-tint text-brand">
+            <svg aria-hidden viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round">
+              <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" />
+            </svg>
+          </a>
+        }
+      />
+      <StatusBadge status={order.status} audience="baker" />
+      <p className="mt-1 text-muted">{order.kind === "custom" ? "Өөрийн торт" : "Бэлэн бүтээгдэхүүн"}</p>
       {order.closedReason && (
-        <p className="mt-3 rounded-lg bg-stone-100 p-3 text-sm text-stone-700" data-testid="closed-reason">
+        <p className="mt-3 rounded-2xl bg-field p-3 text-sm text-ink" data-testid="closed-reason">
           {order.closedReason}
         </p>
       )}
@@ -59,8 +66,8 @@ export default async function BakerOrderPage({ params }: Props) {
       <OrderSummary order={order} audience="baker" />
 
       {canQuote && (
-        <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4">
-          <h2 className="mb-3 font-semibold">{order.currentQuote ? "Саналаа шинэчлэх" : "Үнийн санал"}</h2>
+        <section className="mt-6 rounded-3xl bg-surface shadow-card p-4">
+          <h2 className="mb-3 text-lg font-extrabold">{order.currentQuote ? "Саналаа шинэчлэх" : "Үнийн санал"}</h2>
           <QuoteForm
             code={order.code}
             estimate={estimate}
@@ -72,33 +79,33 @@ export default async function BakerOrderPage({ params }: Props) {
         </section>
       )}
       {canAcceptProducts && (
-        <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4">
-          <h2 className="mb-3 font-semibold">Хүлээж авах</h2>
+        <section className="mt-6 rounded-3xl bg-surface shadow-card p-4">
+          <h2 className="mb-3 text-lg font-extrabold">Хүлээж авах</h2>
           <AcceptProductsForm code={order.code} total={productsTotal} deposit={depositFor(productsTotal, depositPercent)} />
         </section>
       )}
       {order.status === "in_progress" && order.currentQuote && (
-        <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4">
-          <h2 className="mb-3 font-semibold">Бэлэн болсон уу?</h2>
+        <section className="mt-6 rounded-3xl bg-surface shadow-card p-4">
+          <h2 className="mb-3 text-lg font-extrabold">Бэлэн болсон уу?</h2>
           <MarkReadyForm code={order.code} balance={order.currentQuote.total - order.currentQuote.deposit} />
         </section>
       )}
       {order.status === "awaiting_balance" && order.currentQuote && (
-        <p className="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950" data-testid="balance-waiting">
+        <p className="mt-6 rounded-3xl bg-warn-soft p-4 text-[15px] text-warn" data-testid="balance-waiting">
           Захиалагч үлдэгдэл {formatMnt(order.currentQuote.total - order.currentQuote.deposit)}-ийг төлөхийг хүлээж байна. Төлөгдмөгц танд мэдэгдэл очно.
         </p>
       )}
       {order.status === "ready" && (
-        <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4">
-          <h2 className="mb-3 font-semibold">Бүтэн төлөгдсөн — хүлээлгэж өгөх</h2>
+        <section className="mt-6 rounded-3xl bg-surface shadow-card p-4">
+          <h2 className="mb-3 text-lg font-extrabold">Бүтэн төлөгдсөн — хүлээлгэж өгөх</h2>
           <HandOverForm code={order.code} />
         </section>
       )}
       {dispute && <DisputeStatus dispute={dispute} audience="baker" />}
       <PaymentHistory payments={payments} />
       {canDecline && (
-        <section className="mt-4 rounded-lg border border-stone-200 bg-white p-4">
-          <h2 className="mb-3 font-semibold">Татгалзах</h2>
+        <section className="mt-4 rounded-3xl bg-surface shadow-card p-4">
+          <h2 className="mb-3 text-lg font-extrabold">Татгалзах</h2>
           <DeclineForm code={order.code} />
         </section>
       )}

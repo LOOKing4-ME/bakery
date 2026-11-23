@@ -3,7 +3,7 @@ export function HiddenBadge({ className = "" }: { className?: string }) {
   return (
     <span
       data-testid="hidden-badge"
-      className={`flex items-center justify-center bg-red-50 p-1 text-center text-xs font-medium text-red-800 ${className}`}
+      className={`flex items-center justify-center bg-danger-soft p-1 text-center text-xs font-bold text-danger ${className}`}
     >
       Админ нуусан
     </span>

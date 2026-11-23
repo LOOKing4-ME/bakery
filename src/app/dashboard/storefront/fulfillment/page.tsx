@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PageHeader } from "@/components/ui/page-header";
 import { requireRole } from "@/modules/identity";
 import { getFulfillment } from "@/modules/storefront";
 import { FulfillmentForm } from "./fulfillment-form";
@@ -10,12 +10,9 @@ export default async function FulfillmentPage() {
   const f = await getFulfillment(user.bakeryId!);
 
   return (
-    <div className="mx-auto max-w-xl">
-      <Link href="/dashboard/storefront" className="text-sm text-stone-500 hover:text-stone-800">
-        ← Дэлгүүрийн хуудас
-      </Link>
-      <h1 className="mt-4 text-2xl font-semibold">Хүргэлт ба урьдчилгаа</h1>
-      <p className="mt-2 mb-6 text-stone-600">Үйлчлүүлэгч захиалгаа хэрхэн авах (дор хаяж нэгийг асаана), урьдчилгаа хэдэн хувь байхыг тохируулна.</p>
+    <div>
+      <PageHeader title="Хүргэлт ба урьдчилгаа" back={{ href: "/dashboard/storefront", label: "Дэлгүүрийн хуудас руу буцах" }} />
+      <p className="mb-5 mt-1 text-[15px] text-muted">Үйлчлүүлэгч захиалгаа хэрхэн авах (дор хаяж нэгийг асаана), урьдчилгаа хэдэн хувь байхыг тохируулна.</p>
       <FulfillmentForm
         defaults={{
           pickupEnabled: f.pickup.enabled,

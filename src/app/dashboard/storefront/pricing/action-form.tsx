@@ -29,12 +29,12 @@ export function ActionForm({
       ))}
       {children}
       {state.saved && !pending && (
-        <span role="status" data-testid="saved" className="text-sm text-green-700">
+        <span role="status" data-testid="saved" className="text-sm text-success">
           ✓ Хадгалагдлаа
         </span>
       )}
       {state.error && (
-        <p role="alert" data-testid="form-error" className="w-full basis-full text-sm text-red-700">
+        <p role="alert" data-testid="form-error" className="w-full basis-full text-sm text-danger">
           {state.error}
         </p>
       )}

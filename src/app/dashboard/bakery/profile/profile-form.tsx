@@ -1,11 +1,9 @@
 "use client";
 
+import { inputClass } from "@/components/ui/styles";
 import { useActionState } from "react";
 import { saveProfileAction, type ProfileState } from "@/modules/identity/actions";
 import { FormError, SubmitButton } from "@/app/(public)/auth-ui";
-
-const inputClass =
-  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-200";
 
 export type ProfileDefaults = {
   address: string;
@@ -19,11 +17,11 @@ export type ProfileDefaults = {
 function Label({ text, htmlFor, hint, children }: { text: string; htmlFor: string; hint?: string; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1 block text-sm font-medium">
+      <label htmlFor={htmlFor} className="mb-1.5 block text-[15px] font-extrabold">
         {text}
       </label>
       {children}
-      {hint && <p className="mt-1 text-xs text-stone-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </div>
   );
 }
@@ -42,8 +40,8 @@ export function ProfileForm({ defaults, banks }: { defaults: ProfileDefaults; ba
         <textarea id="address" name="address" required minLength={5} maxLength={300} rows={2} defaultValue={v.address} className={inputClass} />
       </Label>
 
-      <fieldset className="space-y-3 rounded-lg border border-stone-200 p-4">
-        <legend className="px-1 text-sm font-semibold">Хуулийн мэдээлэл</legend>
+      <fieldset className="space-y-3 [&>legend+*]:clear-both rounded-3xl bg-surface p-4 shadow-card">
+        <legend className="float-left mb-3 w-full text-lg font-extrabold">Хуулийн мэдээлэл</legend>
         <Label text="Хэлбэр" htmlFor="legalType">
           <select id="legalType" name="legalType" required defaultValue={v.legalType} className={inputClass}>
             <option value="" disabled>
@@ -58,8 +56,8 @@ export function ProfileForm({ defaults, banks }: { defaults: ProfileDefaults; ba
         </Label>
       </fieldset>
 
-      <fieldset className="space-y-3 rounded-lg border border-stone-200 p-4">
-        <legend className="px-1 text-sm font-semibold">Орлого хүлээн авах данс</legend>
+      <fieldset className="space-y-3 [&>legend+*]:clear-both rounded-3xl bg-surface p-4 shadow-card">
+        <legend className="float-left mb-3 w-full text-lg font-extrabold">Орлого хүлээн авах данс</legend>
         <Label text="Банк" htmlFor="bank">
           <select id="bank" name="bank" required defaultValue={v.bank} className={inputClass}>
             <option value="" disabled>

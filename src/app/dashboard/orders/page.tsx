@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/ui/page-header";
 import Link from "next/link";
+import { EmptyState } from "@/components/ui/empty-state";
+import { chipClass } from "@/components/ui/styles";
 import { formatMnt } from "@/lib/money";
 import { INBOX_TABS, type InboxTab, bakeryOrderCounts, listBakeryOrders } from "@/modules/custom-order";
 import { requireRole } from "@/modules/identity";
@@ -23,27 +26,24 @@ type Props = { searchParams: Promise<{ tab?: string }> };
 export default async function BakerInbox({ searchParams }: Props) {
   const user = await requireRole("baker");
   const raw = (await searchParams).tab;
-  // hasOwn, not `in`: "toString" must not pick a tab.
+  // hasOwn, not `in`: "function toString() { [native code] }" must not pick a tab.
   const tab: InboxTab = raw && Object.hasOwn(INBOX_TABS, raw) ? (raw as InboxTab) : "new";
   const now = new Date();
   const counts = await bakeryOrderCounts(user.bakeryId!, now);
   const orders = await listBakeryOrders(user.bakeryId!, tab, now, user.id);
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <Link href="/dashboard" className="text-sm text-stone-500 hover:text-stone-800">
-        ← Самбар
-      </Link>
-      <h1 className="mt-4 text-2xl font-semibold">Захиалга</h1>
+    <div>
+      <PageHeader title="Захиалга" back={{ href: "/dashboard", label: "Самбар руу буцах" }} />
 
-      <nav className="mt-4 flex flex-wrap gap-2 text-sm" aria-label="Захиалгын төлөв">
+      <nav className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" aria-label="Захиалгын төлөв">
         {(Object.keys(TAB_LABELS) as InboxTab[]).map((t) => (
           <Link
             key={t}
             href={t === "new" ? "/dashboard/orders" : `/dashboard/orders?tab=${t}`}
             aria-current={t === tab ? "page" : undefined}
             data-testid={`tab-${t}`}
-            className={`rounded-full border px-3 py-1 ${t === tab ? "border-amber-700 bg-amber-700 text-white" : "border-stone-300 hover:bg-stone-100"}`}
+            className={chipClass(t === tab)}
           >
             {TAB_LABELS[t]} <span className="ml-1 opacity-80">{counts[t]}</span>
           </Link>
@@ -51,31 +51,31 @@ export default async function BakerInbox({ searchParams }: Props) {
       </nav>
 
       {orders.length === 0 ? (
-        <p className="mt-6 rounded-lg border border-dashed border-stone-300 p-6 text-center text-stone-600" data-testid="no-orders">
-          Энд захиалга алга.
-        </p>
+        <div className="mt-5">
+          <EmptyState data-testid="no-orders">Энд захиалга алга.</EmptyState>
+        </div>
       ) : (
         <ul className="mt-6 space-y-3" data-testid="order-list">
           {orders.map((o) => (
             <li key={o.code}>
               <Link
                 href={`/dashboard/orders/${o.code}`}
-                className="block rounded-lg border border-stone-200 bg-white p-4 hover:border-amber-600"
+                className="block rounded-3xl bg-surface p-4 shadow-card"
                 data-testid="order-row"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-sm font-semibold">{o.code}</span>
+                  <span className="font-mono text-sm font-extrabold">{o.code}</span>
                   <span className="flex flex-wrap gap-2">
                     <UnreadBadge count={o.unread} />
                     <StatusBadge status={o.status} audience="baker" />
                   </span>
                 </div>
-                <div className="mt-1 flex flex-wrap justify-between gap-2 text-sm">
-                  <span className="font-medium">{ymd(o.eventDate)}</span>
-                  <span className="text-stone-600">{o.customerName}</span>
+                <div className="mt-1 flex flex-wrap justify-between gap-2 text-[15px]">
+                  <span className="font-bold">{ymd(o.eventDate)}</span>
+                  <span className="text-muted">{o.customerName}</span>
                 </div>
-                <div className="mt-1 flex flex-wrap justify-between gap-2 text-sm text-stone-600">
-                  <span>{o.kind === "custom" ? "Custom торт" : "Бэлэн бүтээгдэхүүн"}</span>
+                <div className="mt-1 flex flex-wrap justify-between gap-2 text-[15px] text-muted">
+                  <span>{o.kind === "custom" ? "Өөрийн торт" : "Бэлэн бүтээгдэхүүн"}</span>
                   <span>{formatMnt(o.total)}</span>
                 </div>
               </Link>

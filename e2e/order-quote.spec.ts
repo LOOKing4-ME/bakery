@@ -20,7 +20,7 @@ test("a тогооч quotes a request from the inbox and the customer sees it", 
   // Dashboard → inbox → the new request.
   await page.goto("/dashboard");
   await expect(page.getByTestId("new-orders")).toContainText("1 шинэ");
-  await page.getByRole("link", { name: /Нээх/ }).click();
+  await page.getByRole("link", { name: "Бүгд" }).click();
   await expect(page.getByTestId("tab-new")).toContainText("1");
   await page.getByTestId("order-row").click();
   await expect(page).toHaveURL(`/dashboard/orders/${code}`);

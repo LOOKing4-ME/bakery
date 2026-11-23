@@ -7,7 +7,7 @@ const png = () => sharp({ create: { width: 300, height: 120, channels: 3, backgr
 test("an owner sets the introduction, logo and cover", async ({ page }) => {
   await registerUser(page);
   await openBakery(page);
-  await page.getByRole("link", { name: "Тохируулах" }).click();
+  await page.getByTestId("storefront-link").click();
   await expect(page).toHaveURL("/dashboard/storefront");
 
   // Logo upload: processed and shown from /media.

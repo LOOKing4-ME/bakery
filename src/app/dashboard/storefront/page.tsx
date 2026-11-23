@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/ui/page-header";
 import { imageUrl } from "@/lib/images/store";
 import { getOwnedBakery, requireRole } from "@/modules/identity";
 import { getStorefrontProfile, hiddenImageKeys } from "@/modules/storefront";
@@ -13,75 +14,72 @@ export default async function StorefrontSettingsPage() {
   const [profile, hidden] = await Promise.all([getStorefrontProfile(bakery.id), hiddenImageKeys(bakery.id)]);
 
   return (
-    <div className="mx-auto max-w-xl">
-      <Link href="/dashboard" className="text-sm text-stone-500 hover:text-stone-800">
-        ← Самбар
-      </Link>
-      <h1 className="mt-4 text-2xl font-semibold">Дэлгүүрийн хуудас</h1>
-      <p className="mt-2 mb-8 text-stone-600">
+    <div>
+      <PageHeader title="Дэлгүүрийн хуудас" back={{ href: "/dashboard", label: "Самбар руу буцах" }} />
+      <p className="mb-8 mt-1 text-[15px] text-muted">
         Үйлчлүүлэгчид <span className="font-mono">/b/{bakery.slug}</span> хаягаар таны хуудсыг харна. Админ батласны дараа нийтэд нээгдэнэ.
       </p>
       <Link
         href={`/b/${bakery.slug}`}
-        className="-mt-4 mb-8 inline-block rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium hover:bg-stone-100"
+        className="-mt-4 mb-6 inline-flex min-h-11 items-center justify-center rounded-full bg-tint px-4 py-2 text-center font-bold text-brand"
       >
         Хуудсаа харах →
       </Link>
 
-      <section className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 bg-white p-4">
+      <section className="mb-3.5 flex items-center justify-between gap-3 rounded-3xl bg-surface p-4 shadow-card">
         <div>
-          <h2 className="font-semibold">Custom тортын үнэ</h2>
-          <p className="mt-1 text-sm text-stone-600">Хэмжээ, нэмэлт, захиалгын хугацаа</p>
+          <h2 className="text-lg font-extrabold">Custom тортын үнэ</h2>
+          <p className="mt-1 text-sm text-muted">Хэмжээ, нэмэлт, захиалгын хугацаа</p>
         </div>
         <Link
           href="/dashboard/storefront/pricing"
-          className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium hover:bg-stone-100"
+          className="inline-flex min-h-11 items-center justify-center rounded-full bg-tint px-4 py-2 text-center font-bold text-brand"
         >
           Үнэ тохируулах
         </Link>
       </section>
 
-      <section className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 bg-white p-4">
+      <section className="mb-3.5 flex items-center justify-between gap-3 rounded-3xl bg-surface p-4 shadow-card">
         <div>
-          <h2 className="font-semibold">Портфолио</h2>
-          <p className="mt-1 text-sm text-stone-600">Өмнө хийсэн ажлын зураг</p>
+          <h2 className="text-lg font-extrabold">Портфолио</h2>
+          <p className="mt-1 text-sm text-muted">Өмнө хийсэн ажлын зураг</p>
         </div>
         <Link
           href="/dashboard/storefront/portfolio"
-          className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium hover:bg-stone-100"
+          className="inline-flex min-h-11 items-center justify-center rounded-full bg-tint px-4 py-2 text-center font-bold text-brand"
         >
           Зураг оруулах
         </Link>
       </section>
 
-      <section className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 bg-white p-4">
+      <section className="mb-3.5 flex items-center justify-between gap-3 rounded-3xl bg-surface p-4 shadow-card">
         <div>
-          <h2 className="font-semibold">Бэлэн бүтээгдэхүүн</h2>
-          <p className="mt-1 text-sm text-stone-600">Тогтмол үнэтэй торт, боов, талх</p>
+          <h2 className="text-lg font-extrabold">Бэлэн бүтээгдэхүүн</h2>
+          <p className="mt-1 text-sm text-muted">Тогтмол үнэтэй торт, боов, талх</p>
         </div>
         <Link
           href="/dashboard/storefront/products"
-          className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium hover:bg-stone-100"
+          className="inline-flex min-h-11 items-center justify-center rounded-full bg-tint px-4 py-2 text-center font-bold text-brand"
         >
           Бүтээгдэхүүн
         </Link>
       </section>
 
-      <section className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 bg-white p-4">
+      <section className="mb-3.5 flex items-center justify-between gap-3 rounded-3xl bg-surface p-4 shadow-card">
         <div>
-          <h2 className="font-semibold">Хүргэлт ба урьдчилгаа</h2>
-          <p className="mt-1 text-sm text-stone-600">Хүргэлтийн төлбөр, дүүргүүд, урьдчилгааны хувь</p>
+          <h2 className="text-lg font-extrabold">Хүргэлт ба урьдчилгаа</h2>
+          <p className="mt-1 text-sm text-muted">Хүргэлтийн төлбөр, дүүргүүд, урьдчилгааны хувь</p>
         </div>
         <Link
           href="/dashboard/storefront/fulfillment"
-          className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium hover:bg-stone-100"
+          className="inline-flex min-h-11 items-center justify-center rounded-full bg-tint px-4 py-2 text-center font-bold text-brand"
         >
           Хүргэлт
         </Link>
       </section>
 
-      <section className="space-y-6 rounded-lg border border-stone-200 bg-white p-4">
-        <h2 className="font-semibold">Лого ба нүүр зураг</h2>
+      <section className="space-y-6 rounded-3xl bg-surface shadow-card p-4">
+        <h2 className="text-lg font-extrabold">Лого ба нүүр зураг</h2>
         <BrandImageForm
           kind="logo"
           label="Лого"
@@ -96,8 +94,8 @@ export default async function StorefrontSettingsPage() {
         />
       </section>
 
-      <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4">
-        <h2 className="mb-4 font-semibold">Танилцуулга</h2>
+      <section className="mt-6 rounded-3xl bg-surface shadow-card p-4">
+        <h2 className="mb-4 text-lg font-extrabold">Танилцуулга</h2>
         <IntroForm
           defaults={{
             about: profile.about,

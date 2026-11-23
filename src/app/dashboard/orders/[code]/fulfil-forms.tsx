@@ -13,7 +13,7 @@ export function MarkReadyForm({ code, balance }: { code: string; balance: number
       <input type="hidden" name="code" value={code} />
       <FormError message={state.error} />
       <SubmitButton pending={pending}>{pending ? "Илгээж байна…" : "Бэлэн болсон"}</SubmitButton>
-      <p className="text-xs text-stone-600">
+      <p className="text-xs text-muted">
         {balance > 0
           ? `Захиалагчид үлдэгдэл ${formatMnt(balance)}-ийг онлайнаар төлөх мэдэгдэл очно. Төлсний дараа хүлээлгэж өгнө.`
           : "Бүтэн төлөгдсөн тул шууд хүлээлгэж өгөх боломжтой болно."}
@@ -31,7 +31,7 @@ export function HandOverForm({ code }: { code: string }) {
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="w-full rounded-lg bg-amber-700 px-4 py-2.5 font-medium text-white hover:bg-amber-800"
+        className="w-full inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-5 py-2 text-center font-extrabold text-white hover:bg-brand-deep"
         data-testid="hand-over-start"
       >
         Хүлээлгэж өгсөн
@@ -39,19 +39,19 @@ export function HandOverForm({ code }: { code: string }) {
     );
   }
   return (
-    <form action={action} className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3" data-testid="hand-over-form">
+    <form action={action} className="space-y-3 rounded-3xl bg-warn-soft p-4" data-testid="hand-over-form">
       <input type="hidden" name="code" value={code} />
-      <p className="text-sm text-amber-950">Захиалагчид хүлээлгэж өгсөн үү? Буцаах боломжгүй. Мөнгө 48 цагийн дараа танд шилжинэ.</p>
+      <p className="text-sm text-warn">Захиалагчид хүлээлгэж өгсөн үү? Буцаах боломжгүй. Мөнгө 48 цагийн дараа танд шилжинэ.</p>
       <FormError message={state.error} />
       <div className="flex flex-wrap gap-2">
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-amber-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-800 disabled:opacity-60"
+          className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-5 py-2 text-center font-extrabold text-white hover:bg-brand-deep disabled:opacity-60"
         >
           {pending ? "Илгээж байна…" : "Тийм, хүлээлгэж өгсөн"}
         </button>
-        <button type="button" onClick={() => setConfirming(false)} className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm">
+        <button type="button" onClick={() => setConfirming(false)} className="inline-flex min-h-11 items-center justify-center rounded-full bg-tint px-5 font-bold text-brand">
           Үгүй
         </button>
       </div>
@@ -65,25 +65,25 @@ export function BakerCancelForm({ code, paid }: { code: string; paid: number }) 
   const [open, setOpen] = useState(false);
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="text-sm text-stone-600 underline hover:text-red-700" data-testid="baker-cancel-start">
+      <button type="button" onClick={() => setOpen(true)} className="min-h-11 text-[15px] text-muted underline" data-testid="baker-cancel-start">
         Захиалга цуцлах
       </button>
     );
   }
   return (
-    <form action={action} className="space-y-2 rounded-lg border border-red-200 bg-red-50 p-3" data-testid="baker-cancel-form">
+    <form action={action} className="space-y-3 rounded-3xl bg-danger-soft p-4" data-testid="baker-cancel-form">
       <input type="hidden" name="code" value={code} />
-      <p className="text-sm text-red-900">Цуцалбал захиалагчийн төлсөн {formatMnt(paid)} бүгд буцаагдана. Буцаах боломжгүй.</p>
-      <label className="block text-sm">
-        <span className="mb-1 block font-medium">Шалтгаан (захиалагчид очно)</span>
-        <textarea name="reason" rows={2} minLength={5} maxLength={500} required className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2" />
+      <p className="text-sm text-danger">Цуцалбал захиалагчийн төлсөн {formatMnt(paid)} бүгд буцаагдана. Буцаах боломжгүй.</p>
+      <label className="block text-[15px]">
+        <span className="mb-1.5 block font-extrabold">Шалтгаан (захиалагчид очно)</span>
+        <textarea name="reason" rows={2} minLength={5} maxLength={500} required className="w-full min-h-12 rounded-2xl bg-field px-4 py-3 text-base" />
       </label>
       <FormError message={state.error} />
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pending} className="rounded-lg bg-red-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-60">
+        <button type="submit" disabled={pending} className="inline-flex min-h-11 items-center justify-center rounded-full bg-danger px-5 font-extrabold text-white disabled:opacity-60">
           {pending ? "Цуцалж байна…" : `Цуцалж, ${formatMnt(paid)} буцаах`}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm">
+        <button type="button" onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center justify-center rounded-full bg-tint px-5 font-bold text-brand">
           Үгүй
         </button>
       </div>

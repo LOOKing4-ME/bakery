@@ -32,7 +32,7 @@ Source spec: [SPEC-site-design.md](../SPEC-site-design.md) · Module map: [CAPAB
 - [x] D7: Мэдэгдэл, `/profile`, бэйкери нээх (`deliveryWanted`) — M
 
 ### Checkpoint 2 — захиалагчийн тал бүтэн
-- [ ] D8: Тогоочийн самбар ба дэд хуудсууд — L (2 commit: самбар+захиалга, storefront тохиргоо)
+- [x] D8: Тогоочийн самбар ба дэд хуудсууд — L (2 commit: самбар+захиалга, storefront тохиргоо)
 - [ ] D9: Хөдөлгөөн — M
 - [ ] D10: E2E, хүртээмж, үлдсэн ангилал цэвэрлэх — M
 

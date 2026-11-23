@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { PageHeader } from "@/components/ui/page-header";
 import { imageUrl } from "@/lib/images/store";
 import { requireRole } from "@/modules/identity";
 import { PRODUCT_LIMITS, deleteProductAction, hiddenImageKeys, listProducts, removeProductImageAction } from "@/modules/storefront";
@@ -13,29 +13,26 @@ export default async function ProductsPage() {
   const [products, hidden] = await Promise.all([listProducts(user.bakeryId!), hiddenImageKeys(user.bakeryId!)]);
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <Link href="/dashboard/storefront" className="text-sm text-stone-500 hover:text-stone-800">
-        ← Дэлгүүрийн хуудас
-      </Link>
-      <h1 className="mt-4 text-2xl font-semibold">Бэлэн бүтээгдэхүүн</h1>
-      <p className="mt-2 mb-6 text-stone-600">
+    <div>
+      <PageHeader title="Бэлэн бүтээгдэхүүн" back={{ href: "/dashboard/storefront", label: "Дэлгүүрийн хуудас руу буцах" }} />
+      <p className="mb-5 mt-1 text-[15px] text-muted">
         Тогтмол үнэтэй торт, боов, талх. «Захиалах боломжтой» нь асаалттай бүтээгдэхүүн л нийтэд харагдана. ({products.length}/
         {PRODUCT_LIMITS.products})
       </p>
 
-      <section className="rounded-lg border border-stone-200 bg-white p-4">
-        <h2 className="mb-3 font-semibold">Шинэ бүтээгдэхүүн</h2>
+      <section className="rounded-3xl bg-surface shadow-card p-4">
+        <h2 className="mb-3 text-lg font-extrabold">Шинэ бүтээгдэхүүн</h2>
         <AddProductForm full={products.length >= PRODUCT_LIMITS.products} />
       </section>
 
       <ul className="mt-6 space-y-4">
         {products.map((p) => (
-          <li key={p.id} data-testid="product-item" className="space-y-3 rounded-lg border border-stone-200 bg-white p-3">
+          <li key={p.id} data-testid="product-item" className="space-y-3 rounded-3xl bg-surface shadow-card p-3">
             {p.imageKeys.length > 0 && (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-4 pt-2">
                 {p.imageKeys.map((key) => (
                   <div key={key} className="relative">
-                    <div className="relative size-20 overflow-hidden rounded-lg bg-stone-100">
+                    <div className="relative size-20 overflow-hidden rounded-2xl bg-field">
                       {hidden.has(key) ? (
                         <HiddenBadge className="absolute inset-0" />
                       ) : (
@@ -48,7 +45,7 @@ export default async function ProductsPage() {
                       <button
                         type="submit"
                         aria-label="Зураг устгах"
-                        className="absolute -top-2 -right-2 size-6 rounded-full bg-white text-xs shadow ring-1 ring-stone-300 hover:text-red-700"
+                        className="absolute -right-3 -top-3 flex size-9 items-center justify-center rounded-full bg-surface text-sm font-extrabold text-danger shadow-card"
                       >
                         ✕
                       </button>
@@ -70,7 +67,7 @@ export default async function ProductsPage() {
             />
             <form action={deleteProductAction}>
               <input type="hidden" name="id" value={p.id} />
-              <button type="submit" className="text-sm text-stone-500 hover:text-red-700">
+              <button type="submit" className="min-h-11 text-[15px] font-bold text-danger">
                 Бүтээгдэхүүн устгах
               </button>
             </form>

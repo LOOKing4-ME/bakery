@@ -46,7 +46,7 @@ Spec: [SPEC-site-design.md](../SPEC-site-design.md) · Plan: [plan.md](plan.md)
 ### Checkpoint 2
 - [x] Захиалагчийн бүх хуудсыг хэрэглэгч үзсэн, баталсан (2026-11-23)
 
-- [ ] **D8: Тогоочийн тал** — L (2 commit)
+- [x] **D8: Тогоочийн тал** — L (2 commit)
   - Acceptance: самбар, захиалга, шилжүүлэг, сэтгэгдэл, профайл, storefront-ийн бүх тохиргоо шинэ харагдацтай
   - Verify: bakery-profile, storefront-*, order-quote, payment-journey E2E
   - Deps: D1

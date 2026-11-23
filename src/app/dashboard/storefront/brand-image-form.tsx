@@ -21,23 +21,23 @@ export function BrandImageForm({
 
   return (
     <div className="space-y-3" data-testid={`${kind}-section`}>
-      <p className="text-sm font-medium">{label}</p>
+      <p className="text-sm font-bold">{label}</p>
       <div
-        className={`relative overflow-hidden border border-stone-200 bg-stone-100 ${
-          isLogo ? "size-24 rounded-full" : "aspect-[3/1] w-full rounded-lg"
+        className={`relative overflow-hidden border border-line bg-field ${
+          isLogo ? "size-24 rounded-full" : "aspect-[3/1] w-full rounded-2xl"
         }`}
       >
         {hidden ? (
           <span
             data-testid={`${kind}-hidden`}
-            className="absolute inset-0 flex items-center justify-center bg-red-50 p-1 text-center text-xs font-medium text-red-800"
+            className="absolute inset-0 flex items-center justify-center bg-danger-soft p-1 text-center text-xs font-bold text-danger"
           >
             Админ нуусан
           </span>
         ) : url ? (
           <Image src={url} alt={label} fill unoptimized className="object-cover" data-testid={`${kind}-preview`} />
         ) : (
-          <span className="absolute inset-0 flex items-center justify-center text-xs text-stone-400">Зураггүй</span>
+          <span className="absolute inset-0 flex items-center justify-center text-xs text-muted">Зураггүй</span>
         )}
       </div>
 
@@ -49,12 +49,12 @@ export function BrandImageForm({
           accept="image/jpeg,image/png,image/webp"
           required
           aria-label={`${label} файл`}
-          className="max-w-full text-sm file:mr-2 file:rounded-lg file:border-0 file:bg-stone-200 file:px-3 file:py-1.5"
+          className="max-w-full text-sm file:mr-2 file:rounded-full file:border-0 file:bg-tint file:min-h-11 file:px-4 file:font-bold file:text-brand"
         />
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-amber-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-800 disabled:opacity-60"
+          className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-5 py-2 text-center font-extrabold text-white hover:bg-brand-deep disabled:opacity-60"
         >
           {pending ? "Илгээж байна…" : "Оруулах"}
         </button>
@@ -64,12 +64,12 @@ export function BrandImageForm({
       {url && (
         <form action={removeBrandImageAction}>
           <input type="hidden" name="kind" value={kind} />
-          <button type="submit" className="text-sm text-stone-500 hover:text-red-700">
+          <button type="submit" className="min-h-11 text-[15px] font-bold text-danger">
             Устгах
           </button>
         </form>
       )}
-      <p className="text-xs text-stone-500">JPG, PNG, WebP · 5 MB хүртэл · байршлын мэдээллийг автоматаар арилгана</p>
+      <p className="text-xs text-muted">JPG, PNG, WebP · 5 MB хүртэл · байршлын мэдээллийг автоматаар арилгана</p>
     </div>
   );
 }

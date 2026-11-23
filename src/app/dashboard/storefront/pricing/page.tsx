@@ -1,15 +1,14 @@
-import Link from "next/link";
+import { PageHeader } from "@/components/ui/page-header";
 import { requireRole } from "@/modules/identity";
 import { getPricingConfig } from "@/modules/storefront";
 import { ActionForm } from "./action-form";
 
 export const metadata = { title: "Custom тортын үнэ" };
 
-const input =
-  "rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-200";
-const primary = "rounded-lg bg-amber-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-800";
-const quiet = "rounded-lg px-2 py-1.5 text-sm text-stone-600 hover:bg-stone-100";
-const danger = "rounded-lg px-2 py-1.5 text-sm text-stone-500 hover:bg-red-50 hover:text-red-700";
+const input = "min-h-11 rounded-2xl bg-field px-3 py-2 text-base";
+const primary = "inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-4 py-2 font-extrabold text-white hover:bg-brand-deep";
+const quiet = "min-h-11 min-w-11 rounded-full px-2 text-[15px] font-bold text-brand hover:bg-tint";
+const danger = "min-h-11 min-w-11 rounded-full px-2 text-[15px] font-bold text-danger hover:bg-danger-soft";
 
 function MoveButtons({ op, id, label }: { op: string; id: string; label: string }) {
   return (
@@ -33,43 +32,40 @@ export default async function PricingPage() {
   const config = await getPricingConfig(user.bakeryId!);
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <Link href="/dashboard/storefront" className="text-sm text-stone-500 hover:text-stone-800">
-        ← Дэлгүүрийн хуудас
-      </Link>
-      <h1 className="mt-4 text-2xl font-semibold">Custom тортын үнэ</h1>
-      <p className="mt-2 mb-6 text-stone-600">
+    <div>
+      <PageHeader title="Custom тортын үнэ" back={{ href: "/dashboard/storefront", label: "Дэлгүүрийн хуудас руу буцах" }} />
+      <p className="mb-5 mt-1 text-[15px] text-muted">
         Үйлчлүүлэгч хэмжээ, нэмэлтээ сонгоход систем суурь үнийг тооцно. Эцсийн үнийг та захиалга бүрт санал болгоно.
       </p>
 
-      <section className="rounded-lg border border-stone-200 bg-white p-4">
-        <h2 className="font-semibold">Захиалгын хугацаа</h2>
+      <section className="rounded-3xl bg-surface shadow-card p-4">
+        <h2 className="text-lg font-extrabold">Захиалгын хугацаа</h2>
         <ActionForm op="setLeadDays" className="mt-3 flex flex-wrap items-center gap-2" label="Захиалгын хугацаа">
-          <label htmlFor="days" className="text-sm text-stone-600">
+          <label htmlFor="days" className="text-sm text-muted">
             Хамгийн багадаа
           </label>
           <input id="days" name="days" type="number" min={0} max={60} defaultValue={config.minLeadDays} className={`${input} w-20`} />
-          <span className="text-sm text-stone-600">хоногийн өмнө</span>
+          <span className="text-sm text-muted">хоногийн өмнө</span>
           <button type="submit" className={primary}>
             Хадгалах
           </button>
         </ActionForm>
       </section>
 
-      <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4" aria-labelledby="sizes-title">
-        <h2 id="sizes-title" className="font-semibold">
+      <section className="mt-6 rounded-3xl bg-surface shadow-card p-4" aria-labelledby="sizes-title">
+        <h2 id="sizes-title" className="text-lg font-extrabold">
           Хэмжээ ба суурь үнэ
         </h2>
-        <p className="mt-1 text-sm text-stone-600">12 хүртэл хэмжээ. Жишээ нь «1 кг», «2 давхар 3 кг».</p>
+        <p className="mt-1 text-sm text-muted">12 хүртэл хэмжээ. Жишээ нь «1 кг», «2 давхар 3 кг».</p>
 
         <ul className="mt-3 space-y-2">
           {config.sizes.map((s) => (
-            <li key={s.id} data-testid="size-row" className="flex flex-wrap items-center gap-2 border-b border-stone-100 pb-2">
-              <ActionForm op="updateSize" hidden={{ id: s.id }} className="flex flex-1 flex-wrap items-center gap-2" label={`Хэмжээ ${s.name}`}>
-                <input name="name" defaultValue={s.name} aria-label="Хэмжээний нэр" required maxLength={60} className={`${input} w-32`} />
+            <li key={s.id} data-testid="size-row" className="flex flex-wrap items-center gap-2 border-b border-line pb-3">
+              <ActionForm op="updateSize" hidden={{ id: s.id }} className="flex basis-full flex-wrap items-center gap-2" label={`Хэмжээ ${s.name}`}>
+                <input name="name" defaultValue={s.name} aria-label="Хэмжээний нэр" required maxLength={60} className={`${input} min-w-0 flex-1 basis-28`} />
                 <input name="servings" type="number" min={1} defaultValue={s.servings ?? ""} aria-label="Хүний тоо" placeholder="хүн" className={`${input} w-20`} />
                 <input name="price" type="number" min={0} step={1} defaultValue={s.basePrice} aria-label="Суурь үнэ" required className={`${input} w-28`} />
-                <span className="text-sm text-stone-500">₮</span>
+                <span className="text-sm text-muted">₮</span>
                 <button type="submit" className={quiet}>
                   Хадгалах
                 </button>
@@ -85,7 +81,7 @@ export default async function PricingPage() {
         </ul>
 
         <ActionForm op="addSize" className="mt-3 flex flex-wrap items-center gap-2" label="Хэмжээ нэмэх">
-          <input name="name" placeholder="Нэр, ж: 2 кг" aria-label="Шинэ хэмжээний нэр" required maxLength={60} className={`${input} w-32`} />
+          <input name="name" placeholder="Нэр, ж: 2 кг" aria-label="Шинэ хэмжээний нэр" required maxLength={60} className={`${input} min-w-0 flex-1 basis-28`} />
           <input name="servings" type="number" min={1} placeholder="хүн" aria-label="Шинэ хэмжээний хүний тоо" className={`${input} w-20`} />
           <input name="price" type="number" min={0} step={1} placeholder="Үнэ" aria-label="Шинэ хэмжээний үнэ" required className={`${input} w-28`} />
           <button type="submit" className={primary}>
@@ -94,20 +90,20 @@ export default async function PricingPage() {
         </ActionForm>
       </section>
 
-      <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4" aria-labelledby="groups-title">
-        <h2 id="groups-title" className="font-semibold">
+      <section className="mt-6 rounded-3xl bg-surface shadow-card p-4" aria-labelledby="groups-title">
+        <h2 id="groups-title" className="text-lg font-extrabold">
           Нэмэлтүүд
         </h2>
-        <p className="mt-1 text-sm text-stone-600">Амт, дүүргэлт, чимэглэл гэх мэт бүлэг. Сонголт бүрт нэмэгдэх үнэ.</p>
+        <p className="mt-1 text-sm text-muted">Амт, дүүргэлт, чимэглэл гэх мэт бүлэг. Сонголт бүрт нэмэгдэх үнэ.</p>
 
         <div className="mt-3 space-y-4">
           {config.groups.map((g) => (
-            <div key={g.id} data-testid="group-card" className="rounded-lg border border-stone-200 p-3">
+            <div key={g.id} data-testid="group-card" className="rounded-2xl border-2 border-line p-3">
               <div className="flex flex-wrap items-center gap-2">
-                <ActionForm op="updateGroup" hidden={{ id: g.id }} className="flex flex-1 flex-wrap items-center gap-2" label={`Бүлэг ${g.name}`}>
-                  <input name="name" defaultValue={g.name} aria-label="Бүлгийн нэр" required maxLength={60} className={`${input} w-36 font-medium`} />
-                  <label className="flex items-center gap-1.5 text-sm text-stone-600">
-                    <input type="checkbox" name="multi" defaultChecked={g.multi} className="accent-amber-700" />
+                <ActionForm op="updateGroup" hidden={{ id: g.id }} className="flex basis-full flex-wrap items-center gap-2" label={`Бүлэг ${g.name}`}>
+                  <input name="name" defaultValue={g.name} aria-label="Бүлгийн нэр" required maxLength={60} className={`${input} min-w-0 flex-1 basis-28 font-bold`} />
+                  <label className="flex items-center gap-1.5 text-sm text-muted">
+                    <input type="checkbox" name="multi" defaultChecked={g.multi} className="accent-brand" />
                     Олон сонголт
                   </label>
                   <button type="submit" className={quiet}>
@@ -122,14 +118,14 @@ export default async function PricingPage() {
                 </ActionForm>
               </div>
 
-              <ul className="mt-2 space-y-1 pl-2">
+              <ul className="mt-2 space-y-2">
                 {g.options.map((o) => (
                   <li key={o.id} data-testid="option-row" className="flex flex-wrap items-center gap-2">
-                    <ActionForm op="updateOption" hidden={{ id: o.id }} className="flex flex-1 flex-wrap items-center gap-2" label={`Сонголт ${o.name}`}>
-                      <input name="name" defaultValue={o.name} aria-label="Сонголтын нэр" required maxLength={60} className={`${input} w-36`} />
-                      <span className="text-sm text-stone-500">+</span>
+                    <ActionForm op="updateOption" hidden={{ id: o.id }} className="flex basis-full flex-wrap items-center gap-2" label={`Сонголт ${o.name}`}>
+                      <input name="name" defaultValue={o.name} aria-label="Сонголтын нэр" required maxLength={60} className={`${input} min-w-0 flex-1 basis-28`} />
+                      <span className="text-sm text-muted">+</span>
                       <input name="price" type="number" min={0} step={1} defaultValue={o.extraPrice} aria-label="Нэмэлт үнэ" required className={`${input} w-24`} />
-                      <span className="text-sm text-stone-500">₮</span>
+                      <span className="text-sm text-muted">₮</span>
                       <button type="submit" className={quiet}>
                         Хадгалах
                       </button>
@@ -143,9 +139,9 @@ export default async function PricingPage() {
                 ))}
               </ul>
 
-              <ActionForm op="addOption" hidden={{ groupId: g.id }} className="mt-2 flex flex-wrap items-center gap-2 pl-2" label={`${g.name}-д сонголт нэмэх`}>
-                <input name="name" placeholder="Сонголт" aria-label="Шинэ сонголтын нэр" required maxLength={60} className={`${input} w-36`} />
-                <span className="text-sm text-stone-500">+</span>
+              <ActionForm op="addOption" hidden={{ groupId: g.id }} className="mt-2 flex flex-wrap items-center gap-2" label={`${g.name}-д сонголт нэмэх`}>
+                <input name="name" placeholder="Сонголт" aria-label="Шинэ сонголтын нэр" required maxLength={60} className={`${input} min-w-0 flex-1 basis-28`} />
+                <span className="text-sm text-muted">+</span>
                 <input name="price" type="number" min={0} step={1} defaultValue={0} aria-label="Шинэ сонголтын үнэ" required className={`${input} w-24`} />
                 <button type="submit" className={quiet}>
                   Сонголт нэмэх
@@ -156,9 +152,9 @@ export default async function PricingPage() {
         </div>
 
         <ActionForm op="addGroup" className="mt-4 flex flex-wrap items-center gap-2" label="Бүлэг нэмэх">
-          <input name="name" placeholder="Бүлэг, ж: Амт" aria-label="Шинэ бүлгийн нэр" required maxLength={60} className={`${input} w-36`} />
-          <label className="flex items-center gap-1.5 text-sm text-stone-600">
-            <input type="checkbox" name="multi" className="accent-amber-700" />
+          <input name="name" placeholder="Бүлэг, ж: Амт" aria-label="Шинэ бүлгийн нэр" required maxLength={60} className={`${input} min-w-0 flex-1 basis-28`} />
+          <label className="flex items-center gap-1.5 text-sm text-muted">
+            <input type="checkbox" name="multi" className="accent-brand" />
             Олон сонголт
           </label>
           <button type="submit" className={primary}>

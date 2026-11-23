@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PageHeader } from "@/components/ui/page-header";
 import { redirect } from "next/navigation";
 import { BANKS, getOwnedBakery, requireRole } from "@/modules/identity";
 import { ProfileForm } from "./profile-form";
@@ -11,12 +11,9 @@ export default async function BakeryProfilePage() {
   if (!bakery) redirect("/dashboard/bakery/new");
 
   return (
-    <div className="mx-auto max-w-md">
-      <Link href="/dashboard" className="text-sm text-stone-500 hover:text-stone-800">
-        ← Самбар
-      </Link>
-      <h1 className="mt-4 text-2xl font-semibold">Бэйкерийн мэдээлэл</h1>
-      <p className="mt-2 mb-6 text-stone-600">
+    <div>
+      <PageHeader title="Бэйкерийн мэдээлэл" back={{ href: "/dashboard", label: "Самбар руу буцах" }} />
+      <p className="mb-5 mt-1 text-[15px] text-muted">
         Бүх талбарыг бөглөсний дараа админ шалгаж таны дэлгүүрийг нээнэ. Дансны дугаарыг шифрлэж хадгална.
       </p>
       <ProfileForm
