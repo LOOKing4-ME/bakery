@@ -34,9 +34,9 @@ Source spec: [SPEC-site-design.md](../SPEC-site-design.md) · Module map: [CAPAB
 ### Checkpoint 2 — захиалагчийн тал бүтэн
 - [x] D8: Тогоочийн самбар ба дэд хуудсууд — L (2 commit: самбар+захиалга, storefront тохиргоо)
 - [x] D9: Хөдөлгөөн — M
-- [ ] D10: E2E, хүртээмж, үлдсэн ангилал цэвэрлэх — M
+- [x] D10: E2E, хүртээмж, үлдсэн ангилал цэвэрлэх — M
 
-### Checkpoint 3: Complete — Success Criteria 1–5, хэрэглэгч батална
+### Checkpoint 3: Complete — Success Criteria 1–5 хангагдсан, хэрэглэгч баталсан (2026-11-24)
 
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |

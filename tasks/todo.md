@@ -55,10 +55,10 @@ Spec: [SPEC-site-design.md](../SPEC-site-design.md) · Plan: [plan.md](plan.md)
   - Verify: E2E (шилжилтийн үед дарах, буцах, reduced-motion); navigation тест ногоон
   - Deps: D3–D8
   - Тэмдэглэл (2026-11-23): View Transitions 250 мс хүлээнэ, удаан хуудас шилжилтгүй гарч, дээр нь явцын зураас. Бүтэн хуудасны skeleton (`loading.tsx`) хийгээгүй: 404 хариуны кодыг 200 болгоно; зөвхөн зургийн skeleton.
-- [ ] **D10: Дуусгах** — M
+- [x] **D10: Дуусгах** — M
   - Acceptance: `src/app` (admin-аас бусад) амбер/stone 0 (тестээр); хүртээмж; бүх E2E; coverage босго; build
   - Verify: бүх команд
   - Deps: D9
 
 ### Checkpoint 3: Complete
-- [ ] SPEC-site-design Success Criteria 1–5 · бүх команд ногоон · хэрэглэгч баталсан
+- [x] SPEC-site-design Success Criteria 1–5 · бүх команд ногоон (E2E --workers=1) · хэрэглэгч баталсан (2026-11-24)

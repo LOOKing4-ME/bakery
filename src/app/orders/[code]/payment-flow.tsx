@@ -148,7 +148,7 @@ function Paid({ purpose, amount, onClose }: { purpose: Purpose; amount: number; 
             ))}
             <svg aria-hidden viewBox="0 0 132 132" width="132" height="132" className="paid-mark relative">
               <circle cx="66" cy="66" r="66" className="fill-brand" />
-              <circle cx="66" cy="66" r="46" fill="#fff" />
+              <circle cx="66" cy="66" r="46" className="fill-surface" />
               <path d="m46 67 14 14 27-29" fill="none" className="paid-tick stroke-brand" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>

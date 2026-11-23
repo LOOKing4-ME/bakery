@@ -1,6 +1,6 @@
 # Spec Delta: site-design — сайтын шинэ харагдац
 
-Статус: approved (2026-11-23) · Module id: `site-design` (шинэ) · Хамаарал: бүх дууссан модуль
+Статус: implemented (2026-11-24) · Module id: `site-design` (шинэ) · Хамаарал: бүх дууссан модуль
 Mockup: https://claude.ai/artifact/GNP19EmeXP3aMvcvkExsCh (17 дэлгэц; харагдацыг хэрэглэгч баталсан)
 
 ## Objective
