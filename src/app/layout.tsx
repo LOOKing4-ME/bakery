@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import { Nunito } from "next/font/google";
 import { BottomNav } from "./bottom-nav";
 import "./globals.css";
+
+// Downloaded at build time and served by us; the visitor's browser never contacts Google. cyrillic-ext has Ө and Ү.
+const nunito = Nunito({ subsets: ["latin", "cyrillic", "cyrillic-ext"], variable: "--font-nunito" });
 
 export const metadata: Metadata = {
   title: "Бэйкерийн захиалга",
@@ -9,9 +13,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="mn">
-      {/* Bottom padding: the floating bottom navigation never covers the end of a page. */}
-      <body className="min-h-screen bg-stone-50 pb-28 text-stone-900 antialiased">
+    <html lang="mn" className={nunito.variable}>
+      {/* Bottom padding: the fixed bottom navigation never covers the end of a page. */}
+      <body className="min-h-screen bg-page pb-28 font-sans text-ink antialiased">
         {children}
         <BottomNav />
       </body>

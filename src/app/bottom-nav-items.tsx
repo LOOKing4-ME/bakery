@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// Bottom navigation (SPEC-notifications.md), after the user's design: a floating rounded bar; the current item is a
-// long maroon pill with its icon and name, the others round white buttons with an icon. Final styling comes with the
-// site design work.
+// Bottom navigation (SPEC-notifications.md), after the user's design: a bar along the bottom; the current item is a
+// long maroon pill with its icon and name, the others round white buttons with an icon.
 
 type Key = "home" | "notifications" | "orders" | "profile";
 
@@ -75,17 +74,17 @@ export function BottomNavItems({ signedIn, unread }: { signedIn: boolean; unread
               data-testid={`nav-${item.key}`}
               className={
                 isActive
-                  ? "flex h-14 items-center gap-2.5 rounded-full bg-[#421414] py-1.5 pl-1.5 pr-5 text-white"
-                  : "relative flex h-14 w-14 items-center justify-center rounded-full bg-white text-[#1f2541] hover:bg-stone-100"
+                  ? "flex h-14 items-center gap-2.5 rounded-full bg-brand-deep py-1.5 pl-1.5 pr-5 text-white"
+                  : "relative flex h-14 w-14 items-center justify-center rounded-full bg-surface text-brand-deep hover:bg-field"
               }
             >
               {isActive ? (
                 <>
-                  <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[#7a1f1f]">
+                  <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-brand">
                     <Icon name={item.key} />
                     {showBadge && <Badge text={badge} />}
                   </span>
-                  <span className="text-base font-semibold">{item.label}</span>
+                  <span className="text-[15px] font-extrabold">{item.label}</span>
                 </>
               ) : (
                 <>
@@ -104,7 +103,7 @@ export function BottomNavItems({ signedIn, unread }: { signedIn: boolean; unread
 function Badge({ text }: { text: string }) {
   return (
     <span
-      className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#b42318] px-1 text-[11px] font-semibold leading-none text-white ring-2 ring-white"
+      className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[11px] font-semibold leading-none text-white ring-2 ring-white"
       data-testid="unread-notifications"
     >
       {text}

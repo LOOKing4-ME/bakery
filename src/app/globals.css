@@ -1,5 +1,43 @@
 @import "tailwindcss";
 
+/* Design tokens (SPEC-site-design.md). Pages use these names, never hex values; tokens.test.ts checks their contrast. */
 @theme {
-  --font-sans: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-page: #fdf1ef;
+  --color-surface: #ffffff;
+  --color-tint: #f6d5d3;
+  --color-field: #f9e4e1;
+  --color-line: #ecc9c5;
+  --color-brand: #7a1f1f;
+  --color-brand-deep: #421414;
+  --color-caramel: #f2b04e;
+  --color-ink: #371619;
+  --color-muted: #6d474a;
+  --color-danger: #b42318;
+  --color-danger-soft: #fde4e1;
+  --color-success: #1d5a31;
+  --color-success-soft: #e3f1e6;
+  --color-warn: #7a4300;
+  --color-warn-soft: #fdebc8;
+
+  --shadow-card: 0 4px 18px rgb(110 40 45 / 0.1);
+  --shadow-bar: 0 -6px 18px rgb(110 40 45 / 0.08);
+}
+
+@theme inline {
+  --font-sans: var(--font-nunito), system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  button,
+  a,
+  summary,
+  input,
+  select,
+  textarea {
+    outline-color: var(--color-brand);
+  }
+  ::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
 }

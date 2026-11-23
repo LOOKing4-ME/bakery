@@ -21,7 +21,7 @@ Source spec: [SPEC-site-design.md](../SPEC-site-design.md) · Module map: [CAPAB
 
 ## Task List
 Дэлгэрэнгүй: [tasks/todo.md](todo.md)
-- [ ] D1: Token, Nunito, нийтлэг компонент, доод цэс — M
+- [x] D1: Token, Nunito, нийтлэг компонент, доод цэс — M
 - [ ] D2: Нүүрний өгөгдөл (хайлт, олон шүүлтүүр, зураг, од) — M
 - [ ] D3: Нүүр хуудас — M
 

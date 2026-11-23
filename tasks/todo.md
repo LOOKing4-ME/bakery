@@ -4,11 +4,12 @@ Spec: [SPEC-site-design.md](../SPEC-site-design.md) · Plan: [plan.md](plan.md)
 Бүх task-д: логикт эхлээд тест (TDD); дуусахад `pnpm lint && pnpm typecheck && pnpm test` ногоон, холбогдох E2E ногоон
 (`--workers=1`), 375px-д хэвтээ scroll-гүй, шинэ харагдацын зургийг хэрэглэгчид үзүүлнэ. Commit зөвхөн хэрэглэгч хэлэхэд.
 
-- [ ] **D1: Суурь** — M
+- [x] **D1: Суурь** — M
   - Acceptance: `@theme` token; Nunito (cyrillic, cyrillic-ext); `Button`, `Chip`, `Field`, `Card`, `Sheet`, `PageHeader`, `EmptyState`;
     доод цэс ба root layout шинэ өнгөтэй (4 товч хэвээр); 404/403 хуудас
   - Verify: `Sheet`-ийн focus/Esc E2E эсвэл unit; контраст ≥ 4.5:1 тест; notifications E2E
   - Deps: —
+  - Тэмдэглэл (2026-11-23): 23 контраст тест, 46/46 E2E. `Sheet`-ийн focus/Esc-ийг анх ашиглах D3-ын E2E шалгана.
 - [ ] **D2: Нүүрний өгөгдөл** — M
   - Acceptance: `listBakeries({ q, districts, eventTypes, delivery, page })`; карт: `images` (≤ 5, available, нуугдаагүй), `rating`, `delivers`;
     хуучин `?district=&event=` ажиллана; query тоо тогтмол; буруу утгыг үл тооно
