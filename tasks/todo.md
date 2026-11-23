@@ -25,7 +25,7 @@ Spec: [SPEC-site-design.md](../SPEC-site-design.md) · Plan: [plan.md](plan.md)
 ### Checkpoint 1
 - [x] Хэрэглэгч нүүрийг үзэж баталсан (2026-11-23)
 
-- [ ] **D4: Бэйкерийн хуудас** — M
+- [x] **D4: Бэйкерийн хуудас** — M
   - Acceptance: уусдаг ковер, нимгэн мөр, од + сэтгэгдэл, 2 багана, тогтсон 2 товч (нөхцөлөөр); тооцоолуур, портфолио, холбоо барих доор; preview анхааруулга
   - Verify: storefront-public/portfolio/calculator/products, reviews E2E
   - Deps: D1

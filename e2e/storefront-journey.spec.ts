@@ -14,7 +14,7 @@ async function pricingForm(page: Page, label: string, fields: Record<string, str
 }
 
 /** SPEC-storefront end to end, through the UI: set up a shop, get approved, get found, get a price. */
-test("an owner sets up the whole storefront; a customer finds it and prices a cake", async ({ page, browser }) => {
+test("an owner sets up the whole storefront; a customer finds it and prices a cake", async ({ page, browser }, info) => {
   test.setTimeout(120_000);
   const name = `Аяны Бялуу ${Date.now().toString(36)}`;
   const owner = await registerUser(page, { name: "Аян" });
@@ -89,6 +89,27 @@ test("an owner sets up the whole storefront; a customer finds it and prices a ca
   await calc.getByLabel("Амт").selectOption({ label: "Шоколад (+5,000₮)" });
   await calc.getByRole("checkbox", { name: /Цэцэг/ }).check();
   await expect(calc.getByTestId("quote-total")).toHaveText("100,000₮");
+
+  // Site design: two fixed buttons above the navigation; the cover fades into a thin bar; nothing scrolls sideways.
+  await tab.setViewportSize({ width: 375, height: 812 });
+  await tab.goto(`/b/${slug}`);
+  const orderBar = tab.getByTestId("order-bar");
+  await expect(orderBar.getByRole("button", { name: "Бүтээгдэхүүн захиалах" })).toBeVisible();
+  const bar = (await orderBar.boundingBox())!;
+  const nav = (await tab.getByRole("navigation", { name: "Үндсэн цэс" }).boundingBox())!;
+  expect(Math.abs(bar.y + bar.height - nav.y)).toBeLessThanOrEqual(2);
+  await expect(tab.getByTestId("bakery-bar")).toHaveAttribute("data-solid", "false");
+  await tab.screenshot({ path: info.outputPath("bakery-top.png") });
+  await orderBar.getByRole("link", { name: "Өөрийн торт бүтээх" }).click();
+  await expect(tab.getByTestId("bakery-bar")).toHaveAttribute("data-solid", "true");
+  await expect(calc.getByRole("heading")).toBeInViewport();
+  await tab.screenshot({ path: info.outputPath("bakery-scrolled.png") });
+  await tab.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(tab.getByTestId("bakery-intro")).not.toHaveCSS("opacity", "1");
+  // The last line of the page is not hidden behind the fixed buttons.
+  const last = (await tab.getByTestId("delivery-info").boundingBox())!;
+  expect(last.y + last.height).toBeLessThanOrEqual((await orderBar.boundingBox())!.y);
+  expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 
   // Nothing private in the HTML (criterion 6). The phone shown is the contact number the owner kept.
   const html = await (await tab.request.get(`/b/${slug}`)).text();

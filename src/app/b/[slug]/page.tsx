@@ -17,9 +17,12 @@ import {
   listProducts,
   portfolioEventTypes,
 } from "@/modules/storefront";
+import { buttonClass, cardClass } from "@/components/ui/styles";
+import { FadeOnScroll } from "@/app/fade-on-scroll";
 import { Calculator } from "./calculator";
 import { Portfolio } from "./portfolio";
-import { Products } from "./products";
+import { PRODUCTS_FORM_ID, Products } from "./products";
+import { TopBar } from "./top-bar";
 import { RatingSummary } from "./reviews";
 import { listPublicReviews, ratingSummary } from "@/modules/reviews";
 
@@ -58,91 +61,111 @@ export default async function BakeryPage({ params, searchParams }: Props) {
     listPublicReviews(bakery.id, reviewLimit),
   ]);
 
+  const hasProducts = products.length > 0;
+  const hasCakes = pricing.sizes.length > 0;
+
   return (
-    <main className="mx-auto max-w-3xl pb-16">
+    <main className={`mx-auto max-w-md ${hasProducts || hasCakes ? "pb-24" : "pb-6"}`}>
       {preview === "owner" && (
-        <p data-testid="preview-banner" className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-900">
+        <p data-testid="preview-banner" className="bg-warn-soft px-4 py-2 text-center text-sm text-warn">
           Урьдчилан харах: таны дэлгүүр админ батлах хүртэл зөвхөн танд харагдана.{" "}
-          <Link href="/dashboard" className="font-medium underline">
+          <Link href="/dashboard" className="font-bold underline">
             Самбар
           </Link>
         </p>
       )}
       {preview === "admin" && (
-        <p data-testid="preview-banner" className="bg-stone-800 px-4 py-2 text-center text-sm text-white">
+        <p data-testid="preview-banner" className="bg-brand-deep px-4 py-2 text-center text-sm text-white">
           Админ харж байна: энэ дэлгүүр одоогоор нийтэд нээлттэй биш.{" "}
-          <Link href={`/admin/bakeries/${slug}`} className="font-medium underline">
+          <Link href={`/admin/bakeries/${slug}`} className="font-bold underline">
             Админ хуудас
           </Link>
         </p>
       )}
 
-      <div className="relative aspect-[3/1] w-full bg-stone-200 sm:rounded-b-xl sm:overflow-hidden">
-        {sf.coverKey && <Image src={imageUrl(sf.coverKey)} alt="" fill priority unoptimized className="object-cover" />}
-      </div>
+      <TopBar name={bakery.name} />
 
-      <div className="px-4">
-        <div className="-mt-10 flex items-end gap-4">
-          <div className="relative size-20 shrink-0 overflow-hidden rounded-full border-4 border-stone-50 bg-amber-100">
-            {sf.logoKey ? (
-              <Image src={imageUrl(sf.logoKey)} alt={`${bakery.name} лого`} fill unoptimized className="object-cover" />
-            ) : (
-              <span className="flex size-full items-center justify-center text-2xl font-semibold text-amber-800">
-                {bakery.name.slice(0, 1)}
-              </span>
-            )}
-          </div>
+      <FadeOnScroll data-testid="bakery-intro">
+        <div className="relative h-[280px] bg-linear-to-br from-brand to-tint">
+          {sf.coverKey && <Image src={imageUrl(sf.coverKey)} alt="" fill priority unoptimized className="object-cover" />}
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-44 bg-linear-to-b from-page/0 to-page to-90%" />
         </div>
 
-        <h1 className="mt-3 text-2xl font-semibold" data-testid="bakery-title">
-          {bakery.name}
-        </h1>
-        {rating && (
-          <RatingSummary slug={bakery.slug} summary={rating} reviews={reviews.items} more={reviews.more} shown={reviewLimit} open={reviewsParam !== undefined} />
-        )}
-        {sf.district && <p className="text-sm text-stone-600">{DISTRICTS[sf.district]}</p>}
+        <div className="relative -mt-16 px-4">
+          <div className="flex items-center gap-3">
+            <span className="relative flex size-[70px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-surface bg-brand text-3xl font-extrabold text-white">
+              {sf.logoKey ? (
+                <Image src={imageUrl(sf.logoKey)} alt={`${bakery.name} лого`} fill unoptimized className="object-cover" />
+              ) : (
+                <span aria-hidden>{bakery.name.slice(0, 1)}</span>
+              )}
+            </span>
+            <div className="min-w-0">
+              <h1 className="text-2xl font-extrabold leading-tight [overflow-wrap:anywhere]" data-testid="bakery-title">
+                {bakery.name}
+              </h1>
+              <p className="text-sm text-muted">{[sf.district && DISTRICTS[sf.district], sf.deliveryEnabled && "Хүргэлттэй"].filter(Boolean).join(" · ")}</p>
+            </div>
+          </div>
 
-        {sf.eventTypes.length > 0 && (
-          <ul className="mt-3 flex flex-wrap gap-2" aria-label="Арга хэмжээ">
-            {sf.eventTypes.map((e) => (
-              <li key={e} className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">
-                {EVENT_TYPES[e]}
-              </li>
-            ))}
-          </ul>
+          {rating && (
+            <RatingSummary slug={bakery.slug} summary={rating} reviews={reviews.items} more={reviews.more} shown={reviewLimit} open={reviewsParam !== undefined} />
+          )}
+
+          {sf.about && (
+            <section className="mt-3">
+              <h2 className="sr-only">Бидний тухай</h2>
+              <p className="whitespace-pre-line text-[15px] leading-relaxed [overflow-wrap:anywhere]" data-testid="bakery-about">
+                {sf.about}
+              </p>
+            </section>
+          )}
+
+          {sf.eventTypes.length > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-2" aria-label="Арга хэмжээ">
+              {sf.eventTypes.map((e) => (
+                <li key={e} className="rounded-full bg-field px-3 py-1 text-sm font-bold text-muted">
+                  {EVENT_TYPES[e]}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </FadeOnScroll>
+
+      <div className="px-4">
+        {hasProducts && <Products products={products} slug={bakery.slug} />}
+
+        {hasCakes && <Calculator config={pricing} slug={bakery.slug} />}
+
+        {portfolioTypes.length > 0 && (
+          <Portfolio slug={bakery.slug} items={portfolio} eventTypes={portfolioTypes} active={activeEvent} />
         )}
 
-        {sf.about && (
-          <section className="mt-6">
-            <h2 className="sr-only">Бидний тухай</h2>
-            <p className="whitespace-pre-line text-stone-700" data-testid="bakery-about">
-              {sf.about}
-            </p>
-          </section>
-        )}
-
-        <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4 text-sm">
-          <h2 className="mb-2 font-semibold">Холбоо барих</h2>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-            <dt className="text-stone-500">Утас</dt>
+        <section aria-labelledby="contact-title" className={`mt-7 p-4 text-[15px] ${cardClass}`}>
+          <h2 id="contact-title" className="mb-2 text-lg font-extrabold">
+            Холбоо барих
+          </h2>
+          <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1">
+            <dt className="text-muted">Утас</dt>
             <dd>
-              <a href={`tel:${bakery.phone}`} className="text-amber-800" data-testid="bakery-phone">
+              <a href={`tel:${bakery.phone}`} className="inline-flex min-h-11 items-center font-extrabold text-brand" data-testid="bakery-phone">
                 {localPhone(bakery.phone)}
               </a>
             </dd>
             {sf.hours && (
               <>
-                <dt className="text-stone-500">Ажлын цаг</dt>
+                <dt className="text-muted">Ажлын цаг</dt>
                 <dd>{sf.hours}</dd>
               </>
             )}
             {sf.pickupEnabled && bakery.address && (
               <>
-                <dt className="text-stone-500">Очиж авах</dt>
-                <dd>{bakery.address}</dd>
+                <dt className="text-muted">Очиж авах</dt>
+                <dd className="[overflow-wrap:anywhere]">{bakery.address}</dd>
               </>
             )}
-            <dt className="text-stone-500">Хүргэлт</dt>
+            <dt className="text-muted">Хүргэлт</dt>
             <dd data-testid="delivery-info">
               {sf.deliveryEnabled
                 ? `${sf.deliveryFee > 0 ? formatMnt(sf.deliveryFee) : "Үнэгүй"} · ${DISTRICT_CODES.filter((d) =>
@@ -154,15 +177,24 @@ export default async function BakeryPage({ params, searchParams }: Props) {
             </dd>
           </dl>
         </section>
-
-        {portfolioTypes.length > 0 && (
-          <Portfolio slug={bakery.slug} items={portfolio} eventTypes={portfolioTypes} active={activeEvent} />
-        )}
-
-        {pricing.sizes.length > 0 && <Calculator config={pricing} slug={bakery.slug} />}
-
-        {products.length > 0 && <Products products={products} slug={bakery.slug} />}
       </div>
+
+      {(hasProducts || hasCakes) && (
+        <div data-testid="order-bar" className="fixed inset-x-0 bottom-nav z-30">
+          <div className="mx-auto flex max-w-md gap-2.5 bg-page px-3.5 py-2.5 shadow-bar">
+            {hasProducts && (
+              <button type="submit" form={PRODUCTS_FORM_ID} className={buttonClass("caramel", "flex-1 text-[15px]")}>
+                Бүтээгдэхүүн захиалах
+              </button>
+            )}
+            {hasCakes && (
+              <a href="#calc" className={buttonClass("primary", "flex-1 text-[15px]")}>
+                Өөрийн торт бүтээх
+              </a>
+            )}
+          </div>
+        </div>
+      )}
     </main>
   );
 }

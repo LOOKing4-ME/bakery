@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { buttonClass, cardClass, inputClass } from "@/components/ui/styles";
 import { formatMnt } from "@/lib/money";
 import { type PricingConfig, computeQuote } from "@/modules/storefront/quote";
 
@@ -48,18 +49,18 @@ export function Calculator({
     });
 
   return (
-    <section aria-labelledby="calc-title" className="mt-6 rounded-lg border border-stone-200 bg-white p-4">
-      <h2 id="calc-title" className="font-semibold">
+    <section id="calc" aria-labelledby="calc-title" className={`mt-7 scroll-mt-20 p-4 ${cardClass}`}>
+      <h2 id="calc-title" className="text-xl font-extrabold">
         Custom торт — үнийн тооцоолуур
       </h2>
 
       <fieldset className="mt-3">
-        <legend className="mb-2 text-sm font-medium">Хэмжээ</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <legend className="mb-2 text-[15px] font-extrabold">Хэмжээ</legend>
+        <div className="grid gap-2">
           {config.sizes.map((s) => (
             <label
               key={s.id}
-              className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-stone-300 px-3 py-2 has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50"
+              className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-line px-3.5 py-2 has-checked:border-brand has-checked:bg-field"
             >
               <span className="flex items-center gap-2">
                 <input
@@ -68,14 +69,14 @@ export function Calculator({
                   value={s.id}
                   checked={sizeId === s.id}
                   onChange={() => setSizeId(s.id)}
-                  className="accent-amber-700"
+                  className="accent-brand"
                 />
                 <span>
                   {s.name}
-                  {s.servings && <span className="text-sm text-stone-500"> · {s.servings} хүн</span>}
+                  {s.servings && <span className="text-sm text-muted"> · {s.servings} хүн</span>}
                 </span>
               </span>
-              <span className="text-sm font-medium">{formatMnt(s.basePrice)}</span>
+              <span className="text-[15px] font-extrabold">{formatMnt(s.basePrice)}</span>
             </label>
           ))}
         </div>
@@ -85,24 +86,24 @@ export function Calculator({
         .filter((g) => g.options.length > 0)
         .map((g) => (
           <fieldset key={g.id} className="mt-4">
-            <legend className="mb-2 text-sm font-medium">
+            <legend className="mb-2 text-[15px] font-extrabold">
               {g.name}
-              {g.multi && <span className="font-normal text-stone-500"> (олныг сонгож болно)</span>}
+              {g.multi && <span className="font-normal text-muted"> (олныг сонгож болно)</span>}
             </legend>
             {g.multi ? (
               <div className="flex flex-wrap gap-2">
                 {g.options.map((o) => (
                   <label
                     key={o.id}
-                    className="flex cursor-pointer items-center gap-2 rounded-full border border-stone-300 px-3 py-1.5 text-sm has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50"
+                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-line px-3.5 py-1.5 text-[15px] has-checked:border-brand has-checked:bg-field"
                   >
                     <input
                       type="checkbox"
                       name={inForm ? "optionIds" : undefined}
                       value={o.id}
-                      checked={multi.has(o.id)} onChange={() => toggle(o.id)} className="accent-amber-700" />
+                      checked={multi.has(o.id)} onChange={() => toggle(o.id)} className="accent-brand" />
                     {o.name}
-                    <span className="text-stone-500">{formatMnt(o.extraPrice, { sign: true })}</span>
+                    <span className="text-muted">{formatMnt(o.extraPrice, { sign: true })}</span>
                   </label>
                 ))}
               </div>
@@ -112,7 +113,7 @@ export function Calculator({
                 name={inForm ? "optionIds" : undefined}
                 value={single[g.id] ?? ""}
                 onChange={(e) => setSingle((prev) => ({ ...prev, [g.id]: e.target.value }))}
-                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 sm:w-auto"
+                className={inputClass}
               >
                 <option value="">Сонгоогүй</option>
                 {g.options.map((o) => (
@@ -126,28 +127,28 @@ export function Calculator({
         ))}
 
       {quote.ok && (
-        <div className="mt-5 rounded-lg bg-stone-50 p-3">
+        <div className="mt-5 rounded-2xl bg-page p-3.5">
           <dl className="space-y-1 text-sm">
             <div className="flex justify-between gap-3">
-              <dt className="text-stone-600">{quote.value.sizeName}</dt>
+              <dt className="text-muted">{quote.value.sizeName}</dt>
               <dd>{formatMnt(quote.value.base)}</dd>
             </div>
             {quote.value.lines.map((l) => (
               <div key={`${l.group}-${l.label}`} className="flex justify-between gap-3">
-                <dt className="text-stone-600">
+                <dt className="text-muted">
                   {l.group}: {l.label}
                 </dt>
                 <dd>{formatMnt(l.amount, { sign: true })}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-2 flex items-baseline justify-between border-t border-stone-200 pt-2">
-            <span className="font-medium">Суурь үнэ</span>
-            <span className="text-xl font-semibold" data-testid="quote-total" aria-live="polite">
+          <p className="mt-2 flex items-baseline justify-between border-t border-line pt-2">
+            <span className="font-bold">Суурь үнэ</span>
+            <span className="text-2xl font-extrabold text-brand" data-testid="quote-total" aria-live="polite">
               {formatMnt(quote.value.total)}
             </span>
           </p>
-          <p className="mt-2 text-xs text-stone-500">
+          <p className="mt-2 text-sm text-muted">
             Эцсийн үнийг тогооч таны загвар, хүсэлтийг харж санал болгоно.
             {quote.value.minLeadDays > 0 && ` Хамгийн багадаа ${quote.value.minLeadDays} хоногийн өмнө захиална уу.`}
           </p>
@@ -158,7 +159,7 @@ export function Calculator({
         <Link
           href={orderHref(slug, sizeId, optionIds)}
           data-testid="order-link"
-          className="mt-4 block w-full rounded-lg bg-amber-700 px-4 py-2.5 text-center font-medium text-white hover:bg-amber-800"
+          className={buttonClass("primary", "mt-4 w-full")}
         >
           Захиалах
         </Link>

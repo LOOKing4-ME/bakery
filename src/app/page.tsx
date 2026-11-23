@@ -27,7 +27,7 @@ export default async function Home({ searchParams }: Props) {
 
   return (
     <main className="mx-auto max-w-md pb-6">
-      <FadeOnScroll>
+      <FadeOnScroll data-testid="home-top">
         <Awning />
         <div className="px-4 pb-2 pt-3">
           <h1 className="text-[26px] font-extrabold leading-tight">Бэйкерийн захиалга</h1>

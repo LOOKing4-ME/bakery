@@ -19,6 +19,9 @@
   --color-warn: #7a4300;
   --color-warn-soft: #fdebc8;
 
+  /* The bottom navigation: 10px + 56px items + its bottom padding. */
+  --spacing-nav: calc(66px + max(0.75rem, env(safe-area-inset-bottom)));
+
   --shadow-card: 0 4px 18px rgb(110 40 45 / 0.1);
   --shadow-bar: 0 -6px 18px rgb(110 40 45 / 0.08);
 }
