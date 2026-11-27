@@ -31,7 +31,7 @@ export function HandOverForm({ code }: { code: string }) {
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="w-full inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-5 py-2 text-center font-extrabold text-white hover:bg-brand-deep"
+        className="w-full inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-5 py-2 text-center font-extrabold text-on-brand hover:bg-brand-deep"
         data-testid="hand-over-start"
       >
         Хүлээлгэж өгсөн
@@ -47,7 +47,7 @@ export function HandOverForm({ code }: { code: string }) {
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-5 py-2 text-center font-extrabold text-white hover:bg-brand-deep disabled:opacity-60"
+          className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-5 py-2 text-center font-extrabold text-on-brand hover:bg-brand-deep disabled:opacity-60"
         >
           {pending ? "Илгээж байна…" : "Тийм, хүлээлгэж өгсөн"}
         </button>
@@ -80,7 +80,7 @@ export function BakerCancelForm({ code, paid }: { code: string; paid: number }) 
       </label>
       <FormError message={state.error} />
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pending} className="inline-flex min-h-11 items-center justify-center rounded-full bg-danger px-5 font-extrabold text-white disabled:opacity-60">
+        <button type="submit" disabled={pending} className="inline-flex min-h-11 items-center justify-center rounded-full bg-danger px-5 font-extrabold text-on-brand disabled:opacity-60">
           {pending ? "Цуцалж байна…" : `Цуцалж, ${formatMnt(paid)} буцаах`}
         </button>
         <button type="button" onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center justify-center rounded-full bg-tint px-5 font-bold text-brand">

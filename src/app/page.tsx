@@ -200,7 +200,7 @@ function Card({ bakery: b, rating }: { bakery: BakeryCard; rating?: number }) {
         />
       </div>
       <div className="flex items-center gap-3 px-4 pb-4 pt-3.5">
-        <span data-share="logo" className="relative flex size-[46px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-xl font-extrabold text-white">
+        <span data-share="logo" className="relative flex size-[46px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-xl font-extrabold text-on-brand">
           {b.logoKey ? <Image src={imageUrl(b.logoKey)} alt="" fill unoptimized className="object-cover" /> : <span aria-hidden>{b.name.slice(0, 1)}</span>}
         </span>
         <span className="min-w-0 flex-1">

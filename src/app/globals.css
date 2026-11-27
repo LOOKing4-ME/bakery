@@ -1,17 +1,20 @@
 @import "tailwindcss";
 
-/* Design tokens (SPEC-site-design.md). Pages use these names, never hex values; tokens.test.ts checks their contrast. */
+/* Design tokens (SPEC-design-v2.md). Pages use these names, never hex values; tokens.test.ts checks their contrast
+   in both modes. The dark values live in html.dark below and again in the prefers-color-scheme block (kept identical by the test). */
 @theme {
-  --color-page: #fdf1ef;
+  --color-page: #f7dce5;
   --color-surface: #ffffff;
-  --color-tint: #f6d5d3;
-  --color-field: #f9e4e1;
-  --color-line: #ecc9c5;
-  --color-brand: #7a1f1f;
-  --color-brand-deep: #421414;
+  --color-tint: #f0d2dc;
+  --color-field: #fffafb;
+  --color-line: #e6c3cf;
+  --color-brand: #8e1b2c;
+  --color-brand-deep: #5e0f1c;
+  --color-on-brand: #ffffff;
   --color-caramel: #f2b04e;
-  --color-ink: #371619;
-  --color-muted: #6d474a;
+  --color-on-caramel: #421414;
+  --color-ink: #1a1715;
+  --color-muted: #4a403d;
   --color-danger: #b42318;
   --color-danger-soft: #fde4e1;
   --color-success: #1d5a31;
@@ -22,15 +25,85 @@
   /* The bottom navigation: 10px + 56px items + its bottom padding. */
   --spacing-nav: calc(66px + max(0.75rem, env(safe-area-inset-bottom)));
 
-  --shadow-card: 0 4px 18px rgb(110 40 45 / 0.1);
-  --shadow-bar: 0 -6px 18px rgb(110 40 45 / 0.08);
+  --shadow-card: 0 6px 22px rgb(90 30 50 / 0.08);
+  --shadow-bar: 0 10px 30px rgb(0 0 0 / 0.22);
 }
 
 @theme inline {
-  --font-sans: var(--font-nunito), system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-manrope), system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+/* The blush page behind everything: soft light and colour, no image to download. */
+:root {
+  color-scheme: light;
+  --app-bg:
+    radial-gradient(60% 40% at 85% 8%, rgb(255 255 255 / 0.6), transparent 70%),
+    radial-gradient(70% 45% at 5% 55%, rgb(232 150 178 / 0.4), transparent 70%),
+    radial-gradient(55% 35% at 80% 90%, rgb(246 204 168 / 0.35), transparent 70%), #f7dce5;
+}
+
+html.dark {
+  color-scheme: dark;
+  --color-page: #170f13;
+  --color-surface: #2a2226;
+  --color-tint: #3a2e34;
+  --color-field: #201a1d;
+  --color-line: #3d3237;
+  --color-brand: #e8909e;
+  --color-brand-deep: #f4b9c2;
+  --color-on-brand: #1a1715;
+  --color-caramel: #f2b04e;
+  --color-on-caramel: #421414;
+  --color-ink: #f4f1ec;
+  --color-muted: #bdb4ad;
+  --color-danger: #ff8f85;
+  --color-danger-soft: #3d1e1e;
+  --color-success: #8fd3a0;
+  --color-success-soft: #1d3326;
+  --color-warn: #f4c46e;
+  --color-warn-soft: #3a2d15;
+  --shadow-card: 0 6px 22px rgb(0 0 0 / 0.3);
+  --app-bg:
+    radial-gradient(60% 40% at 85% 18%, rgb(196 70 112 / 0.38), transparent 70%),
+    radial-gradient(70% 45% at 8% 72%, rgb(170 48 90 / 0.32), transparent 70%),
+    radial-gradient(50% 30% at 70% 62%, rgb(214 160 90 / 0.14), transparent 70%), #170f13;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.light) {
+    color-scheme: dark;
+    --color-page: #170f13;
+    --color-surface: #2a2226;
+    --color-tint: #3a2e34;
+    --color-field: #201a1d;
+    --color-line: #3d3237;
+    --color-brand: #e8909e;
+    --color-brand-deep: #f4b9c2;
+    --color-on-brand: #1a1715;
+    --color-caramel: #f2b04e;
+    --color-on-caramel: #421414;
+    --color-ink: #f4f1ec;
+    --color-muted: #bdb4ad;
+    --color-danger: #ff8f85;
+    --color-danger-soft: #3d1e1e;
+    --color-success: #8fd3a0;
+    --color-success-soft: #1d3326;
+    --color-warn: #f4c46e;
+    --color-warn-soft: #3a2d15;
+    --shadow-card: 0 6px 22px rgb(0 0 0 / 0.3);
+    --app-bg:
+      radial-gradient(60% 40% at 85% 18%, rgb(196 70 112 / 0.38), transparent 70%),
+      radial-gradient(70% 45% at 8% 72%, rgb(170 48 90 / 0.32), transparent 70%),
+      radial-gradient(50% 30% at 70% 62%, rgb(214 160 90 / 0.14), transparent 70%), #170f13;
+  }
 }
 
 @layer base {
+  body {
+    background: var(--app-bg);
+    background-color: var(--color-page);
+    background-attachment: fixed;
+  }
   button,
   a,
   summary,

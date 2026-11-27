@@ -61,7 +61,7 @@ export function AddPortfolioForm({ full }: { full: boolean }) {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-5 py-2 text-center font-extrabold text-white hover:bg-brand-deep disabled:opacity-60"
+        className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-5 py-2 text-center font-extrabold text-on-brand hover:bg-brand-deep disabled:opacity-60"
       >
         {pending ? "Илгээж байна…" : "Зураг нэмэх"}
       </button>

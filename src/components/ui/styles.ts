@@ -4,11 +4,11 @@ const BUTTON =
   "press inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-2 text-center text-base font-extrabold leading-tight disabled:opacity-60";
 
 const VARIANTS = {
-  primary: "bg-brand text-white hover:bg-brand-deep",
-  caramel: "bg-caramel text-brand-deep hover:brightness-95",
+  primary: "bg-brand text-on-brand hover:bg-brand-deep",
+  caramel: "bg-caramel text-on-caramel hover:brightness-95",
   soft: "bg-tint text-brand hover:brightness-95",
   plain: "bg-transparent text-brand hover:bg-tint",
-  danger: "bg-danger text-white hover:brightness-90",
+  danger: "bg-danger text-on-brand hover:brightness-90",
 } as const;
 
 export type ButtonVariant = keyof typeof VARIANTS;
@@ -17,7 +17,7 @@ export const buttonClass = (variant: ButtonVariant = "primary", extra = "") => `
 
 export const chipClass = (active: boolean, extra = "") =>
   `press inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-[15px] font-bold ${
-    active ? "bg-brand text-white" : "bg-tint text-brand"
+    active ? "bg-brand text-on-brand" : "bg-tint text-brand"
   } ${extra}`.trim();
 
 export const inputClass = "w-full min-h-12 rounded-2xl border-0 bg-field px-4 py-3 text-base text-ink";

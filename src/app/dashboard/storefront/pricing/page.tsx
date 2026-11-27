@@ -6,7 +6,7 @@ import { ActionForm } from "./action-form";
 export const metadata = { title: "Custom тортын үнэ" };
 
 const input = "min-h-11 rounded-2xl bg-field px-3 py-2 text-base";
-const primary = "inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-4 py-2 font-extrabold text-white hover:bg-brand-deep";
+const primary = "inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-4 py-2 font-extrabold text-on-brand hover:bg-brand-deep";
 const quiet = "min-h-11 min-w-11 rounded-full px-2 text-[15px] font-bold text-brand hover:bg-tint";
 const danger = "min-h-11 min-w-11 rounded-full px-2 text-[15px] font-bold text-danger hover:bg-danger-soft";
 

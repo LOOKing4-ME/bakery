@@ -75,7 +75,7 @@ export function BottomNavItems({ signedIn, unread }: { signedIn: boolean; unread
               data-nav-pill={isActive ? "" : undefined}
               className={
                 isActive
-                  ? "flex h-14 items-center gap-2.5 rounded-full bg-brand-deep py-1.5 pl-1.5 pr-5 text-white"
+                  ? "flex h-14 items-center gap-2.5 rounded-full bg-brand-deep py-1.5 pl-1.5 pr-5 text-on-brand"
                   : "relative flex h-14 w-14 items-center justify-center rounded-full bg-surface text-brand-deep hover:bg-field"
               }
             >
@@ -104,7 +104,7 @@ export function BottomNavItems({ signedIn, unread }: { signedIn: boolean; unread
 function Badge({ text }: { text: string }) {
   return (
     <span
-      className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[11px] font-semibold leading-none text-white ring-2 ring-white"
+      className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[11px] font-semibold leading-none text-on-brand ring-2 ring-surface"
       data-testid="unread-notifications"
     >
       {text}

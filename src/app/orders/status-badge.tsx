@@ -21,7 +21,7 @@ export function StatusBadge({
 export function UnreadBadge({ count }: { count: number }) {
   if (count === 0) return null;
   return (
-    <span data-testid="unread" className="inline-block rounded-full bg-danger px-3 py-1 text-sm font-extrabold text-white">
+    <span data-testid="unread" className="inline-block rounded-full bg-danger px-3 py-1 text-sm font-extrabold text-on-brand">
       {count} шинэ мессеж
     </span>
   );

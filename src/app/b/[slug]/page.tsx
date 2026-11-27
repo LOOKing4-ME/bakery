@@ -75,7 +75,7 @@ export default async function BakeryPage({ params, searchParams }: Props) {
         </p>
       )}
       {preview === "admin" && (
-        <p data-testid="preview-banner" className="bg-brand-deep px-4 py-2 text-center text-sm text-white">
+        <p data-testid="preview-banner" className="bg-brand-deep px-4 py-2 text-center text-sm text-on-brand">
           Админ харж байна: энэ дэлгүүр одоогоор нийтэд нээлттэй биш.{" "}
           <Link href={`/admin/bakeries/${slug}`} className="font-bold underline">
             Админ хуудас
@@ -93,7 +93,7 @@ export default async function BakeryPage({ params, searchParams }: Props) {
 
         <div className="relative -mt-16 px-4">
           <div className="flex items-center gap-3">
-            <span data-share-target="logo" className="relative flex size-[70px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-surface bg-brand text-3xl font-extrabold text-white">
+            <span data-share-target="logo" className="relative flex size-[70px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-surface bg-brand text-3xl font-extrabold text-on-brand">
               {sf.logoKey ? (
                 <Image src={imageUrl(sf.logoKey)} alt={`${bakery.name} лого`} fill unoptimized className="object-cover" />
               ) : (

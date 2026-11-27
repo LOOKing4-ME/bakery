@@ -41,7 +41,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <div className="flex items-center gap-3 pt-2">
-        <span className="relative flex size-[52px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-[22px] font-extrabold text-white">
+        <span className="relative flex size-[52px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-[22px] font-extrabold text-on-brand">
           {storefront.logoKey ? <Image src={imageUrl(storefront.logoKey)} alt="" fill unoptimized className="object-cover" /> : <span aria-hidden>{bakery.name.slice(0, 1)}</span>}
         </span>
         <div className="min-w-0 flex-1">
@@ -83,7 +83,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <li key={tab}>
             <Link
               href={tab === "new" ? "/dashboard/orders" : `/dashboard/orders?tab=${tab}`}
-              className={`block rounded-3xl px-4 py-3.5 ${tab === "new" && n > 0 ? "bg-brand text-white" : "bg-tint text-brand"}`}
+              className={`block rounded-3xl px-4 py-3.5 ${tab === "new" && n > 0 ? "bg-brand text-on-brand" : "bg-tint text-brand"}`}
             >
               <span className="block text-[32px] font-extrabold leading-none">{n}</span>
               <span className="mt-1 block text-[15px] font-bold">{label}</span>
@@ -126,7 +126,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                       {o.kind === "custom" ? "Өөрийн торт" : "Бэлэн бүтээгдэхүүн"} · {o.eventDate.toISOString().slice(0, 10)}
                     </span>
                   </span>
-                  <span className="shrink-0 rounded-full bg-brand px-4 py-2 text-[15px] font-extrabold text-white">{o.kind === "custom" ? "Үнэ өгөх" : "Харах"}</span>
+                  <span className="shrink-0 rounded-full bg-brand px-4 py-2 text-[15px] font-extrabold text-on-brand">{o.kind === "custom" ? "Үнэ өгөх" : "Харах"}</span>
                 </Link>
               </li>
             ))}

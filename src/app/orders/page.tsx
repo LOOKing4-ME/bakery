@@ -65,7 +65,7 @@ export default async function MyOrders({ searchParams }: { searchParams: Promise
                     <StatusBadge status={o.status} kind={o.kind} />
                     <UnreadBadge count={o.unread} />
                     {o.status === "handed_over" && !reviewed.has(o.code) && (
-                      <span className="rounded-full bg-brand px-3 py-1 text-sm font-extrabold text-white">Үнэлгээ өгөх</span>
+                      <span className="rounded-full bg-brand px-3 py-1 text-sm font-extrabold text-on-brand">Үнэлгээ өгөх</span>
                     )}
                   </span>
                 </span>

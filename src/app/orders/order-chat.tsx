@@ -19,8 +19,8 @@ export function OrderChat({ code, messages, open }: { code: string; messages: Ch
         <ol className="mt-3 space-y-3" data-testid="chat-thread">
           {messages.map((m) => (
             <li key={m.id} className={`flex ${m.from === "me" ? "justify-end" : "justify-start"}`} data-testid="chat-message">
-              <div className={`max-w-[85%] rounded-[1.375rem] px-4 py-2.5 text-base ${m.from === "me" ? "bg-brand text-white" : "bg-surface shadow-card"}`}>
-                <p className={`text-xs ${m.from === "me" ? "text-white/85" : "text-muted"}`}>
+              <div className={`max-w-[85%] rounded-[1.375rem] px-4 py-2.5 text-base ${m.from === "me" ? "bg-brand text-on-brand" : "bg-surface shadow-card"}`}>
+                <p className={`text-xs ${m.from === "me" ? "text-on-brand/85" : "text-muted"}`}>
                   {who(m)} · {when(m.createdAt)}
                 </p>
                 {m.body && <p className="mt-0.5 whitespace-pre-line break-words">{m.body}</p>}

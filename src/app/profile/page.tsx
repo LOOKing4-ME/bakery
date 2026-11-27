@@ -32,7 +32,7 @@ export default async function ProfilePage() {
 
       <Link
         href={user.bakeryId ? "/dashboard" : "/dashboard/bakery/new"}
-        className="mt-6 flex min-h-[76px] items-center justify-between gap-3 rounded-[1.625rem] bg-brand px-5 text-white hover:bg-brand-deep"
+        className="mt-6 flex min-h-[76px] items-center justify-between gap-3 rounded-[1.625rem] bg-brand px-5 text-on-brand hover:bg-brand-deep"
       >
         <span>
           <span className="block text-lg font-extrabold">{user.bakeryId ? "Миний бэйкери" : "Бэйкери нээх"}</span>

@@ -133,7 +133,7 @@ function Paid({ purpose, amount, onClose }: { purpose: Purpose; amount: number; 
       aria-labelledby="paid-title"
       data-testid="paid-screen"
       onClose={onClose}
-      className="m-0 h-dvh max-h-none w-full max-w-none bg-brand-deep p-0 text-white"
+      className="m-0 h-dvh max-h-none w-full max-w-none bg-brand-deep p-0 text-on-brand"
     >
       <div className="mx-auto flex h-full max-w-md flex-col px-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
