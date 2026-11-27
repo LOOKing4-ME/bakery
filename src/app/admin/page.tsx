@@ -53,6 +53,9 @@ export default async function AdminPage({ searchParams }: Props) {
         {user.name}
       </p>
       <nav aria-label="Админы хэсгүүд" className="mt-3 flex flex-wrap gap-2 text-sm">
+        <Link href="/admin/featured" className="rounded-lg border border-stone-300 px-3 py-1.5 font-medium hover:bg-stone-100" data-testid="admin-featured-link">
+          Нүүр: санал болгож буй
+        </Link>
         <Link href="/admin/payouts" className="rounded-lg border border-stone-300 px-3 py-1.5 font-medium hover:bg-stone-100" data-testid="admin-payouts-link">
           Тогоочид шилжүүлэх
         </Link>

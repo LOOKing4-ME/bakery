@@ -63,3 +63,20 @@ export function seedProducts(slug: string): void {
       ('${id()}', ${bakery}, 'Алимны бялуу', 35000, 2, '{}', 2);
   `);
 }
+
+/**
+ * An open bakery straight in the database, with one product photo, so it can be shown and featured.
+ * Its owner cannot sign in (no password); for pages that only need the bakery to exist. Returns the slug.
+ */
+export function seedOpenBakery(name: string, district = "khan_uul"): string {
+  const tag = randomUUID().replace(/-/g, "").slice(0, 10);
+  const slug = `open-${tag}`;
+  const [user, bakery] = [`e2eu${tag}`, `e2eb${tag}`];
+  sql(`
+    INSERT INTO "User" ("id","phone","name") VALUES ('${user}', '+9768${tag.replace(/\D/g, "").padEnd(7, "1").slice(0, 7)}', 'Эзэн ${tag}');
+    INSERT INTO "Bakery" ("id","ownerId","name","slug","phone","status","updatedAt") VALUES ('${bakery}', '${user}', '${name}', '${slug}', '+97699112233', 'approved', now());
+    INSERT INTO "StorefrontProfile" ("bakeryId","district","eventTypes","deliveryDistricts","updatedAt") VALUES ('${bakery}', '${district}', '{}', '{}', now());
+    INSERT INTO "Product" ("id","bakeryId","name","price","leadDays","imageKeys","position") VALUES ('e2ep${tag}', '${bakery}', 'Торт', 50000, 1, '{"${slug}.webp"}', 1);
+  `);
+  return slug;
+}
