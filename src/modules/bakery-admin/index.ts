@@ -3,6 +3,7 @@
 export { listActions } from "./decisions";
 export {
   approveAction,
+  featuredAction,
   setImageHiddenAction,
   suspendAction,
   unsuspendAction,

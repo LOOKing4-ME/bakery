@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { type ApproveError, type SuspendError, requireRole } from "@/modules/identity";
-import { type Admin, adminApprove, adminSetImageHidden, adminSetReviewHidden, adminSuspend, adminUnsuspend } from "./decisions";
+import type { FeatureError } from "@/modules/storefront/featured";
+import { type Admin, adminApprove, adminFeature, adminMoveFeatured, adminUnfeature, adminSetImageHidden, adminSetReviewHidden, adminSuspend, adminUnsuspend } from "./decisions";
 
 export type AdminState = { error?: string; notice?: string; at?: number };
 
@@ -75,4 +76,35 @@ export async function setImageHiddenAction(_prev: AdminState, form: FormData): P
   const r = await adminSetImageHidden(admin, slug, text(form, "key"), hidden);
   if (!r.ok) return { error: "Зураг олдсонгүй. Хуудсаа дахин ачаална уу." };
   return done(slug, hidden ? "Зураг нуугдлаа." : "Зураг дахин харагдана.");
+}
+
+const FEATURE_MESSAGES: Record<FeatureError, string> = {
+  NOT_FOUND: "Бэйкери олдсонгүй.",
+  NOT_PUBLIC: "Зөвхөн нээлттэй бэйкерийг нэмнэ.",
+  NO_PHOTO: "Харагдах бүтээгдэхүүний зураггүй тул нэмэх боломжгүй.",
+  FULL: "Дээд тал нь 8 бэйкери. Эхлээд нэгийг хасна уу.",
+  ALREADY: "Аль хэдийн нэмэгдсэн байна.",
+  NOT_FEATURED: "Жагсаалтад алга. Хуудсаа дахин ачаална уу.",
+  AT_EDGE: "Цааш зөөх боломжгүй.",
+};
+
+/** Add, remove or move one of the home page's "Санал болгож буй" bakeries. Admin only; saved at once. */
+export async function featuredAction(_prev: AdminState, form: FormData): Promise<AdminState> {
+  const admin = await currentAdmin();
+  const bakeryId = text(form, "bakeryId");
+  const op = text(form, "op");
+  let r;
+  try {
+    if (op === "add") r = await adminFeature(admin, bakeryId);
+    else if (op === "remove") r = await adminUnfeature(admin, bakeryId);
+    else if (op === "up" || op === "down") r = await adminMoveFeatured(admin, bakeryId, op === "up" ? -1 : 1);
+    else return { error: "Үйлдэл танигдсангүй." };
+  } catch {
+    // A serialization conflict with another admin: nothing was written.
+    return { error: "Өөр админ зэрэг өөрчилсөн байна. Дахин оролдоно уу." };
+  }
+  if (!r.ok) return { error: FEATURE_MESSAGES[r.error] };
+  revalidatePath("/");
+  revalidatePath("/admin/featured");
+  return { notice: op === "add" ? "Нэмэгдлээ." : op === "remove" ? "Хасагдлаа." : "Дараалал солигдлоо.", at: Date.now() };
 }

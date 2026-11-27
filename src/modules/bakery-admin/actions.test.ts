@@ -49,6 +49,7 @@ const all = [
   () => actions.unsuspendAction({}, form({ slug: "act-admin" })),
   () => actions.setImageHiddenAction({}, form({ slug: "act-admin", key: "x", hidden: "1" })),
   () => actions.setReviewHiddenAction({}, form({ slug: "act-admin", reviewId: "x", hidden: "1" })),
+  () => actions.featuredAction({}, form({ bakeryId: "x", op: "add" })),
 ];
 
 describe("bakery-admin actions", () => {
@@ -130,5 +131,31 @@ describe("bakery-admin actions", () => {
     const log = await listActions(id);
     expect(log.map((a) => a.action)).toEqual(["unhide_image", "hide_image", "reverify_bank", "approve", "unsuspend", "suspend"]);
     expect(log[0].adminLabel).toBe("Болд · +97699887766");
+  });
+
+  it("let an admin pick the home page's bakeries, every change saved and logged", async () => {
+    const id = await pendingBakery();
+    await db.bakery.update({ where: { id }, data: { status: "approved" } });
+    const { user } = await createUser({ email: "tuyaa@example.mn", phone: null, name: "Туяа" });
+    await db.user.update({ where: { id: user.id }, data: { isAdmin: true } });
+    await signIn(user.id);
+    const feature = (op: string, bakeryId = id) => actions.featuredAction({}, form({ bakeryId, op }));
+
+    expect((await feature("add")).error).toContain("зураггүй");
+    await db.product.create({ data: { bakeryId: id, name: "Торт", price: 1000, imageKeys: ["p.webp"] } });
+    expect(await feature("add")).toMatchObject({ notice: "Нэмэгдлээ." });
+    expect((await feature("add")).error).toContain("Аль хэдийн");
+    expect((await feature("up")).error).toContain("Цааш");
+    expect((await feature("jump")).error).toContain("танигдсангүй");
+    expect((await feature("add", "missing")).error).toContain("олдсонгүй");
+    expect(await feature("remove")).toMatchObject({ notice: "Хасагдлаа." });
+    expect((await feature("remove")).error).toContain("Жагсаалтад алга");
+
+    const log = await listActions(id);
+    expect(log.map((a) => [a.action, a.detail])).toEqual([
+      ["feature_remove", null],
+      ["feature_add", "1"],
+    ]);
+    expect(await db.featuredBakery.count()).toBe(0);
   });
 });

@@ -23,17 +23,17 @@ model Cooldown {
 }
 
 model User {
-  id               String         @id @default(cuid())
-  email            String?        @unique // lowercase, optional
-  phone            String?        @unique // E.164, verified by OTP at registration; null only for seeded admins
+  id               String           @id @default(cuid())
+  email            String?          @unique // lowercase, optional
+  phone            String?          @unique // E.164, verified by OTP at registration; null only for seeded admins
   passwordHash     String? // set for every user created by current code; nullable for rows from older flows
   name             String
-  isAdmin          Boolean        @default(false)
-  createdAt        DateTime       @default(now())
+  isAdmin          Boolean          @default(false)
+  createdAt        DateTime         @default(now())
   sessions         Session[]
   bakery           Bakery?
   adminActions     AdminAction[] // as the acting admin
-  orders           Order[]        @relation("customerOrders")
+  orders           Order[]          @relation("customerOrders")
   orderEvents      OrderEvent[]
   orderMessages    OrderMessage[]
   orderReads       OrderRead[]
@@ -41,7 +41,8 @@ model User {
   notifications    Notification[]
   reviews          Review[]
   disputes         Dispute[]
-  disputesResolved Dispute[]      @relation("disputeResolver")
+  disputesResolved Dispute[]        @relation("disputeResolver")
+  featuredAdded    FeaturedBakery[]
   // CHECK ("email" IS NOT NULL OR "phone" IS NOT NULL) is added in the migration SQL.
 }
 
@@ -115,6 +116,7 @@ model Bakery {
   payouts         Payout[]
   ledgerEntries   LedgerEntry[]
   reviews         Review[]
+  featured        FeaturedBakery?
 }
 
 enum LegalType {
@@ -279,8 +281,24 @@ enum AdminActionType {
   unhide_review
   resolve_dispute // platform-admin
   retry_refund
+  feature_add // design-v2: shown in the home page's "Санал болгож буй"
+  feature_remove
+  feature_move // detail: the new position, 1-based
   record_manual_refund
   view_order_chat // an admin opened a disputed order's chat
+}
+
+/// design-v2: the bakeries an admin picked for the home page's "Санал болгож буй" carousel, in order (0-based,
+/// kept contiguous). At most 8; the rules live in src/modules/storefront/featured.ts.
+model FeaturedBakery {
+  bakeryId  String   @id
+  bakery    Bakery   @relation(fields: [bakeryId], references: [id], onDelete: Cascade)
+  position  Int
+  addedAt   DateTime @default(now())
+  addedById String
+  addedBy   User     @relation(fields: [addedById], references: [id], onDelete: Restrict)
+
+  @@index([position])
 }
 
 /// Append-only audit log of admin decisions (module: bakery-admin). Rows are never edited or deleted.

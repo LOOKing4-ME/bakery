@@ -17,6 +17,7 @@ export {
   type ImageKind,
 } from "./moderation";
 export { PAGE_SIZE, discoveryHref, listBakeries, parseDiscovery, type BakeryCard, type DiscoveryFilter } from "./discovery";
+export { MAX_FEATURED, featurableBakeries, featuredForAdmin, listFeatured, type FeaturedGap, type FeaturedRow } from "./featured";
 export {
   removeBrandImageAction,
   addPortfolioAction,

@@ -30,6 +30,9 @@ const ACTIONS: Record<AdminActionType, string> = {
   retry_refund: "Буцаалтыг дахин оролдсон",
   record_manual_refund: "Гараар буцаасныг бүртгэсэн",
   view_order_chat: "Маргаантай захиалгын чатыг харсан",
+  feature_add: "Нүүрний «Санал болгож буй»-д нэмсэн",
+  feature_remove: "«Санал болгож буй»-гаас хассан",
+  feature_move: "«Санал болгож буй»-н дарааллыг сольсон",
 };
 
 const KIND = { logo: "Лого", cover: "Нүүр зураг", portfolio: "Портфолио", product: "Бүтээгдэхүүн" } as const;

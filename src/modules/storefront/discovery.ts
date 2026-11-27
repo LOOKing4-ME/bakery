@@ -49,7 +49,7 @@ export function discoveryHref(filter: DiscoveryFilter): string {
 }
 
 /** LIKE wildcards are plain characters in a search box. */
-const escapeLike = (s: string) => s.replace(/[\\%_]/g, "\\$&");
+export const escapeLike = (s: string) => s.replace(/[\\%_]/g, "\\$&");
 
 function whereFor({ q, districts = [], eventTypes = [], delivery }: DiscoveryFilter): Prisma.BakeryWhereInput {
   const text = q?.trim().slice(0, MAX_QUERY);
@@ -65,6 +65,40 @@ function whereFor({ q, districts = [], eventTypes = [], delivery }: DiscoveryFil
     ...(text ? { name: { contains: escapeLike(text), mode: "insensitive" } } : {}),
     ...(profile.length ? { storefront: { AND: profile } } : {}),
   };
+}
+
+/** What a card needs from a bakery row; see toCards. */
+export const CARD_SELECT = {
+  id: PUBLIC_BAKERY_SELECT.id,
+  slug: PUBLIC_BAKERY_SELECT.slug,
+  name: PUBLIC_BAKERY_SELECT.name,
+  storefront: { select: { district: true, logoKey: true, deliveryEnabled: true } },
+  hiddenImages: { select: { imageKey: true } },
+} satisfies Prisma.BakerySelect;
+
+type CardRow = Prisma.BakeryGetPayload<{ select: typeof CARD_SELECT }>;
+
+/** Cards for these bakeries, in the same order, with one query for all their product photos. */
+export async function toCards(rows: CardRow[]): Promise<BakeryCard[]> {
+  const products = await db.product.findMany({
+    where: { bakeryId: { in: rows.map((b) => b.id) }, available: true, imageKeys: { isEmpty: false } },
+    orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+    select: { bakeryId: true, imageKeys: true },
+  });
+  return rows.map((b) => {
+    const hidden = new Set(b.hiddenImages.map((h) => h.imageKey));
+    const photos = products.filter((p) => p.bakeryId === b.id).map((p) => p.imageKeys.filter((k) => !hidden.has(k)));
+    const logo = b.storefront?.logoKey;
+    return {
+      id: b.id,
+      slug: b.slug,
+      name: b.name,
+      district: b.storefront?.district ?? null,
+      logoKey: logo && !hidden.has(logo) ? logo : null,
+      delivers: b.storefront?.deliveryEnabled ?? false,
+      images: cardImages(photos),
+    };
+  });
 }
 
 /** One photo of each product, then a second of each, and so on, so a card shows variety. */
@@ -88,35 +122,9 @@ export async function listBakeries(filter: DiscoveryFilter = {}) {
       orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
-      select: {
-        id: PUBLIC_BAKERY_SELECT.id,
-        slug: PUBLIC_BAKERY_SELECT.slug,
-        name: PUBLIC_BAKERY_SELECT.name,
-        storefront: { select: { district: true, logoKey: true, deliveryEnabled: true } },
-        hiddenImages: { select: { imageKey: true } },
-      },
+      select: CARD_SELECT,
     }),
   ]);
-  const products = await db.product.findMany({
-    where: { bakeryId: { in: rows.map((b) => b.id) }, available: true, imageKeys: { isEmpty: false } },
-    orderBy: [{ position: "asc" }, { createdAt: "asc" }],
-    select: { bakeryId: true, imageKeys: true },
-  });
-
-  const items: BakeryCard[] = rows.map((b) => {
-    // A logo or photo an admin hid is not shown on the card either.
-    const hidden = new Set(b.hiddenImages.map((h) => h.imageKey));
-    const photos = products.filter((p) => p.bakeryId === b.id).map((p) => p.imageKeys.filter((k) => !hidden.has(k)));
-    const logo = b.storefront?.logoKey;
-    return {
-      id: b.id,
-      slug: b.slug,
-      name: b.name,
-      district: b.storefront?.district ?? null,
-      logoKey: logo && !hidden.has(logo) ? logo : null,
-      delivers: b.storefront?.deliveryEnabled ?? false,
-      images: cardImages(photos),
-    };
-  });
+  const items = await toCards(rows);
   return { items, total, page, pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
 }

@@ -6,6 +6,7 @@ import { type Result, err, ok } from "@/lib/result";
 import { type ApproveError, approveBakery, reviewBakery } from "@/modules/identity/approve";
 import { notifyBakeryOpened, notifyBakerySuspended } from "@/modules/notifications/notify";
 import { type SuspendError, suspendBakery, unsuspendBakery } from "@/modules/identity/suspension";
+import { type FeatureError, addFeatured, moveFeatured, removeFeatured } from "@/modules/storefront/featured";
 import { setImageHidden } from "@/modules/storefront/moderation";
 import { setReviewHidden } from "@/modules/reviews/review";
 
@@ -97,6 +98,41 @@ export async function adminSetReviewHidden(
     if (r.ok && r.value.changed) await record(tx, admin, bakeryId, hidden ? "hide_review" : "unhide_review", { detail: reviewId });
     return r;
   });
+}
+
+// The home page's "Санал болгож буй" (SPEC-design-v2.md). Serializable, so two admins adding at once cannot pass 8.
+
+export function adminFeature(admin: Admin, bakeryId: string): Promise<Result<{ position: number }, FeatureError>> {
+  return db.$transaction(
+    async (tx) => {
+      const r = await addFeatured(tx, bakeryId, admin.id);
+      if (r.ok) await record(tx, admin, bakeryId, "feature_add", { detail: String(r.value.position + 1) });
+      return r;
+    },
+    { isolationLevel: "Serializable" },
+  );
+}
+
+export function adminUnfeature(admin: Admin, bakeryId: string): Promise<Result<void, FeatureError>> {
+  return db.$transaction(
+    async (tx) => {
+      const r = await removeFeatured(tx, bakeryId);
+      if (r.ok) await record(tx, admin, bakeryId, "feature_remove");
+      return r;
+    },
+    { isolationLevel: "Serializable" },
+  );
+}
+
+export function adminMoveFeatured(admin: Admin, bakeryId: string, by: -1 | 1): Promise<Result<{ position: number }, FeatureError>> {
+  return db.$transaction(
+    async (tx) => {
+      const r = await moveFeatured(tx, bakeryId, by);
+      if (r.ok) await record(tx, admin, bakeryId, "feature_move", { detail: String(r.value.position + 1) });
+      return r;
+    },
+    { isolationLevel: "Serializable" },
+  );
 }
 
 /** A bakery's admin history, newest first. */
