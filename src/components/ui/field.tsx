@@ -6,7 +6,7 @@ type Props = { label: string; hint?: string; error?: string; children: ReactNode
 export function Field({ label, hint, error, children }: Props) {
   return (
     <label className="block text-[15px]">
-      <span className="mb-1.5 block font-extrabold">{label}</span>
+      <span className="mb-1.5 block font-bold">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-sm text-muted">{hint}</span>}
       {error && (

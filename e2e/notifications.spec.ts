@@ -2,9 +2,10 @@ import { seedExamplePricing } from "./db";
 import { expect, newClient, test } from "./fixtures";
 import { approveBakery, completeProfile, openBakery, registerUser } from "./helpers";
 
-// SPEC-notifications.md: notices are in the app, not SMS. The тогооч sees the bell count in the bottom navigation,
+// SPEC-notifications.md: notices are in the app, not SMS. The тогооч sees the bell count at the top of the home page
+// (SPEC-design-v2.md moved it out of the bottom navigation),
 // opens a notification and lands on the order; strangers get 404; phone width.
-test("the тогооч gets in-app notifications and opens them from the bottom navigation", async ({ page, browser }, info) => {
+test("the тогооч gets in-app notifications and opens them from the bell", async ({ page, browser }, info) => {
   test.setTimeout(120_000);
   await registerUser(page);
   const slug = await openBakery(page, "Мэдэгдэл Бялуу");
@@ -34,7 +35,6 @@ test("the тогооч gets in-app notifications and opens them from the bottom 
 
   await bell.click();
   await expect(page).toHaveURL(/\/notifications$/);
-  await expect(page.getByTestId("nav-notifications")).toHaveAttribute("aria-current", "page");
   const items = page.getByTestId("notification");
   await expect(items).toHaveCount(2);
   await expect(page.getByTestId("notification-day")).toHaveText(["Өнөөдөр"]);
@@ -46,8 +46,11 @@ test("the тогооч gets in-app notifications and opens them from the bottom 
 
   await items.first().click();
   await expect(page).toHaveURL(new RegExp(`/dashboard/orders/${code}$`));
+  // On the тогооч's own pages the bar is theirs: Самбар, Захиалга, Чат, Профайл.
+  await expect(page.getByTestId("nav-orders")).toHaveAttribute("aria-current", "page");
+  await expect(page.getByTestId("nav-dashboard")).toBeVisible();
+  await page.goto("/");
   await expect(page.getByTestId("nav-notifications").getByTestId("unread-notifications")).toHaveText("1");
-  await expect(page.getByTestId("nav-profile")).toHaveAttribute("aria-current", "page");
 
   // Someone else's notification does not exist for them.
   expect((await tab.goto(firstHref))!.status()).toBe(404);
@@ -55,7 +58,13 @@ test("the тогооч gets in-app notifications and opens them from the bottom 
   await page.goto("/notifications");
   await expect(page.getByTestId("notification").first()).toHaveAttribute("data-read", "true");
   await page.getByTestId("mark-all-read").click();
-  await expect(page.getByTestId("nav-notifications").getByTestId("unread-notifications")).toHaveCount(0);
   await expect(page.getByTestId("mark-all-read")).toHaveCount(0);
+  await page.goto("/");
+  await expect(page.getByTestId("nav-notifications").getByTestId("unread-notifications")).toHaveCount(0);
+  // Чат in the bar: every open order's chat, until cart-chat brings its own conversations.
+  await page.getByTestId("nav-chat").click();
+  await expect(page).toHaveURL(/\/chats$/);
+  await page.getByTestId("chat-row").filter({ hasText: code }).click();
+  await expect(page).toHaveURL(new RegExp(`/dashboard/orders/${code}#chat$`));
   await client.close();
 });

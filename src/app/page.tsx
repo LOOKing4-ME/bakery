@@ -10,6 +10,7 @@ import { type BakeryCard, DISTRICTS, EVENT_TYPES, discoveryHref, listBakeries, p
 import { CardPhotos } from "./card-photos";
 import { DistrictFilter } from "./district-filter";
 import { FadeOnScroll } from "./fade-on-scroll";
+import { NotificationBell } from "./notification-bell";
 
 type Props = { searchParams: Promise<Record<"q" | "district" | "event" | "delivery" | "page", string | string[] | undefined>> };
 
@@ -30,8 +31,13 @@ export default async function Home({ searchParams }: Props) {
       <FadeOnScroll data-testid="home-top">
         <Awning />
         <div className="px-4 pb-2 pt-3">
-          <h1 className="text-[26px] font-extrabold leading-tight">Бэйкерийн захиалга</h1>
-          <p className="text-[15px] text-muted">Зууханаас дөнгөж гарсан шинэхэн амт</p>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h1 className="text-[26px] font-extrabold leading-tight">Бэйкерийн захиалга</h1>
+              <p className="text-[15px] text-muted">Зууханаас дөнгөж гарсан шинэхэн амт</p>
+            </div>
+            <NotificationBell />
+          </div>
 
           {user ? (
             <p className="mt-1 text-[15px] text-muted">

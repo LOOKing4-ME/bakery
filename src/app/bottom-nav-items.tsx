@@ -2,112 +2,65 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { type Key, navState } from "./nav-state";
 
-// Bottom navigation (SPEC-notifications.md), after the user's design: a bar along the bottom; the current item is a
-// long maroon pill with its icon and name, the others round white buttons with an icon.
+// Bottom navigation (SPEC-design-v2.md): a floating dark glass bar with four icons; the current one sits on a light
+// pill. Customers: Нүүр, Чат, Захиалга, Профайл. On the тогооч's pages: Самбар, Захиалга, Чат, Профайл.
+// Notifications moved to the bell at the top of the home page.
 
-type Key = "home" | "notifications" | "orders" | "profile";
-
-const ITEMS: { key: Key; label: string; href: string; needsLogin: boolean }[] = [
-  { key: "home", label: "Нүүр", href: "/", needsLogin: false },
-  { key: "notifications", label: "Мэдэгдэл", href: "/notifications", needsLogin: true },
-  { key: "orders", label: "Захиалга", href: "/orders", needsLogin: true },
-  { key: "profile", label: "Профайл", href: "/profile", needsLogin: true },
-];
-
-function activeKey(path: string): Key | null {
-  if (path === "/" || path.startsWith("/b/")) return "home";
-  if (path.startsWith("/notifications")) return "notifications";
-  if (path.startsWith("/orders")) return "orders";
-  if (path.startsWith("/profile") || path.startsWith("/dashboard")) return "profile";
-  return null;
-}
-
-const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 function Icon({ name }: { name: Key }) {
   return (
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden {...stroke}>
-      {name === "home" && (
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden {...stroke}>
+      {name === "home" && <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />}
+      {name === "dashboard" && (
         <>
-          <path d="M4.5 10.2 12 4l7.5 6.2V18a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z" />
-          <path d="M12 14.5v2" />
+          <rect x="4" y="4" width="7" height="7" rx="1.5" />
+          <rect x="13" y="4" width="7" height="7" rx="1.5" />
+          <rect x="4" y="13" width="7" height="7" rx="1.5" />
+          <rect x="13" y="13" width="7" height="7" rx="1.5" />
         </>
       )}
-      {name === "notifications" && (
-        <>
-          <path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" />
-          <path d="M10 20a2 2 0 0 0 4 0" />
-        </>
-      )}
+      {name === "chat" && <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />}
       {name === "orders" && (
         <>
-          <path d="M5.5 8.5h13l-1 11h-11z" />
-          <path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" />
+          <path d="M6 7h12l-1 13H7z" />
+          <path d="M9 7a3 3 0 0 1 6 0" />
         </>
       )}
       {name === "profile" && (
         <>
-          <circle cx="12" cy="8" r="3.5" />
-          <path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" />
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21a8 8 0 0 1 16 0" />
         </>
       )}
     </svg>
   );
 }
 
-export function BottomNavItems({ signedIn, unread }: { signedIn: boolean; unread: number }) {
-  const active = activeKey(usePathname());
-  const badge = unread > 9 ? "9+" : String(unread);
+export function BottomNavItems({ signedIn, isBaker }: { signedIn: boolean; isBaker: boolean }) {
+  const { items, active } = navState(usePathname(), isBaker);
   return (
-    <ul className="flex items-center justify-between gap-1">
-      {ITEMS.map((item) => {
+    <ul className="grid h-full grid-cols-4 gap-1">
+      {items.map((item) => {
         const isActive = item.key === active;
         const href = item.needsLogin && !signedIn ? `/login?next=${encodeURIComponent(item.href)}` : item.href;
-        const showBadge = item.key === "notifications" && signedIn && unread > 0;
         return (
-          <li key={item.key} className={isActive ? "shrink-0" : ""}>
+          <li key={item.key}>
             <Link
               href={href}
-              aria-label={showBadge ? `${item.label}, ${unread} уншаагүй` : item.label}
+              aria-label={item.label}
               aria-current={isActive ? "page" : undefined}
               data-testid={`nav-${item.key}`}
               data-nav-pill={isActive ? "" : undefined}
-              className={
-                isActive
-                  ? "flex h-14 items-center gap-2.5 rounded-full bg-brand-deep py-1.5 pl-1.5 pr-5 text-on-brand"
-                  : "relative flex h-14 w-14 items-center justify-center rounded-full bg-surface text-brand-deep hover:bg-field"
-              }
+              className={`press flex h-[52px] items-center justify-center rounded-full text-white ${isActive ? "bg-white/20" : "hover:bg-white/10"}`}
             >
-              {isActive ? (
-                <>
-                  <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-brand">
-                    <Icon name={item.key} />
-                    {showBadge && <Badge text={badge} />}
-                  </span>
-                  <span className="text-[15px] font-extrabold">{item.label}</span>
-                </>
-              ) : (
-                <>
-                  <Icon name={item.key} />
-                  {showBadge && <Badge text={badge} />}
-                </>
-              )}
+              <Icon name={item.key} />
             </Link>
           </li>
         );
       })}
     </ul>
-  );
-}
-
-function Badge({ text }: { text: string }) {
-  return (
-    <span
-      className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[11px] font-semibold leading-none text-on-brand ring-2 ring-surface"
-      data-testid="unread-notifications"
-    >
-      {text}
-    </span>
   );
 }

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export function ActionBar({ children, ...rest }: { children: ReactNode; "data-testid"?: string }) {
   return (
     <div className="fixed inset-x-0 bottom-nav z-30" {...rest}>
-      <div className="mx-auto max-w-md bg-page px-4 py-2.5 shadow-bar">{children}</div>
+      <div className="mx-auto max-w-md rounded-t-3xl bg-page/95 px-4 py-2.5 backdrop-blur-md">{children}</div>
     </div>
   );
 }
