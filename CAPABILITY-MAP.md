@@ -19,11 +19,12 @@ custom торт захиалга авдаг, төлбөр нь платформ�
 | `reviews` | Хүлээлгэж өгсөн захиалга бүрт 1–5 од, сэтгэгдэл (зураггүй); бэйкерийн хуудсанд дундаж + дарахад жагсаалт; админ нууна | custom-order, storefront, notifications | [SPEC-reviews.md](SPEC-reviews.md) |
 | `platform-admin` | Маргаан (бүтэн / хэсэгчилсэн буцаалт, татгалзах), амжилтгүй буцаалт, админы захиалга харах (шилжүүлэг payments-д) | identity, custom-order, payments, notifications | [SPEC-platform-admin.md](SPEC-platform-admin.md) |
 | `site-design` | Өнгө, фонт, нийтлэг хэсэг, одоо байгаа хуудсуудын шинэ харагдац | бүх дээрх | [SPEC-site-design.md](SPEC-site-design.md) |
-| `cake-builder` | Захиалгат тортны сонголт (тогооч тэмдэглэнэ), 3D торт бүтээх | site-design, storefront, custom-order | — |
+| `design-v2` | Шинэ харагдац (Manrope, ягаан дэвсгэр, бараан горим), шинэ нүүр (хайлт, «Санал болгож буй» карусель), админ санал болгох бэйкери сонгоно | site-design, storefront, bakery-admin | [SPEC-design-v2.md](SPEC-design-v2.md) |
+| `cake-builder` | Захиалгат тортны сонголт (тогооч тэмдэглэнэ), 3D торт бүтээх | site-design, storefront, custom-order | [SPEC-cake-builder.md](SPEC-cake-builder.md) |
 | `cart-chat` | Бүтээгдэхүүний ангилал, сагс, чатын жагсаалт, "Асуух", 5 товчтой цэс | site-design, storefront, custom-order, notifications | — |
 | `admin-design` | Админы бараан самбар (PC, утас) | site-design, bakery-admin, platform-admin | — |
 
-Хийх дараалал: identity → storefront → bakery-admin → custom-order → payments (P1–P5) → **notifications** → payments (P6–P9) → reviews → platform-admin → **site-design → cake-builder → cart-chat → admin-design** (2026-11-23, mockup батлагдсан)
+Хийх дараалал: identity → storefront → bakery-admin → custom-order → payments (P1–P5) → **notifications** → payments (P6–P9) → reviews → platform-admin → **site-design → design-v2 → cake-builder → cart-chat → admin-design** (2026-11-23; design-v2 2026-11-27 нэмэгдсэн)
 
 **Сайтын дизайн** (бүх модулийн дараа, 2026-11-22 шийдсэн): модуль бүрийн UI одоогийн Tailwind загвараар (амбер) ажиллагаатай
 хийгдэнэ; бүх дэлгэц бэлэн болсны дараа нэг дор дизайн (mockup → батлах → бүх хуудсанд хэрэгжүүлэх) хийнэ. E2E нь товчны нэр,

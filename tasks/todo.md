@@ -1,64 +1,84 @@
-# Tasks: site-design
+# Tasks: design-v2
 
-Spec: [SPEC-site-design.md](../SPEC-site-design.md) · Plan: [plan.md](plan.md)
+Spec: [SPEC-design-v2.md](../SPEC-design-v2.md) · Plan: [plan.md](plan.md)
 Бүх task-д: логикт эхлээд тест (TDD); дуусахад `pnpm lint && pnpm typecheck && pnpm test` ногоон, холбогдох E2E ногоон
-(`--workers=1`), 375px-д хэвтээ scroll-гүй, шинэ харагдацын зургийг хэрэглэгчид үзүүлнэ. Commit зөвхөн хэрэглэгч хэлэхэд.
+(`--workers=1`), 375px-д хэвтээ scroll-гүй, шинэ дэлгэцийн зургийг (гэрэл, бараан) хэрэглэгчид үзүүлнэ. Commit зөвхөн хэрэглэгч хэлэхэд.
 
-- [x] **D1: Суурь** — M
-  - Acceptance: `@theme` token; Nunito (cyrillic, cyrillic-ext); `Button`, `Chip`, `Field`, `Card`, `Sheet`, `PageHeader`, `EmptyState`;
-    доод цэс ба root layout шинэ өнгөтэй (4 товч хэвээр); 404/403 хуудас
-  - Verify: `Sheet`-ийн focus/Esc E2E эсвэл unit; контраст ≥ 4.5:1 тест; notifications E2E
-  - Deps: —
-  - Тэмдэглэл (2026-11-23): 23 контраст тест, 46/46 E2E. `Sheet`-ийн focus/Esc-ийг анх ашиглах D3-ын E2E шалгана.
-- [x] **D2: Нүүрний өгөгдөл** — M
-  - Acceptance: `listBakeries({ q, districts, eventTypes, delivery, page })`; карт: `images` (≤ 5, available, нуугдаагүй), `rating`, `delivers`;
-    хуучин `?district=&event=` ажиллана; query тоо тогтмол; буруу утгыг үл тооно
-  - Verify: integration (хосолсон шүүлтүүр, хайлт, нуугдсан/дууссан бүтээгдэхүүн, draft/suspended, нуугдсан сэтгэгдэл)
-  - Deps: —
-  - Тэмдэглэл (2026-11-23): "Хүргэлттэй" + дүүрэг хамт бол тэр дүүрэгт хүргэдгийг л гаргана. Одны дундаж `ratingAverages` (reviews). Картын `minBasePrice`-ийг D3 хасна.
-- [x] **D3: Нүүр хуудас** — M
-  - Acceptance: саравч, уриа, хайлт; гүйлгэхэд уусна, шүүлтүүр тогтоно; олон сонголт, дүүргийн `Sheet`; солигддог зурагтай карт; хоосон төлөв; JS-гүй шүүлтүүр ажиллана
-  - Verify: storefront-discovery E2E шинэчлэх + гүйлгэх, олон шүүлтүүр, reduced-motion
-  - Deps: D1, D2
-  - Тэмдэглэл (2026-11-23): `Sheet`-ийн Esc/focus E2E-д. Бүртгэлийн холбоосууд (нэр, Гарах г.м.) D7 хүртэл нүүрний дээд хэсэгт.
+## V1: Token v2, Manrope, дэвсгэр, бараан горим — M
+- Acceptance: `@theme` шинэ утгууд + `html.dark` хувилбар; Manrope (cyrillic, өөрөө serve), Nunito хасагдсан; ягаан gradient дэвсгэр;
+  `theme` cookie (`light`/`dark`), байхгүй бол төхөөрөмжийнх; JS-гүй ч зөв өнгө.
+- Verify: `tokens.test.ts` хоёр горимын контраст ≥ 4.5:1; theme cookie унших unit; build-ийн route жагсаалт өөрчлөлтгүй; нүүр, бэйкери, захиалгын зураг хоёр горимд.
+- Files: `src/app/globals.css`, `src/app/layout.tsx`, `src/app/theme.ts` (+test), `src/app/tokens.test.ts`, `src/app/design.test.ts`.
+- Dependencies: байхгүй.
 
-### Checkpoint 1
-- [x] Хэрэглэгч нүүрийг үзэж баталсан (2026-11-23)
+## V2: Нийтлэг компонент, доод цэс — M
+- Acceptance: `Button`, `Chip`, `Field`, `Card`, `Sheet`, `PageHeader` шинэ хэлбэртэй (том радиус, 60px үндсэн товч); доод цэс хөвөгч шил,
+  Нүүр · Чат · Захиалга · Профайл (Чат → одоогийн захиалгын чат / хоосон төлөв); Мэдэгдэл хонх нүүрний толгойд уншаагүйн тоотой;
+  тогоочийн цэс Самбар · Захиалга · Чат · Профайл.
+- Verify: `notifications.spec`, `motion.spec`, `accessibility.spec` ногоон; цэс агуулга дарахгүй (375px).
+- Files: `src/components/ui/*`, `src/app/bottom-nav.tsx`, `src/app/bottom-nav-items.tsx`.
+- Dependencies: V1.
 
-- [x] **D4: Бэйкерийн хуудас** — M
-  - Acceptance: уусдаг ковер, нимгэн мөр, од + сэтгэгдэл, 2 багана, тогтсон 2 товч (нөхцөлөөр); тооцоолуур, портфолио, холбоо барих доор; preview анхааруулга
-  - Verify: storefront-public/portfolio/calculator/products, reviews E2E
-  - Deps: D1
-- [x] **D5: Маягтууд ба нэвтрэлт** — M
-  - Acceptance: `/b/<slug>/order`, `/order/products`, login/register/forgot шинэ компонентоор; алдаа гарсан үед бичсэн утга хадгалагдана
-  - Verify: auth, password-reset, order-request, order-products E2E
-  - Deps: D1
-- [x] **D6: Захиалга ба төлбөр** — L (2 commit)
-  - Acceptance: Идэвхтэй/Дууссан таб, хийх зүйлтэй нь дээр; явцын зураас, нэг гол товч; чат, үнэлгээ, маргаан, цуцлах; төлбөрийн `Sheet`, амжилт, хугацаа дууссан
-  - Verify: order-*, payment-*, reviews, platform-admin E2E; төлөв → гол товч unit тест
-  - Deps: D1
-  - Тэмдэглэл (2026-11-23): хоёр commit: жагсаалт, дэлгэрэнгүй, чат; дараа нь төлбөрийн `Sheet`, автомат шалгалт, амжилтын дэлгэц.
-- [x] **D7: Мэдэгдэл, профайл, бэйкери нээх** — M
-  - Acceptance: өдрөөр бүлэглэсэн мэдэгдэл; `/profile`; Гарах баталгаажуулалт; migration `deliveryWanted`; бэйкери нээхэд заавал Тийм/Үгүй; самбарт сануулга
-  - Verify: integration (`deliveryWanted` хадгалах, хүргэлт санал болгохгүй), bakery, notifications, auth E2E
-  - Deps: D1
+## V3: Featured өгөгдөл ба дүрэм — M
+- Acceptance: migration `FeaturedBakery` + `AdminActionType` `feature_add|feature_remove|feature_move`; `featured.ts`: нүүрний жагсаалт
+  (нийтлэгдсэн, хаагдаагүй, ≥ 1 харагдах зураг, дараалалтай, ≤ 8), админы жагсаалт (шалтгаантай), нэмэх / хасах / зөөх (транзакц, audit, давхардалгүй, ≤ 8).
+- Verify: unit/integration — бүх дүрэм, админ биш татгалзах, audit мөр; `featured` coverage ≥ 90%.
+- Files: `prisma/schema.prisma`, `prisma/migrations/*`, `src/modules/storefront/featured.ts` (+test).
+- Dependencies: байхгүй (V1-тэй зэрэг болно).
 
-### Checkpoint 2
-- [x] Захиалагчийн бүх хуудсыг хэрэглэгч үзсэн, баталсан (2026-11-23)
+## V4: Админ: «Санал болгож буй» — M
+- Acceptance: `/admin/featured` (PC: урьдчилан харах, сонгосон N / 8, ↑ ↓ ×, хайж нэмэх; утас: доороос цонх); админы цэсэнд оруулах;
+  утасны админ самбар (`/admin` утсан дээр) → «Санал болгож буй». Нүүрэнд харагдахгүй бэйкерийн шалтгаан бичигдэнэ.
+- Verify: E2E — админ нэмж, дараалал сольж, хасна; админ биш 404/403; 375px ба 1280px зураг.
+- Files: `src/app/admin/featured/*`, `src/app/admin/layout.tsx`, `src/app/admin/page.tsx`, `e2e/admin-featured.spec.ts`.
+- Dependencies: V2, V3.
 
-- [x] **D8: Тогоочийн тал** — L (2 commit)
-  - Acceptance: самбар, захиалга, шилжүүлэг, сэтгэгдэл, профайл, storefront-ийн бүх тохиргоо шинэ харагдацтай
-  - Verify: bakery-profile, storefront-*, order-quote, payment-journey E2E
-  - Deps: D1
-- [x] **D9: Хөдөлгөөн** — M
-  - Acceptance: spec-ийн хүснэгт; эхлээд View Transitions туршилт; reduced-motion; дундуур дарж болно
-  - Verify: E2E (шилжилтийн үед дарах, буцах, reduced-motion); navigation тест ногоон
-  - Deps: D3–D8
-  - Тэмдэглэл (2026-11-23): View Transitions 250 мс хүлээнэ, удаан хуудас шилжилтгүй гарч, дээр нь явцын зураас. Бүтэн хуудасны skeleton (`loading.tsx`) хийгээгүй: 404 хариуны кодыг 200 болгоно; зөвхөн зургийн skeleton.
-- [x] **D10: Дуусгах** — M
-  - Acceptance: `src/app` (admin-аас бусад) амбер/stone 0 (тестээр); хүртээмж; бүх E2E; coverage босго; build
-  - Verify: бүх команд
-  - Deps: D9
+## Checkpoint 1
+- [ ] Бүх команд ногоон · [ ] хэрэглэгч localhost дээр өнгө, бараан горим, админы хуудсыг үзэж баталсан
 
-### Checkpoint 3: Complete
-- [x] SPEC-site-design Success Criteria 1–5 · бүх команд ногоон (E2E --workers=1) · хэрэглэгч баталсан (2026-11-24)
+## V5: Нүүр: хайлт, шүүлтүүр, жагсаалт — M
+- Acceptance: толгойд хайлт + хонх; хайлтын санал (түргэн шүүлтүүр, ≤ 4 таарах бэйкери); 3 шүүлтүүр (арга хэмжээ, хүргэлттэй, захиалгат торт),
+  идэвхтэй чип ✕-тэй; дүүргийн чип хасагдаж хайлт дүүргийг таана, хуучин `?district=` ажиллана; жагсаалт мөрөөр, зураг солигдоно;
+  доош гүйлгэхэд толгой нуугдаж, дээш гарахад гарна. JS-гүй ажиллана.
+- Verify: `storefront-discovery.spec` шинэчлэгдэж ногоон; discovery unit (хайлт дүүргээр, хуучин URL).
+- Files: `src/app/page.tsx`, `src/app/home-search.tsx`, `src/app/district-filter.tsx` (хасах), `src/modules/storefront/discovery.ts`.
+- Dependencies: V2.
+
+## V6: Нүүр: «Санал болгож буй» карусель — M
+- Acceptance: featured-ээс эргэлдэх 3D карусель (хуруу, цэг, дундахыг дарахад бэйкери); хоосон бол хэсэг байхгүй; шүүлтүүр/хайлттай үед нуугдана;
+  гүйлгэхэд уусч жижгэрнэ; reduced-motion / JS-гүй үед хэвтээ жагсаалт.
+- Verify: E2E — админ сонгосон дараалал нүүрэнд; гараар карусель; нүүрний query тоо бэйкерийн тооноос хамаарахгүй.
+- Files: `src/app/page.tsx`, `src/app/featured-carousel.tsx`, `e2e/home-featured.spec.ts`.
+- Dependencies: V3, V5.
+
+## V7: Бэйкерийн хуудас, бүтээгдэхүүн — M
+- Acceptance: ковергүй толгой (буцах; «Асуух» нуугдсан), том нэр, од · сэтгэгдэл · дүүрэг · хүргэлт, танилцуулга, «Өөрийн торт бүтээх» карт,
+  бүтээгдэхүүн мөрөөр; бүтээгдэхүүний дэлгэрэнгүй том зурагтай, «Сагсанд нэмэх · үнэ» → одоогийн маягт. Урьдчилан харах анхааруулга хэвээр.
+- Verify: `bakery*.spec`, `storefront-public.spec`, `order-products.spec` ногоон.
+- Files: `src/app/b/[slug]/page.tsx` ба хүүхэд компонентууд.
+- Dependencies: V2.
+
+## V8: Захиалагчийн бусад хуудас — M
+- Acceptance: захиалгууд, дэлгэрэнгүй, төлбөрийн цонх, амжилттай, мэдэгдэл, профайл («Бараан горим» switch cookie-д), бэйкери нээх, нэвтрэх/бүртгүүлэх/нууц үг mockup-ынхоор.
+- Verify: `order-*`, `payment-*`, `notifications`, `auth`, `password-reset`, `journey` spec ногоон; switch E2E (солиод reload хийхэд хадгалагдана).
+- Files: `src/app/orders/**`, `src/app/notifications/**`, `src/app/profile/**`, `src/app/(public)/**`.
+- Dependencies: V1, V2.
+
+## Checkpoint 2
+- [ ] Бүх команд ногоон · [ ] хэрэглэгч захиалагчийн урсгалыг хоёр горимд үзэж баталсан
+
+## V9: Тогоочийн хуудсууд — M
+- Acceptance: самбар (том «шинэ хүсэлт» карт, тоонууд, жагсаалт), захиалга, үнийн санал, storefront тохиргоо mockup-ынхоор.
+- Verify: `baker-pages.spec`, `storefront-*`, `order-quote.spec`, `order-accept.spec` ногоон.
+- Files: `src/app/dashboard/**`.
+- Dependencies: V2.
+
+## V10: Хөдөлгөөн, E2E, хүртээмж, цэвэрлэгээ — M
+- Acceptance: карусель 550 мс, толгой 250 мс нэмэгдсэн; хүртээмжийн шалгалт хоёр горимд бүх шинэ хуудсанд; Nunito, хуучин утга үлдээгүй;
+  SPEC-design-v2 → implemented, site-design spec-д холбоос.
+- Verify: бүх команд, бүх E2E (`--workers=1`) ногоон; бүх дэлгэцийн зургийг хэрэглэгчид.
+- Files: `src/app/globals.css`, `e2e/accessibility.spec.ts`, `e2e/motion.spec.ts`, `SPEC-design-v2.md`, `CAPABILITY-MAP.md`.
+- Dependencies: V1–V9.
+
+## Checkpoint 3: Complete
+- [ ] Success Criteria 1–5 · [ ] хэрэглэгч баталсан
