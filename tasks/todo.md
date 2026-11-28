@@ -1,84 +1,50 @@
-# Tasks: design-v2
+# Tasks: cake-builder
 
-Spec: [SPEC-design-v2.md](../SPEC-design-v2.md) · Plan: [plan.md](plan.md)
-Бүх task-д: логикт эхлээд тест (TDD); дуусахад `pnpm lint && pnpm typecheck && pnpm test` ногоон, холбогдох E2E ногоон
-(`--workers=1`), 375px-д хэвтээ scroll-гүй, шинэ дэлгэцийн зургийг (гэрэл, бараан) хэрэглэгчид үзүүлнэ. Commit зөвхөн хэрэглэгч хэлэхэд.
+Spec: [SPEC-cake-builder.md](../SPEC-cake-builder.md) · Plan: [plan.md](plan.md)
+Бүх task-д: логикт эхлээд тест; дуусахад `pnpm lint && pnpm typecheck && pnpm test` ногоон, холбогдох E2E ногоон (`--workers=1`),
+375px-д хэвтээ scroll-гүй, шинэ дэлгэцийн зургийг хэрэглэгчид үзүүлнэ. Commit зөвхөн хэрэглэгч хэлэхэд.
 
-## V1: Token v2, Manrope, дэвсгэр, бараан горим — M
-- Acceptance: `@theme` шинэ утгууд + `html.dark` хувилбар; Manrope (cyrillic, өөрөө serve), Nunito хасагдсан; ягаан gradient дэвсгэр;
-  `theme` cookie (`light`/`dark`), байхгүй бол төхөөрөмжийнх; JS-гүй ч зөв өнгө.
-- Verify: `tokens.test.ts` хоёр горимын контраст ≥ 4.5:1; theme cookie унших unit; build-ийн route жагсаалт өөрчлөлтгүй; нүүр, бэйкери, захиалгын зураг хоёр горимд.
-- Files: `src/app/globals.css`, `src/app/layout.tsx`, `src/app/theme.ts` (+test), `src/app/tokens.test.ts`, `src/app/design.test.ts`.
-- Dependencies: байхгүй.
+## C1: Каталог, хүснэгт, үнэ — M
+- Acceptance: `catalog.ts` (хэлбэр 3, хэмжээ 8, давхар 1–5, амт 8, өнгө 8 + дурын, чимэглэл 6, бичиг); migration `CakeChoice`,
+  `StorefrontProfile.customCakes`; `quoteCake` — суурь + хэлбэр + давхар + амт + өнгө + Σ чимэглэл + бичиг; доод жин, давхардал, танихгүй түлхүүр татгалзана.
+- Verify: unit (бүх төрөл, хил, алдаа бүр); `cake-builder` coverage ≥ 90%.
+- Files: `prisma/schema.prisma`, migration, `src/modules/cake-builder/{catalog,quote}.ts` (+test).
 
-## V2: Нийтлэг компонент, доод цэс — M
-- Acceptance: `Button`, `Chip`, `Field`, `Card`, `Sheet`, `PageHeader` шинэ хэлбэртэй (том радиус, 60px үндсэн товч); доод цэс хөвөгч шил,
-  Нүүр · Чат · Захиалга · Профайл (Чат → одоогийн захиалгын чат / хоосон төлөв); Мэдэгдэл хонх нүүрний толгойд уншаагүйн тоотой;
-  тогоочийн цэс Самбар · Захиалга · Чат · Профайл.
-- Verify: `notifications.spec`, `motion.spec`, `accessibility.spec` ногоон; цэс агуулга дарахгүй (375px).
-- Files: `src/components/ui/*`, `src/app/bottom-nav.tsx`, `src/app/bottom-nav-items.tsx`.
-- Dependencies: V1.
+## C2: Тогоочийн «Торт, сонголт, үнэ» — M
+- Acceptance: `/dashboard/storefront/cake`: ангилал бүр таб; checkbox, нэмэлт үнэ, хэмжээнд суурь үнэ, давхарт доод жин; «Бүгдийг сонгох»;
+  өөрийн амт (≤ 10); захиалгын хугацаа; хадгалахад сервер шалгана; «бэлэн биш» бол юу дутууг хэлнэ; «Захиалагчийн нүдээр харах».
+- Verify: unit (setup хадгалах, ready шалтгаан); E2E тогооч тэмдэглэж хадгална.
+- Files: `src/modules/cake-builder/{setup,ready,actions}.ts`, `src/app/dashboard/storefront/cake/*`.
 
-## V3: Featured өгөгдөл ба дүрэм — M
-- Acceptance: migration `FeaturedBakery` + `AdminActionType` `feature_add|feature_remove|feature_move`; `featured.ts`: нүүрний жагсаалт
-  (нийтлэгдсэн, хаагдаагүй, ≥ 1 харагдах зураг, дараалалтай, ≤ 8), админы жагсаалт (шалтгаантай), нэмэх / хасах / зөөх (транзакц, audit, давхардалгүй, ≤ 8).
-- Verify: unit/integration — бүх дүрэм, админ биш татгалзах, audit мөр; `featured` coverage ≥ 90%.
-- Files: `prisma/schema.prisma`, `prisma/migrations/*`, `src/modules/storefront/featured.ts` (+test).
-- Dependencies: байхгүй (V1-тэй зэрэг болно).
-
-## V4: Админ: «Санал болгож буй» — M
-- Acceptance: `/admin/featured` (PC: урьдчилан харах, сонгосон N / 8, ↑ ↓ ×, хайж нэмэх; утас: доороос цонх); админы цэсэнд оруулах;
-  утасны админ самбар (`/admin` утсан дээр) → «Санал болгож буй». Нүүрэнд харагдахгүй бэйкерийн шалтгаан бичигдэнэ.
-- Verify: E2E — админ нэмж, дараалал сольж, хасна; админ биш 404/403; 375px ба 1280px зураг.
-- Files: `src/app/admin/featured/*`, `src/app/admin/layout.tsx`, `src/app/admin/page.tsx`, `e2e/admin-featured.spec.ts`.
-- Dependencies: V2, V3.
+## C3: Бэйкери нээх ба шүүлтүүр — S
+- Acceptance: нээх 2-р алхамд «Захиалгат торт хийдэг үү?» Тийм/Үгүй (заавал); самбарт солих; нүүрний шүүлтүүр, шошго = `customCakes` ба бэлэн.
+- Verify: unit discovery; E2E bakery.spec шинэчлэгдсэн.
+- Files: identity bakery open, `open-bakery-form.tsx`, `discovery.ts`.
 
 ## Checkpoint 1
-- [ ] Бүх команд ногоон · [ ] хэрэглэгч localhost дээр өнгө, бараан горим, админы хуудсыг үзэж баталсан
 
-## V5: Нүүр: хайлт, шүүлтүүр, жагсаалт — M
-- Acceptance: толгойд хайлт + хонх; хайлтын санал (түргэн шүүлтүүр, ≤ 4 таарах бэйкери); 3 шүүлтүүр (арга хэмжээ, хүргэлттэй, захиалгат торт),
-  идэвхтэй чип ✕-тэй; дүүргийн чип хасагдаж хайлт дүүргийг таана, хуучин `?district=` ажиллана; жагсаалт мөрөөр, зураг солигдоно;
-  доош гүйлгэхэд толгой нуугдаж, дээш гарахад гарна. JS-гүй ажиллана.
-- Verify: `storefront-discovery.spec` шинэчлэгдэж ногоон; discovery unit (хайлт дүүргээр, хуучин URL).
-- Files: `src/app/page.tsx`, `src/app/home-search.tsx`, `src/app/district-filter.tsx` (хасах), `src/modules/storefront/discovery.ts`.
-- Dependencies: V2.
+## C4: Захиалагчийн 7 алхам ба 3D — L
+- Acceptance: `/b/<slug>/cake` (зөвхөн бэлэн бэйкерид): Хэлбэр+хэмжээ, Давхар, Амт, Өнгө, Чимэглэл (олон), Бичиг+тайлбар, Жишээ зураг;
+  ганц сонголттой алхам нуугдана; доод жин зөрчсөн давхар идэвхгүй, шалтгаантай; доор «Буцах» / «Дараах» + үнэ; CSS 3D торт хуруугаар эргэнэ;
+  сонголт `sessionStorage`-д.
+- Verify: unit `cakeLook`; E2E алхмуудаар явна, үнэ зөв, нуугдах алхам, 375px.
+- Files: `src/app/b/[slug]/cake/*`, `src/modules/cake-builder/look.ts`.
 
-## V6: Нүүр: «Санал болгож буй» карусель — M
-- Acceptance: featured-ээс эргэлдэх 3D карусель (хуруу, цэг, дундахыг дарахад бэйкери); хоосон бол хэсэг байхгүй; шүүлтүүр/хайлттай үед нуугдана;
-  гүйлгэхэд уусч жижгэрнэ; reduced-motion / JS-гүй үед хэвтээ жагсаалт.
-- Verify: E2E — админ сонгосон дараалал нүүрэнд; гараар карусель; нүүрний query тоо бэйкерийн тооноос хамаарахгүй.
-- Files: `src/app/page.tsx`, `src/app/featured-carousel.tsx`, `e2e/home-featured.spec.ts`.
-- Dependencies: V3, V5.
-
-## V7: Бэйкерийн хуудас, бүтээгдэхүүн — M
-- Acceptance: ковергүй толгой (буцах; «Асуух» нуугдсан), том нэр, од · сэтгэгдэл · дүүрэг · хүргэлт, танилцуулга, «Өөрийн торт бүтээх» карт,
-  бүтээгдэхүүн мөрөөр; бүтээгдэхүүний дэлгэрэнгүй том зурагтай, «Сагсанд нэмэх · үнэ» → одоогийн маягт. Урьдчилан харах анхааруулга хэвээр.
-- Verify: `bakery*.spec`, `storefront-public.spec`, `order-products.spec` ногоон.
-- Files: `src/app/b/[slug]/page.tsx` ба хүүхэд компонентууд.
-- Dependencies: V2.
-
-## V8: Захиалагчийн бусад хуудас — M
-- Acceptance: захиалгууд, дэлгэрэнгүй, төлбөрийн цонх, амжилттай, мэдэгдэл, профайл («Бараан горим» switch cookie-д), бэйкери нээх, нэвтрэх/бүртгүүлэх/нууц үг mockup-ынхоор.
-- Verify: `order-*`, `payment-*`, `notifications`, `auth`, `password-reset`, `journey` spec ногоон; switch E2E (солиод reload хийхэд хадгалагдана).
-- Files: `src/app/orders/**`, `src/app/notifications/**`, `src/app/profile/**`, `src/app/(public)/**`.
-- Dependencies: V1, V2.
+## C5: Огноо, хүргэлт ба илгээх — M
+- Acceptance: canvas «4c»: товч мэдээлэл + Засах, 14 өдөр, 4 цаг, очиж авах/хүргүүлэх, тайлбар, «Хүсэлт илгээх»; нэвтрээгүй бол нэвтэрч буцна;
+  сервер дахин тооцож `requested` захиалга; захиалгын хоёр талд сонголтын жагсаалт + хөдөлгөөнгүй торт.
+- Verify: unit `createCakeOrder` (бүх татгалзал); E2E бүтээж илгээх → тогооч үнийн санал.
+- Files: `src/modules/cake-builder/order.ts`, `src/app/b/[slug]/cake/when/*`, захиалгын дэлгэрэнгүй.
 
 ## Checkpoint 2
-- [ ] Бүх команд ногоон · [ ] хэрэглэгч захиалагчийн урсгалыг хоёр горимд үзэж баталсан
 
-## V9: Тогоочийн хуудсууд — M
-- Acceptance: самбар (том «шинэ хүсэлт» карт, тоонууд, жагсаалт), захиалга, үнийн санал, storefront тохиргоо mockup-ынхоор.
-- Verify: `baker-pages.spec`, `storefront-*`, `order-quote.spec`, `order-accept.spec` ногоон.
-- Files: `src/app/dashboard/**`.
-- Dependencies: V2.
+## C6: Хуучин урсгалыг хасах — M
+- Acceptance: тооцоолуур, `/b/<slug>/order`, хуучин үнийн хуудас хасагдана; `e2e/db.ts` seed шинэ сонголтоор; бүх E2E шинэ урсгалаар;
+  мэдэгдэл «өөрийн торт» (текстийг commit-оос өмнө хэрэглэгчид харуулна).
+- Verify: бүх unit, E2E ногоон.
 
-## V10: Хөдөлгөөн, E2E, хүртээмж, цэвэрлэгээ — M
-- Acceptance: карусель 550 мс, толгой 250 мс нэмэгдсэн; хүртээмжийн шалгалт хоёр горимд бүх шинэ хуудсанд; Nunito, хуучин утга үлдээгүй;
-  SPEC-design-v2 → implemented, site-design spec-д холбоос.
-- Verify: бүх команд, бүх E2E (`--workers=1`) ногоон; бүх дэлгэцийн зургийг хэрэглэгчид.
-- Files: `src/app/globals.css`, `e2e/accessibility.spec.ts`, `e2e/motion.spec.ts`, `SPEC-design-v2.md`, `CAPABILITY-MAP.md`.
-- Dependencies: V1–V9.
+## C7: Хуучин хүснэгт ба эцсийн шалгалт — S
+- Acceptance: `CakeSize`/`OptionGroup`/`CakeOption` устгах migration (**хэрэглэгчээс асууж байж**); хүртээмжийн тестэд шинэ хуудсууд; SPEC → implemented.
+- Verify: бүх команд, бүх E2E ногоон.
 
 ## Checkpoint 3: Complete
-- [ ] Success Criteria 1–5 · [ ] хэрэглэгч баталсан
