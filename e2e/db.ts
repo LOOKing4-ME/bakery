@@ -34,6 +34,15 @@ export function seedExamplePricing(slug: string): void {
     INSERT INTO "StorefrontProfile" ("bakeryId","minLeadDays","eventTypes","deliveryDistricts","updatedAt")
       VALUES (${bakery}, 3, '{}', '{}', now())
       ON CONFLICT ("bakeryId") DO UPDATE SET "minLeadDays" = 3;
+  `);
+  seedCakeChoices(slug);
+}
+
+/** Ticks the cake-builder essentials and a few extras (see seedExamplePricing), so «Өөрийн торт бүтээх» opens. */
+export function seedCakeChoices(slug: string): void {
+  const id = () => `e2e${randomUUID().replace(/-/g, "")}`;
+  const bakery = `(SELECT "id" FROM "Bakery" WHERE "slug" = '${slug}')`;
+  sql(`
     INSERT INTO "CakeChoice" ("id","bakeryId","kind","key","price","minGrams","position","updatedAt") VALUES
       ('${id()}', ${bakery}, 'shape', 'round', 0, NULL, 0, now()),
       ('${id()}', ${bakery}, 'size', '1kg', 45000, NULL, 0, now()),

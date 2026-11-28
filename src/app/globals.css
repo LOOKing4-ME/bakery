@@ -333,3 +333,8 @@ html[data-pending] body::before {
     animation: none;
   }
 }
+
+/* Full-screen flows (the cake builder) have their own bar at the bottom. */
+body:has([data-no-nav]) .glass-bar {
+  display: none;
+}

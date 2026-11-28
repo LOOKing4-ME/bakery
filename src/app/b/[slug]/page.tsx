@@ -16,6 +16,7 @@ import {
   portfolioEventTypes,
 } from "@/modules/storefront";
 import { cardClass } from "@/components/ui/styles";
+import { cakeReady } from "@/modules/cake-builder";
 import { Calculator } from "./calculator";
 import { Portfolio } from "./portfolio";
 import { Products } from "./products";
@@ -48,8 +49,9 @@ export default async function BakeryPage({ params, searchParams }: Props) {
   const reviewLimit = Math.min(Math.max(20, Number.parseInt(reviewsParam ?? "20", 10) || 20), 200);
   // hasOwn, not `in`: ?event=toString must not reach the query.
   const activeEvent = event && Object.hasOwn(EVENT_TYPES, event) ? (event as EventType) : null;
-  const [pricing, portfolio, portfolioTypes, products, rating, reviews] = await Promise.all([
+  const [pricing, canBuild, portfolio, portfolioTypes, products, rating, reviews] = await Promise.all([
     getPricingConfig(bakery.id),
+    cakeReady(bakery.id),
     listPortfolio(bakery.id, activeEvent ?? undefined, { visibleOnly: true }),
     portfolioEventTypes(bakery.id),
     listProducts(bakery.id, { availableOnly: true }),
@@ -120,8 +122,8 @@ export default async function BakeryPage({ params, searchParams }: Props) {
           </ul>
         )}
 
-        {hasCakes && (
-          <a href="#calc" data-testid="builder-card" className={`press mt-7 flex items-center gap-4 p-6 ${cardClass}`}>
+        {canBuild && (
+          <Link href={`/b/${bakery.slug}/cake`} data-testid="builder-card" className={`press mt-7 flex items-center gap-4 p-6 ${cardClass}`}>
             <span className="flex-1">
               <span className="block text-[19px] font-extrabold">Өөрийн торт бүтээх</span>
               <span className="mt-1 block text-sm leading-relaxed text-muted">Хэлбэр, амт, өнгө, бичгээ өөрөө сонго</span>
@@ -131,7 +133,7 @@ export default async function BakeryPage({ params, searchParams }: Props) {
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
             </span>
-          </a>
+          </Link>
         )}
       </div>
 

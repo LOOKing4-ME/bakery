@@ -1,0 +1,207 @@
+// What the cake looks like for a selection: plain boxes, ellipses and gradients the page draws with CSS
+// (SPEC-cake-builder.md "3D хийх арга", ported from the canvas "4 · Өөрийн торт"). Pure, so it is tested here
+// and the order page can draw the same cake without motion. Every value is a number or a CSS string built from hexes.
+
+export type LookInput = {
+  shape: string;
+  grams: number;
+  tiers: number;
+  /** Sponge colour in the cut. */
+  inner: string;
+  /** Icing colour. */
+  icing: string;
+  decorations: string[];
+  text: string;
+  /** Turn in radians. */
+  rot: number;
+  /** Show a slice cut out, so the flavour shows. */
+  cut: boolean;
+};
+
+export type Box = { x: number; y: number; w: number; h: number; radius: string; background: string; rotate: number; shadow: string };
+export type TierLook = {
+  left: number;
+  w: number;
+  /** Height of the top and bottom ellipse. */
+  eh: number;
+  bottomTop: number;
+  bodyTop: number;
+  bodyH: number;
+  topTop: number;
+  radius: string;
+  /** clip-path of the top and bottom (a slice gap when cut, the heart outline). */
+  clip: string;
+  side: string;
+  top: string;
+  /** Body split around the cut: left width, right x, right width, right background offset. */
+  leftW: number;
+  rightX: number;
+  rightW: number;
+  rightPos: number;
+  /** The two cut faces, or null. */
+  faces: { h: number; layers: string; clipL: string; clipR: string } | null;
+  piping: { x: number; y: number; s: number }[];
+};
+export type CakeLook = { tiers: TierLook[]; decos: Box[]; text: { top: number; size: number; color: string } | null };
+
+export const STAGE = { w: 342, h: 220 };
+/** The piping round each tier. */
+export const CREAM = "#fff8ee";
+const CX = 171;
+const BASE = 176;
+const C = Math.SQRT1_2;
+
+/** A hex colour mixed toward black (k < 0) or white (k > 0). */
+export function shade(hex: string, k: number): string {
+  const n = Number.parseInt(hex.slice(1), 16);
+  const f = (v: number) => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)));
+  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+}
+
+const luminance = (hex: string) => {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) / 255;
+};
+
+const px = (n: number) => `${n.toFixed(1)}px`;
+
+/** A heart seen from above at an angle, as a polygon in a w×h box. */
+function heartClip(w: number, h: number): string {
+  const pts: string[] = [];
+  for (let i = 0; i < 32; i++) {
+    const t = (i / 32) * Math.PI * 2;
+    const x = 16 * Math.sin(t) ** 3;
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    pts.push(`${px(w / 2 + (x / 17) * (w / 2))} ${px(h / 2 - ((y + 2) / 15) * (h / 2))}`);
+  }
+  return `polygon(${pts.join(", ")})`;
+}
+
+export function cakeLook(input: LookInput): CakeLook {
+  const count = Math.max(1, Math.min(5, Math.round(input.tiers)));
+  const grams = Math.max(1000, Math.min(8000, input.grams || 1000));
+  const w0 = 150 + (80 * (grams - 1000)) / 7000;
+  const tierH = Math.round(Math.min(84, 132 / count));
+  const icing = input.icing;
+  const side = `linear-gradient(90deg, ${shade(icing, -0.28)} 0%, ${icing} 38%, ${shade(icing, 0.12)} 55%, ${shade(icing, -0.32)} 100%)`;
+  const top = shade(icing, 0.18);
+  const radius = input.shape === "square" ? "18px" : "50%";
+  const sponge = input.inner;
+  const filling = shade(input.inner, 0.65);
+
+  const tiers: TierLook[] = [];
+  let bottom = BASE;
+  let w = w0;
+  for (let k = 0; k < count; k++) {
+    w = w0 * 0.8 ** k;
+    const rx = w / 2;
+    const ry = Math.round(w * 0.11);
+    const bodyTop = bottom - tierH;
+    const cut = input.cut;
+    const clip =
+      input.shape === "heart"
+        ? heartClip(w, ry * 2)
+        : cut
+          ? `polygon(0px 0px, ${px(w)} 0px, ${px(w)} ${px(2 * ry)}, ${px(rx + 3 * rx * C)} ${px(ry + 3 * ry * C)}, ${px(rx)} ${px(ry)}, ${px(rx - 3 * rx * C)} ${px(ry + 3 * ry * C)}, 0px ${px(2 * ry)})`
+          : "none";
+    const face = (sgn: number) =>
+      `polygon(${px(rx)} ${px(ry)}, ${px(rx + sgn * rx * C)} ${px(ry + ry * C)}, ${px(rx + sgn * rx * C)} ${px(ry + tierH + ry * C)}, ${px(rx)} ${px(ry + tierH)})`;
+    const L = (tierH - 6) / 5;
+    const band = (a: number, b: number, col: string) => `${col} ${px(a)}, ${col} ${px(b)}`;
+    const layers = `linear-gradient(180deg, ${[
+      band(0, ry + 6, top),
+      band(ry + 6, ry + 6 + L, sponge),
+      band(ry + 6 + L, ry + 6 + 2 * L, filling),
+      band(ry + 6 + 2 * L, ry + 6 + 3 * L, sponge),
+      band(ry + 6 + 3 * L, ry + 6 + 4 * L, filling),
+      band(ry + 6 + 4 * L, ry + tierH + 2 * ry, sponge),
+    ].join(", ")})`;
+    const piping: TierLook["piping"] = [];
+    const beads = Math.round(w / 12);
+    for (let i = 0; i < beads; i++) {
+      const a = input.rot + (i * Math.PI * 2) / beads;
+      if (Math.sin(a) < 0.05 || (cut && Math.sin(a) > C)) continue;
+      piping.push({ x: CX + Math.cos(a) * (rx - 4) - 6, y: bottom + Math.sin(a) * ry - 7, s: 12 });
+    }
+    const slice = cut && input.shape !== "heart";
+    tiers.push({
+      left: CX - rx,
+      w,
+      eh: ry * 2,
+      bottomTop: bottom - ry,
+      bodyTop,
+      bodyH: tierH,
+      topTop: bodyTop - ry,
+      radius,
+      clip,
+      side,
+      top,
+      leftW: slice ? rx - rx * C : w,
+      rightX: CX + rx * C,
+      rightW: slice ? rx - rx * C : 0,
+      rightPos: -(rx + rx * C),
+      faces: slice ? { h: tierH + 2 * ry, layers, clipL: face(-1), clipR: face(1) } : null,
+      piping,
+    });
+    bottom = bodyTop;
+  }
+
+  // Decorations sit on the top tier, nearest last so they cover the ones behind.
+  const trx = w / 2;
+  const tryy = Math.round(w * 0.11);
+  const topCy = bottom;
+  const decos: (Box & { z: number })[] = [];
+  const ring = (n: number, r: number, add: (x: number, y: number, depth: number, i: number) => void) => {
+    for (let i = 0; i < n; i++) {
+      const a = input.rot + (i * Math.PI * 2) / n;
+      const depth = Math.sin(a);
+      if (input.cut && depth > C) continue;
+      add(CX + Math.cos(a) * trx * r, topCy + depth * tryy * r, depth, i);
+    }
+  };
+  const round = (x: number, y: number, s: number, background: string, shadow: string, z: number) =>
+    decos.push({ x: x - s / 2, y: y - s + 2, w: s, h: s, radius: "50%", background, rotate: 0, shadow, z });
+  const gloss = "inset -3px -3px 0 rgba(0,0,0,0.18), inset 2px 2px 0 rgba(255,255,255,0.35)";
+  const has = (k: string) => input.decorations.includes(k);
+
+  if (has("drip")) {
+    // Chocolate running down the front of the top tier.
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 8) * Math.PI;
+      const h = 10 + ((i * 7) % 4) * 5;
+      decos.push({ x: CX + Math.cos(a) * (trx - 3) - 4, y: topCy + Math.sin(a) * tryy - 2, w: 8, h, radius: "0 0 5px 5px", background: "#4a2a1c", rotate: 0, shadow: "none", z: -2 });
+    }
+  }
+  if (has("pearl")) ring(22, 0.94, (x, y, d) => round(x, y, 6, "#fffaf0", "inset -1px -1px 0 rgba(0,0,0,0.15)", d));
+  if (has("macaron")) {
+    const tints = ["#f4b6c6", "#b9d8a6", "#f7dc7e"];
+    ring(6, 0.78, (x, y, d, i) => decos.push({ x: x - 8, y: y - 10, w: 16, h: 10, radius: "6px", background: tints[i % 3], rotate: 0, shadow: "inset 0 -3px 0 rgba(255,255,255,0.7)", z: d }));
+  }
+  if (has("fruit")) {
+    const berries = ["#c8233a", "#3b3f8f"];
+    ring(7, 0.62, (x, y, d, i) => round(x, y, 14 + d * 3, berries[i % 3 === 1 ? 1 : 0], gloss, d));
+  }
+  if (has("flower")) {
+    ring(5, 0.45, (x, y, d, i) => {
+      const s = 18 + d * 3;
+      round(x, y, s, "#f2c14e", `inset 0 0 0 ${(s / 2 - 3).toFixed(1)}px ${i % 2 ? "#ffffff" : "#f3c6d3"}`, d);
+    });
+  }
+  if (has("candle")) {
+    const xs = input.text ? [-trx * 0.55, trx * 0.55] : [0];
+    for (const dx of xs) {
+      decos.push({ x: CX + dx - 2.5, y: topCy - 30, w: 5, h: 26, radius: "2px", background: "repeating-linear-gradient(45deg,#ffffff 0 4px,#7d8fd0 4px 8px)", rotate: 0, shadow: "none", z: 2 });
+      decos.push({ x: CX + dx - 3.5, y: topCy - 41, w: 7, h: 11, radius: "50% 50% 50% 50% / 60% 60% 40% 40%", background: "#f6b73c", rotate: 0, shadow: "0 0 8px rgba(246,183,60,0.8)", z: 2 });
+    }
+  }
+  decos.sort((p, q) => p.z - q.z);
+
+  const text = input.text.trim();
+  return {
+    tiers,
+    decos,
+    text: text
+      ? { top: topCy - 11, size: Math.max(10, Math.min(18, Math.floor(((w * 0.8) / text.length) * 1.6))), color: luminance(icing) > 0.6 ? "#5a2a30" : "#fff8ee" }
+      : null,
+  };
+}

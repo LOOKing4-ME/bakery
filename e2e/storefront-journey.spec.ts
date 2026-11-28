@@ -2,6 +2,7 @@ import { type Page } from "@playwright/test";
 import sharp from "sharp";
 import { expect, newClient, test } from "./fixtures";
 import { approveBakery, completeProfile, openBakery, registerUser } from "./helpers";
+import { seedCakeChoices } from "./db";
 
 const photo = (color: string) =>
   sharp({ create: { width: 400, height: 400, channels: 3, background: color } }).jpeg().toBuffer();
@@ -69,6 +70,7 @@ test("an owner sets up the whole storefront; a customer finds it and prices a ca
   expect((await tab.goto(`/b/${slug}`))?.status()).toBe(404);
 
   approveBakery(slug);
+  seedCakeChoices(slug); // «Өөрийн торт бүтээх» needs the new cake choices (the calculator above still reads the old list)
 
   // Found on the home page with Хан-Уул + Хурим (criterion 3).
   await tab.goto("/?district=khan_uul&event=wedding");
@@ -96,7 +98,8 @@ test("an owner sets up the whole storefront; a customer finds it and prices a ca
   await expect(tab.getByTestId("product-card").first()).toBeVisible();
   await tab.screenshot({ path: info.outputPath("bakery-top.png") });
   await tab.getByTestId("builder-card").click();
-  await expect(calc.getByRole("heading")).toBeInViewport();
+  await expect(tab).toHaveURL(`/b/${slug}/cake`);
+  await tab.goBack();
   await tab.screenshot({ path: info.outputPath("bakery-scrolled.png") });
   // The last line of the page is not hidden behind the floating navigation.
   await tab.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
