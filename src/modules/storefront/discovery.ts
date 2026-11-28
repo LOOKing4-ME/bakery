@@ -15,6 +15,8 @@ export type BakeryCard = {
   district: District | null;
   logoKey: string | null;
   delivers: boolean;
+  /** Takes custom-cake orders (today: has a cake size; cake-builder refines it). */
+  custom: boolean;
   images: string[];
 };
 
@@ -93,6 +95,7 @@ export const CARD_SELECT = {
   name: PUBLIC_BAKERY_SELECT.name,
   storefront: { select: { district: true, logoKey: true, deliveryEnabled: true } },
   hiddenImages: { select: { imageKey: true } },
+  _count: { select: { cakeSizes: true } },
 } satisfies Prisma.BakerySelect;
 
 type CardRow = Prisma.BakeryGetPayload<{ select: typeof CARD_SELECT }>;
@@ -115,6 +118,7 @@ export async function toCards(rows: CardRow[]): Promise<BakeryCard[]> {
       district: b.storefront?.district ?? null,
       logoKey: logo && !hidden.has(logo) ? logo : null,
       delivers: b.storefront?.deliveryEnabled ?? false,
+      custom: b._count.cakeSizes > 0,
       images: cardImages(photos),
     };
   });

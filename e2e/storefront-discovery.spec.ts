@@ -32,8 +32,11 @@ test("visitors find an approved bakery by district and event (spec: Хан-Уу�
   const filters = tab.getByRole("navigation", { name: "Шүүлтүүр" });
   await expect(filters).toBeHidden();
   await search.click();
-  await filters.getByRole("link", { name: "Хурим" }).click();
-  await expect(tab).toHaveURL(/event=wedding/);
+  // As on the canvas: "Түргэн хайлт" with the quick filters until something is typed.
+  await expect(tab.getByTestId("search-panel")).toContainText("Түргэн хайлт");
+  await expect(filters.getByRole("link")).toHaveCount(3);
+  // Events have no shortcut; a link with ?event= still filters and shows as a chosen filter.
+  await tab.goto("/?event=wedding");
   const chosen = tab.getByRole("list", { name: "Сонгосон шүүлтүүр" });
   await expect(chosen.getByRole("link", { name: "Хурим шүүлтүүрийг арилгах" })).toBeVisible();
 
@@ -54,6 +57,7 @@ test("visitors find an approved bakery by district and event (spec: Хан-Уу�
   // Search by name, as you type: the bakery is suggested and opens.
   await tab.goto("/?event=wedding");
   await search.fill(name.toLowerCase());
+  await expect(tab.getByTestId("search-panel")).toContainText("Санал болгох");
   await tab.getByTestId("search-panel").getByRole("link", { name: new RegExp(name) }).click();
   await expect(tab).toHaveURL(`/b/${slug}`);
   await tab.goBack();
@@ -61,13 +65,13 @@ test("visitors find an approved bakery by district and event (spec: Хан-Уу�
   // This bakery does not deliver; custom cakes it does (it has cake sizes).
   await tab.goto("/?event=wedding");
   await search.click();
-  await filters.getByRole("link", { name: "Хүргэлттэй" }).click();
+  await filters.getByRole("link", { name: /^Хүргэлттэй бэйкери/ }).click();
   await expect(tab).toHaveURL(/delivery=1/);
   await expect(card).toHaveCount(0);
   await chosen.getByRole("link", { name: "Хүргэлттэй шүүлтүүрийг арилгах" }).click();
   await expect(tab).not.toHaveURL(/delivery=1/); // the next links are only right on the new page
   await search.click();
-  await filters.getByRole("link", { name: "Захиалгат торт хийдэг" }).click();
+  await filters.getByRole("link", { name: /^Захиалгат торт хийдэг/ }).click();
   await expect(tab).toHaveURL(/custom=1/);
   await expect(card).toHaveCount(1);
   await chosen.getByRole("link", { name: "Хурим шүүлтүүрийг арилгах" }).click();
@@ -167,7 +171,7 @@ test("home filters work without JavaScript", async ({ browser }) => {
   // The filters open with the focus on the search box (CSS), no script needed.
   const search = tab.getByRole("searchbox", { name: "Бэйкери хайх" });
   await search.click();
-  await tab.getByRole("navigation", { name: "Шүүлтүүр" }).getByRole("link", { name: "Хүргэлттэй" }).click();
+  await tab.getByRole("navigation", { name: "Шүүлтүүр" }).getByRole("link", { name: /^Хүргэлттэй бэйкери/ }).click();
   await expect(tab).toHaveURL(/delivery=1/);
   await expect(tab.getByTestId("result-count")).toBeVisible();
   await search.fill("налайх");

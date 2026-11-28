@@ -58,8 +58,10 @@ describe("listBakeries", () => {
       district: "khan_uul",
       logoKey: null,
       delivers: false,
+      custom: true,
       images: [],
     });
+    expect(items.find((b) => b.slug === "no-sizes")?.custom).toBe(false);
     expect(JSON.stringify(items)).not.toContain("УБ12345678");
   });
 

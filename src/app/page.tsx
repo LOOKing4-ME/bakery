@@ -10,7 +10,9 @@ import { type BakeryCard, DISTRICTS, EVENT_TYPES, discoveryHref, listBakeries, l
 import { CardPhotos } from "./card-photos";
 import { FadeOnScroll } from "./fade-on-scroll";
 import { type FeaturedCard, FeaturedCarousel } from "./featured-carousel";
-import { type FilterLink, HomeHeader } from "./home-header";
+import { HomeHeader, type Shortcut } from "./home-header";
+
+type FilterLink = { label: string; href: string; active: boolean };
 import { NotificationBell } from "./notification-bell";
 
 type Props = { searchParams: Promise<Record<"q" | "district" | "event" | "delivery" | "custom" | "page", string | string[] | undefined>> };
@@ -29,6 +31,12 @@ export default async function Home({ searchParams }: Props) {
   const base = { ...filter, page: 1 };
   const keep = [...new URL(discoveryHref(base), "http://x").searchParams].filter(([name]) => name !== "q");
 
+  // "Түргэн хайлт" in the search panel (canvas): each one turns its filter on.
+  const shortcuts: Shortcut[] = [
+    { label: "Хүргэлттэй бэйкери", hint: "шүүлтүүр", href: discoveryHref({ ...base, delivery: true }) },
+    { label: "Захиалгат торт хийдэг", hint: "шүүлтүүр", href: discoveryHref({ ...base, custom: true }) },
+    { label: "Хүргэлттэй, захиалгат торт хийдэг", hint: "хоёулаа", href: discoveryHref({ ...base, delivery: true, custom: true }) },
+  ];
   const quick: FilterLink[] = [
     { label: "Хүргэлттэй", href: discoveryHref({ ...base, delivery: !filter.delivery }), active: filter.delivery },
     { label: "Захиалгат торт хийдэг", href: discoveryHref({ ...base, custom: !filter.custom }), active: filter.custom },
@@ -49,7 +57,7 @@ export default async function Home({ searchParams }: Props) {
   return (
     <main className="mx-auto flex max-w-md flex-col gap-7 pb-6">
       <h1 className="sr-only">Бэйкерийн захиалга</h1>
-      <HomeHeader bell={<NotificationBell />} q={filter.q} keep={keep} quick={quick} events={events} chosen={chosen} />
+      <HomeHeader bell={<NotificationBell />} q={filter.q} keep={keep} shortcuts={shortcuts} chosen={chosen} />
 
       {/* Not in the design: kept for screen readers and the keyboard (it shows when a link in it has the focus). */}
       <p className="sr-only px-6 text-[15px] text-muted focus-within:not-sr-only">
@@ -136,7 +144,9 @@ export default async function Home({ searchParams }: Props) {
 
 /** One bakery: its product photos take turns in the square, then name, district and what it offers. No price. */
 function Row({ bakery: b, rating }: { bakery: BakeryCard; rating?: number }) {
-  const meta = [b.district && DISTRICTS[b.district], b.delivers ? "Хүргэлттэй" : "Ирж авна"].filter(Boolean).join(" · ");
+  // As on the canvas: "Баянзүрх · Хүргэлттэй, Захиалгат".
+  const offers = tagsOf(b).join(", ").replace("Захиалгат торт", "Захиалгат");
+  const meta = [b.district && DISTRICTS[b.district], offers].filter(Boolean).join(" · ");
   return (
     <Link href={`/b/${b.slug}`} data-testid="bakery-card" data-shares="" className="press flex items-center gap-4 py-3">
       <span data-share="cover" className="relative size-16 shrink-0 overflow-hidden rounded-[1.125rem] bg-tint">
@@ -175,7 +185,12 @@ function toFeatured(b: BakeryCard, rating?: number): FeaturedCard {
     name: b.name,
     place: b.district ? DISTRICTS[b.district] : "",
     badge: rating === undefined ? "Шинэ" : `★ ${rating.toFixed(1)}`,
-    tags: [b.delivers ? "Хүргэлттэй" : "Ирж авна"],
+    tags: tagsOf(b),
     image: b.images[0] ? imageUrl(b.images[0]) : null,
   };
+}
+
+/** What a bakery offers, in the canvas's words. */
+function tagsOf(b: BakeryCard): string[] {
+  return [b.delivers ? "Хүргэлттэй" : "Ирж авна", ...(b.custom ? ["Захиалгат торт"] : [])];
 }

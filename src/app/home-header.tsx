@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { chipClass } from "@/components/ui/styles";
 
-export type FilterLink = { label: string; href: string; active: boolean };
+export type Shortcut = { label: string; hint: string; href: string };
 type Suggestion = { slug: string; name: string; district: string | null };
 
 type Props = {
@@ -12,8 +11,8 @@ type Props = {
   q: string;
   /** The rest of the current filter, kept when the search changes. */
   keep: [name: string, value: string][];
-  quick: FilterLink[];
-  events: FilterLink[];
+  /** "Түргэн хайлт": shown while nothing is typed. */
+  shortcuts: Shortcut[];
   /** Chosen filters, each a link that removes it. */
   chosen: { label: string; href: string }[];
 };
@@ -23,7 +22,7 @@ type Props = {
  * types, matching bakeries. Scrolling down slides it away; scrolling up a little brings it back. Without JavaScript it
  * stays in place and the filters open with the focus (CSS :focus-within).
  */
-export function HomeHeader({ bell, q, keep, quick, events, chosen }: Props) {
+export function HomeHeader({ bell, q, keep, shortcuts, chosen }: Props) {
   const ref = useRef<HTMLElement>(null);
   const [hidden, setHidden] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -31,6 +30,7 @@ export function HomeHeader({ bell, q, keep, quick, events, chosen }: Props) {
   const [found, setFound] = useState<Suggestion[]>([]);
   // Safari does not focus a tapped link, so with JavaScript the panel stays open by state, not only by the focus.
   const [open, setOpen] = useState(false);
+  const typing = text.trim() !== "" && text.trim() !== q;
   // The header is fixed (so it can come back from anywhere on the page); this keeps its room in the flow.
   const [height, setHeight] = useState<number | null>(null);
 
@@ -183,7 +183,7 @@ export function HomeHeader({ bell, q, keep, quick, events, chosen }: Props) {
 
         {/* Opens while the search box (or a link in it) has the focus. The bell does not take the focus on a tap, so it never opens it. */}
         <div
-          className={`mt-2.5 rounded-[1.375rem] bg-surface p-4 shadow-card ${open ? "block" : "hidden group-focus-within:block"}`}
+          className={`mt-2.5 rounded-[1.375rem] bg-surface px-4 pb-1.5 pt-3.5 shadow-[0_16px_40px_rgb(40_15_25/0.20)] ${open ? "block" : "hidden group-focus-within:block"}`}
           data-testid="search-panel"
           onClick={(e) => {
             // A chosen filter or bakery: the panel has done its job.
@@ -193,45 +193,37 @@ export function HomeHeader({ bell, q, keep, quick, events, chosen }: Props) {
             }
           }}
         >
-          {found.length > 0 && (
-            <div className="mb-3">
-              <p className="text-xs font-bold uppercase tracking-wider text-muted">Санал болгох</p>
-              <ul className="mt-1">
-                {found.map((s) => (
-                  <li key={s.slug}>
-                    <Link href={`/b/${s.slug}`} className="flex min-h-11 items-center gap-3 text-[15px] font-semibold">
-                      <span className="min-w-0 flex-1 truncate">{s.name}</span>
-                      {s.district && <span className="text-xs text-muted">{s.district}</span>}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <nav aria-label="Шүүлтүүр">
-            <p className="text-xs font-bold uppercase tracking-wider text-muted">Шүүлтүүр</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {quick.map((f) => (
-                <Chip key={f.label} f={f} />
+          {/* As on the canvas: quick filters until something is typed, then matching bakeries. */}
+          <p className="text-xs font-bold uppercase tracking-wider text-muted">{typing ? "Санал болгох" : "Түргэн хайлт"}</p>
+          <nav aria-label={typing ? "Санал болгох бэйкери" : "Шүүлтүүр"}>
+            <ul className="flex flex-col">
+              {(typing ? found.map((s) => ({ label: s.name, hint: s.district ?? "", href: `/b/${s.slug}` })) : shortcuts).map((s) => (
+                <li key={`${s.label} ${s.href}`}>
+                  <Link href={s.href} scroll={false} className="flex h-11 items-center gap-3 text-[15px] font-semibold text-ink">
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      className="shrink-0 text-muted"
+                    >
+                      <circle cx="11" cy="11" r="7" />
+                      <path d="M20 20l-3.5-3.5" />
+                    </svg>
+                    <span className="min-w-0 flex-1 truncate">{s.label}</span>
+                    {s.hint && <span className="text-xs font-semibold text-muted">{s.hint}</span>}
+                  </Link>
+                </li>
               ))}
-            </div>
-            <p className="mt-3 text-xs font-bold uppercase tracking-wider text-muted">Арга хэмжээ</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {events.map((f) => (
-                <Chip key={f.label} f={f} />
-              ))}
-            </div>
+            </ul>
+            {typing && found.length === 0 && <p className="py-2 text-sm text-muted">Enter дарж бүх үр дүнг харна уу.</p>}
           </nav>
         </div>
       </header>
     </>
-  );
-}
-
-function Chip({ f }: { f: FilterLink }) {
-  return (
-    <Link href={f.href} scroll={false} aria-current={f.active ? "true" : undefined} className={chipClass(f.active, "min-h-10 text-sm")}>
-      {f.label}
-    </Link>
   );
 }
