@@ -14,7 +14,7 @@ const DRAG_PX = 8;
  * card or a dot brings that card to the middle; a finger drags them round; arrow keys work too. Until the script runs,
  * and with less motion, it is a plain row that scrolls sideways, every card a link.
  */
-export function FeaturedCarousel({ cards }: { cards: FeaturedCard[] }) {
+export function FeaturedCarousel({ cards, title, titleId }: { cards: FeaturedCard[]; title: string; titleId: string }) {
   const n = cards.length;
   const [turning, setTurning] = useState(false);
   const [at, setAt] = useState(0);
@@ -32,17 +32,31 @@ export function FeaturedCarousel({ cards }: { cards: FeaturedCard[] }) {
 
   const go = (i: number) => setAt(((i % n) + n) % n);
 
+  const heading = (
+    <div className="flex items-baseline justify-between">
+      <h2 id={titleId} className="text-[22px] font-extrabold tracking-tight">
+        {title}
+      </h2>
+      <span className="text-[13px] font-semibold text-muted" aria-hidden>
+        {turning ? `${at + 1} / ${n}` : n}
+      </span>
+    </div>
+  );
+
   if (!turning) {
     return (
-      <ul className="-mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none]" data-testid="featured-row">
-        {cards.map((c) => (
-          <li key={c.slug} className="w-[252px] shrink-0 snap-center">
-            <Link href={`/b/${c.slug}`} className="press block" data-testid="featured-card">
-              <Card card={c} />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className="flex flex-col gap-3.5">
+        {heading}
+        <ul className="-mx-6 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-6 pb-2 [scrollbar-width:none]" data-testid="featured-row">
+          {cards.map((c) => (
+            <li key={c.slug} className="w-[252px] shrink-0 snap-center">
+              <Link href={`/b/${c.slug}`} className="press block" data-testid="featured-card">
+                <Card card={c} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     );
   }
 
@@ -81,7 +95,8 @@ export function FeaturedCarousel({ cards }: { cards: FeaturedCard[] }) {
 
   return (
     // The side cards reach past the screen's edges: clipped sideways, so the page never scrolls sideways.
-    <div onKeyDown={keys} className="-mx-4 overflow-x-clip px-4">
+    <div onKeyDown={keys} className="-mx-6 flex flex-col gap-3.5 overflow-x-clip px-6">
+      {heading}
 
       <div
         className="relative h-[344px] touch-pan-y select-none [perspective:1000px]"
@@ -124,7 +139,14 @@ export function FeaturedCarousel({ cards }: { cards: FeaturedCard[] }) {
                     <Card card={c} />
                   </Link>
                 ) : (
-                  <button type="button" onClick={() => go(i)} tabIndex={ad > 1.5 ? -1 : 0} aria-label={`${c.name}-г голд гаргах`} className="block size-full text-left" data-testid="featured-card">
+                  <button
+                    type="button"
+                    onClick={() => go(i)}
+                    tabIndex={ad > 1.5 ? -1 : 0}
+                    aria-label={`${c.name}-г голд гаргах`}
+                    className="block size-full text-left"
+                    data-testid="featured-card"
+                  >
                     <Card card={c} />
                   </button>
                 )}

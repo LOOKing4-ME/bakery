@@ -114,7 +114,7 @@ export function HomeHeader({ bell, q, keep, quick, events, chosen }: Props) {
         data-testid="home-header"
         data-hidden={hidden}
         data-open={open}
-        className={`group fixed inset-x-0 top-0 z-30 mx-auto max-w-md px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))] transition-[transform,background-color] duration-250 motion-reduce:transition-none ${
+        className={`group fixed inset-x-0 top-0 z-30 mx-auto max-w-md px-5 pb-3.5 pt-[max(1rem,env(safe-area-inset-top))] transition-[transform,background-color] duration-250 motion-reduce:transition-none ${
           hidden ? "-translate-y-full" : ""
         } ${solid ? "bg-page/85 backdrop-blur-md" : ""}`}
       >
@@ -123,7 +123,7 @@ export function HomeHeader({ bell, q, keep, quick, events, chosen }: Props) {
             method="get"
             action="/"
             role="search"
-            className="flex h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-full border border-line bg-field pl-4 shadow-card focus-within:border-ink"
+            className="flex h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-full border border-line bg-field pl-4 shadow-[0_6px_18px_rgb(60_20_35/0.10)] focus-within:border-ink"
           >
             {keep.map(([name, value], i) => (
               <input key={i} type="hidden" name={name} value={value} />

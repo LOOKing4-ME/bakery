@@ -15,6 +15,7 @@ export function RatingSummary({
   more,
   shown,
   open,
+  trail,
 }: {
   slug: string;
   summary: { average: number; count: number };
@@ -22,15 +23,16 @@ export function RatingSummary({
   more: boolean;
   shown: number;
   open: boolean;
+  /** What follows the stars on the same line: place and delivery (SPEC-design-v2.md). */
+  trail?: string;
 }) {
   return (
-    <details id="rating" className="group mt-3" open={open} data-testid="rating">
-      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full bg-field px-4 text-[15px]">
-        <span aria-hidden className="text-caramel">★</span>
-        <span className="font-extrabold" data-testid="rating-average">
-          {summary.average.toFixed(1)}
-        </span>
-        <span className="text-muted">· {summary.count} үнэлгээ</span>
+    <details id="rating" className="group mt-1" open={open} data-testid="rating">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-1.5 text-[15px] text-muted">
+        <span aria-hidden>★</span>
+        <span data-testid="rating-average">{summary.average.toFixed(1)}</span>
+        <span>· {summary.count} үнэлгээ</span>
+        {trail && <span>· {trail}</span>}
         <span aria-hidden className="text-sm text-muted transition group-open:rotate-180">▾</span>
       </summary>
       <ul className={`mt-3 divide-y divide-line ${cardClass}`} data-testid="public-reviews">

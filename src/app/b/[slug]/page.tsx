@@ -59,6 +59,7 @@ export default async function BakeryPage({ params, searchParams }: Props) {
 
   const hasProducts = products.length > 0;
   const hasCakes = pricing.sizes.length > 0;
+  const place = [sf.district && DISTRICTS[sf.district], sf.deliveryEnabled ? "Хүргэлттэй" : "Ирж авна"].filter(Boolean).join(" · ");
 
   return (
     <main className="mx-auto max-w-md pb-6">
@@ -79,7 +80,7 @@ export default async function BakeryPage({ params, searchParams }: Props) {
         </p>
       )}
 
-      <div className="px-4 pt-4">
+      <div className="px-6 pt-6">
         <div className="flex items-center justify-between">
           <Link href="/" data-back="" aria-label="Нүүр хуудас руу буцах" className="flex size-11 items-center justify-center rounded-full border border-line bg-field">
             <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -92,18 +93,18 @@ export default async function BakeryPage({ params, searchParams }: Props) {
         <h1 data-share-target="name" className="mt-7 w-fit text-[30px] font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]" data-testid="bakery-title">
           {bakery.name}
         </h1>
-        <p className="mt-1.5 text-[15px] text-muted" data-testid="bakery-place">
-          {[sf.district && DISTRICTS[sf.district], sf.deliveryEnabled ? "Хүргэлттэй" : "Ирж авна"].filter(Boolean).join(" · ")}
-        </p>
-
-        {rating && (
-          <RatingSummary slug={bakery.slug} summary={rating} reviews={reviews.items} more={reviews.more} shown={reviewLimit} open={reviewsParam !== undefined} />
+        {rating ? (
+          <RatingSummary slug={bakery.slug} summary={rating} reviews={reviews.items} more={reviews.more} shown={reviewLimit} open={reviewsParam !== undefined} trail={place} />
+        ) : (
+          <p className="mt-2.5 text-[15px] text-muted" data-testid="bakery-place">
+            {place}
+          </p>
         )}
 
         {sf.about && (
-          <section className="mt-3">
+          <section className="mt-2">
             <h2 className="sr-only">Бидний тухай</h2>
-            <p className="whitespace-pre-line text-[15px] leading-relaxed [overflow-wrap:anywhere]" data-testid="bakery-about">
+            <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink [overflow-wrap:anywhere]" data-testid="bakery-about">
               {sf.about}
             </p>
           </section>
@@ -134,7 +135,7 @@ export default async function BakeryPage({ params, searchParams }: Props) {
         )}
       </div>
 
-      <div className="px-4">
+      <div className="px-6">
         {hasProducts && <Products products={products} slug={bakery.slug} />}
 
         {hasCakes && <Calculator config={pricing} slug={bakery.slug} />}

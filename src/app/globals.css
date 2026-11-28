@@ -33,13 +33,10 @@
   --font-sans: var(--font-manrope), system-ui, "Segoe UI", Roboto, sans-serif;
 }
 
-/* The blush page behind everything: soft light and colour, no image to download. */
+/* The blush page behind everything: the canvas's own soft photo (public/blush.jpg, 12 KB). */
 :root {
   color-scheme: light;
-  --app-bg:
-    radial-gradient(60% 40% at 85% 8%, rgb(255 255 255 / 0.6), transparent 70%),
-    radial-gradient(70% 45% at 5% 55%, rgb(232 150 178 / 0.4), transparent 70%),
-    radial-gradient(55% 35% at 80% 90%, rgb(246 204 168 / 0.35), transparent 70%), #f7dce5;
+  --app-bg: url("/blush.jpg") center / cover no-repeat, #f7dce5;
 }
 
 html.dark {

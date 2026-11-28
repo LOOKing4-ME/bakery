@@ -30,7 +30,7 @@ export default async function ProductPage({ params }: Props) {
   if (!found) notFound();
   const { bakery, product: p } = found;
   return (
-    <main className="mx-auto max-w-md px-4 pb-44 pt-4">
+    <main className="mx-auto max-w-md px-6 pb-44 pt-6">
       <Link href={`/b/${bakery.slug}`} data-back="" aria-label={`${bakery.name} руу буцах`} className="flex size-11 items-center justify-center rounded-full border border-line bg-field">
         <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M15 5l-7 7 7 7" />

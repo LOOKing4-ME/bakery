@@ -47,11 +47,12 @@ export default async function Home({ searchParams }: Props) {
   ];
 
   return (
-    <main className="mx-auto max-w-md pb-6">
+    <main className="mx-auto flex max-w-md flex-col gap-7 pb-6">
       <h1 className="sr-only">Бэйкерийн захиалга</h1>
       <HomeHeader bell={<NotificationBell />} q={filter.q} keep={keep} quick={quick} events={events} chosen={chosen} />
 
-      <p className="px-4 pb-3 text-[15px] text-muted">
+      {/* Not in the design: kept for screen readers and the keyboard (it shows when a link in it has the focus). */}
+      <p className="sr-only px-6 text-[15px] text-muted focus-within:not-sr-only">
         {user ? (
           <>
             Сайн байна уу,{" "}
@@ -74,17 +75,14 @@ export default async function Home({ searchParams }: Props) {
 
       {featured.length > 0 && (
         <FadeOnScroll data-testid="featured">
-          <section aria-labelledby="featured-title" className="px-4 pb-5">
-            <h2 id="featured-title" className="mb-1 text-[13px] font-bold uppercase tracking-wider text-muted">
-              Санал болгож буй
-            </h2>
-            <FeaturedCarousel cards={featured.map((b) => toFeatured(b, ratings.get(b.id)))} />
+          <section aria-labelledby="featured-title" className="px-6">
+            <FeaturedCarousel title="Санал болгож буй" titleId="featured-title" cards={featured.map((b) => toFeatured(b, ratings.get(b.id)))} />
           </section>
         </FadeOnScroll>
       )}
 
-      <section aria-labelledby="list-title" className="px-4">
-        <div className="mb-1 flex items-baseline justify-between">
+      <section aria-labelledby="list-title" className="px-6">
+        <div className="mb-2 flex items-baseline justify-between">
           <h2 id="list-title" className="text-[13px] font-bold uppercase tracking-wider text-muted">
             {filtered ? "Хайлтын үр дүн" : "Бүх бэйкери"}
           </h2>
@@ -158,14 +156,14 @@ function Row({ bakery: b, rating }: { bakery: BakeryCard; rating?: number }) {
         </span>
         <span className="block truncate text-[13px] text-muted">{meta}</span>
       </span>
-      {rating !== undefined && (
-        <span className="flex shrink-0 items-center gap-1 text-sm font-bold" data-testid="card-rating">
-          <span aria-hidden className="text-caramel">
-            ★
-          </span>
+      {rating !== undefined ? (
+        <span className="shrink-0 text-sm font-bold" data-testid="card-rating">
+          <span aria-hidden>★ </span>
           <span className="sr-only">Үнэлгээ </span>
           {rating.toFixed(1)}
         </span>
+      ) : (
+        <span className="shrink-0 text-sm font-bold">Шинэ</span>
       )}
     </Link>
   );

@@ -42,7 +42,7 @@ export function AddToOrder({ slug, productId, name, price, max }: Props) {
         </div>
       </div>
       <div className="fixed inset-x-0 bottom-nav z-30 mb-3">
-        <div className="mx-auto max-w-md px-4">
+        <div className="mx-auto max-w-md px-6">
           <button type="submit" className={buttonClass("primary", "h-[60px] w-full text-[17px]")}>
             Сагсанд нэмэх · {formatMnt(price * qty)}
           </button>
