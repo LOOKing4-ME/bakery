@@ -21,7 +21,7 @@ Source spec: [SPEC-cake-builder.md](../SPEC-cake-builder.md) · Module map: [CAP
 ## Task List
 Дэлгэрэнгүй: [todo.md](todo.md)
 - [x] C1: Каталог, `CakeChoice` + `customCakes` migration, үнийн цэвэр функц — M
-- [ ] C2: Тогоочийн «Торт, сонголт, үнэ» (checkbox, үнэ, доод жин, өөрийн амт, бэлэн эсэх) — M
+- [x] C2: Тогоочийн «Торт, сонголт, үнэ» (checkbox, үнэ, доод жин, өөрийн амт, бэлэн эсэх) — M
 - [ ] C3: Бэйкери нээх: «Захиалгат торт хийдэг үү?»; самбараас солих; шүүлтүүр, шошго `customCakes` + бэлэн — S
 
 ### Checkpoint 1 — тогооч сонголтоо тохируулж чадна

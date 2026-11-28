@@ -76,6 +76,7 @@ test("every page outside the admin has names, labels, one heading and targets a 
         "/dashboard/bakery/profile",
         "/dashboard/storefront",
         "/dashboard/storefront/pricing",
+        "/dashboard/storefront/cake",
         "/dashboard/storefront/products",
         "/dashboard/storefront/portfolio",
         "/dashboard/storefront/fulfillment",

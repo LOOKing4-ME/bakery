@@ -172,7 +172,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           {[
             { href: "/dashboard/storefront/products", label: "Бүтээгдэхүүн" },
             {
-              href: "/dashboard/storefront/pricing",
+              href: "/dashboard/storefront/cake",
               label: "Торт, сонголт, үнэ",
             },
             {
