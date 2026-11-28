@@ -3,7 +3,7 @@ import { expect, newClient, test } from "./fixtures";
 import { approveBakery, completeProfile, openBakery, registerUser } from "./helpers";
 import type { Page } from "@playwright/test";
 
-// Site design, Success Criteria 4: what a screen reader and a thumb need, on every page outside the admin.
+// Site design, Success Criteria 4 (and SPEC-design-v2.md, both modes): what a screen reader and a thumb need, on every page outside the admin.
 async function problems(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const out: string[] = [];
@@ -59,9 +59,12 @@ test("every page outside the admin has names, labels, one heading and targets a 
   const guest = await visitor.newPage();
   await guest.setViewportSize({ width: 375, height: 812 });
 
+  await guest.goto(`/b/${slug}`);
+  const product = (await guest.getByTestId("product-card").first().getByRole("link").getAttribute("href"))!;
+
   const pages: [Page, string[]][] = [
-    [guest, ["/", "/login", "/register", "/forgot", `/b/${slug}`, "/no-such-page"]],
-    [tab, ["/orders", "/orders?tab=done", `/orders/${open}`, `/orders/${given}`, "/notifications", "/profile", `/b/${slug}/order`, `/b/${slug}/order/products`, "/dashboard/bakery/new"]],
+    [guest, ["/", "/login", "/register", "/forgot", `/b/${slug}`, product, "/no-such-page"]],
+    [tab, ["/chats", "/orders", "/orders?tab=done", `/orders/${open}`, `/orders/${given}`, "/notifications", "/profile", `/b/${slug}/order`, `/b/${slug}/order/products`, "/dashboard/bakery/new"]],
     [
       page,
       [
@@ -85,13 +88,18 @@ test("every page outside the admin has names, labels, one heading and targets a 
   const planted = (await problems(guest)).join(" | ");
   for (const what of ["2 h1", "image without alt", "no name", "small 20x20", "no label", "duplicate id q"]) expect(planted).toContain(what);
 
+  // SPEC-design-v2.md: the same in both modes (dark taken from the device here; the colours are checked in tokens.test.ts).
   const found: Record<string, string[]> = {};
-  for (const [p, paths] of pages) {
-    for (const path of paths) {
-      await p.goto(path);
-      await expect(p.locator("h1")).toBeVisible();
-      const list = await problems(p);
-      if (list.length) found[path] = list;
+  for (const scheme of ["light", "dark"] as const) {
+    for (const [p, paths] of pages) {
+      await p.emulateMedia({ colorScheme: scheme });
+      for (const path of paths) {
+        await p.goto(path);
+        await expect(p.locator("h1")).toBeVisible();
+        expect(await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(scheme);
+        const list = await problems(p);
+        if (list.length) found[`${scheme} ${path}`] = list;
+      }
     }
   }
   expect(found).toEqual({});

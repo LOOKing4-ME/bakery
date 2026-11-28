@@ -1,7 +1,7 @@
 # Implementation Plan: design-v2
 
 Source spec: [SPEC-design-v2.md](../SPEC-design-v2.md) · Module map: [CAPABILITY-MAP.md](../CAPABILITY-MAP.md)
-Өмнөх модуль: [site-design](site-design/plan.md) (дууссан) · Статус: approved (2026-11-27)
+Өмнөх модуль: [site-design](site-design/plan.md) (дууссан) · Статус: complete (2026-11-28)
 
 ## Overview
 Эхлээд token, фонт, бараан горим, доод цэс (бүх хуудас нэг дор шинэ өнгөтэй болно). Дараа нь «Санал болгож буй»-н өгөгдөл ба
@@ -35,7 +35,7 @@ Task бүрийн дараа сайт ажиллагаатай; шинэ дэл�
 
 ### Checkpoint 2 — захиалагчийн тал бүтэн, хоёр горимд
 - [x] V9: Тогоочийн самбар ба дэд хуудсууд — M
-- [ ] V10: Хөдөлгөөн, E2E, хүртээмж (хоёр горим), Nunito/хуучин утга цэвэрлэх — M
+- [x] V10: Хөдөлгөөн, E2E, хүртээмж (хоёр горим), Nunito/хуучин утга цэвэрлэх — M
 
 ### Checkpoint 3: Complete — Success Criteria 1–5, хэрэглэгч баталсан
 

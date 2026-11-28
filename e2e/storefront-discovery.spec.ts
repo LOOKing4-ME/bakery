@@ -65,6 +65,7 @@ test("visitors find an approved bakery by district and event (spec: Хан-Уу�
   await expect(tab).toHaveURL(/delivery=1/);
   await expect(card).toHaveCount(0);
   await chosen.getByRole("link", { name: "Хүргэлттэй шүүлтүүрийг арилгах" }).click();
+  await expect(tab).not.toHaveURL(/delivery=1/); // the next links are only right on the new page
   await search.click();
   await filters.getByRole("link", { name: "Захиалгат торт хийдэг" }).click();
   await expect(tab).toHaveURL(/custom=1/);

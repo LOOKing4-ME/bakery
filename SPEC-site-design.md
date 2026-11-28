@@ -1,6 +1,7 @@
 # Spec Delta: site-design — сайтын шинэ харагдац
 
 Статус: implemented (2026-11-24) · Module id: `site-design` (шинэ) · Хамаарал: бүх дууссан модуль
+Харагдацыг (өнгө, фонт, нүүр, бэйкерийн хуудас, доод цэс) 2026-11-28-нд [SPEC-design-v2.md](SPEC-design-v2.md) орлосон; дүрэм, хөдөлгөөн хэвээр.
 Mockup: https://claude.ai/artifact/GNP19EmeXP3aMvcvkExsCh (17 дэлгэц; харагдацыг хэрэглэгч баталсан)
 
 ## Objective

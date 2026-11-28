@@ -51,7 +51,9 @@ export function CardPhotos({ urls, compact = false }: { urls: string[]; compact?
     startX.current = null;
     setHeld(false);
     if (urls.length < 2 || Math.abs(dx) < SWIPE_PX) return;
+    // Only the click that ends this swipe is swallowed (same task); a later tap opens the bakery as usual.
     swiped.current = true;
+    setTimeout(() => (swiped.current = false), 0);
     setCurrent((i) => (i + (dx < 0 ? 1 : urls.length - 1)) % urls.length);
   };
 

@@ -68,7 +68,9 @@ export function FeaturedCarousel({ cards }: { cards: FeaturedCard[] }) {
     if (steps === 0 && Math.abs(dx) > 40) steps = dx < 0 ? 1 : -1;
     go(at + Math.max(-2, Math.min(2, steps)));
     setDx(0);
+    // Only the click that ends this very drag is swallowed (it comes in the same task); a later tap is a tap.
     justDragged.current = true;
+    setTimeout(() => (justDragged.current = false), 0);
   };
   const keys = (e: KeyboardEvent) => {
     if (e.key === "ArrowRight") go(at + 1);
@@ -78,7 +80,9 @@ export function FeaturedCarousel({ cards }: { cards: FeaturedCard[] }) {
   };
 
   return (
-    <div onKeyDown={keys}>
+    // The side cards reach past the screen's edges: clipped sideways, so the page never scrolls sideways.
+    <div onKeyDown={keys} className="-mx-4 overflow-x-clip px-4">
+
       <div
         className="relative h-[344px] touch-pan-y select-none [perspective:1000px]"
         data-testid="featured-carousel"
@@ -87,6 +91,8 @@ export function FeaturedCarousel({ cards }: { cards: FeaturedCard[] }) {
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
+        // A link or photo dragged by the browser would cancel the pointer and stop the turn.
+        onDragStart={(e) => e.preventDefault()}
         // A drag must not open the card it ends on.
         onClickCapture={(e) => {
           if (justDragged.current) {
@@ -114,7 +120,7 @@ export function FeaturedCarousel({ cards }: { cards: FeaturedCard[] }) {
                 }}
               >
                 {middle ? (
-                  <Link href={`/b/${c.slug}`} className="block size-full" data-testid="featured-card" aria-label={`${c.name} нээх`}>
+                  <Link href={`/b/${c.slug}`} draggable={false} className="block size-full" data-testid="featured-card" aria-label={`${c.name} нээх`}>
                     <Card card={c} />
                   </Link>
                 ) : (

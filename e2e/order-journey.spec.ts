@@ -47,7 +47,9 @@ test("custom-order journey: from the calculator to awaiting deposit, and a produ
   await expect(page).toHaveURL(new RegExp(`/dashboard/orders/${code}$`));
   await expect(page.getByTestId("reference-images").getByRole("img")).toHaveJSProperty("complete", true);
 
-  // 3. Chat both ways, with unread counts.
+  // 3. Chat both ways, with unread counts. The тогооч leaves the order first: an open order page refreshes its chat
+  // every few seconds and so reads the message.
+  await page.goto("/dashboard/orders");
   await tab.getByTestId("chat-form").getByLabel("Мессеж").fill("Хоёр давхар болгож болох уу?");
   await tab.getByTestId("chat-form").getByRole("button", { name: "Илгээх" }).click();
   await expect(tab.getByTestId("chat-message")).toHaveCount(1);

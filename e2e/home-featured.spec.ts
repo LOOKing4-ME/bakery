@@ -1,6 +1,9 @@
 import { seedOpenBakery, sql } from "./db";
 import { expect, test } from "./fixtures";
 
+// The picks are one shared table: never leave them for the next test, even when this one fails.
+test.afterEach(() => sql(`DELETE FROM "FeaturedBakery";`));
+
 // SPEC-design-v2.md: the home page's "Санал болгож буй" shows the admin's picks in their order, as a turning carousel;
 // gone when nothing is picked, while searching or filtering, and flat with less motion.
 test("the home carousel shows the admin's picks in order and turns by dot, key and finger", async ({ page }, info) => {
@@ -29,6 +32,8 @@ test("the home carousel shows the admin's picks in order and turns by dot, key a
   const middle = () => carousel.getByRole("link");
   await expect(middle()).toHaveAccessibleName(`${names[2]} нээх`);
   await page.screenshot({ path: info.outputPath("home-carousel.png") });
+  // The side cards reach past the edges without making the page scroll sideways.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 
   // Dots.
   await page.getByRole("button", { name: `2-р санал: ${names[1]}` }).click();
@@ -41,11 +46,15 @@ test("the home carousel shows the admin's picks in order and turns by dot, key a
   await page.keyboard.press("ArrowRight");
   await expect(carousel).toHaveAttribute("data-current", "0");
 
-  // A drag to the left brings the next card; it does not open anything.
+  // A drag to the left brings the next card; it does not open anything. From the top of the page, so the fixed
+  // header is not over the carousel.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.getByTestId("home-header")).toHaveAttribute("data-hidden", "false");
   const box = (await carousel.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2 + 60, box.y + 150);
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width / 2 + 60, y);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2 - 120, box.y + 150, { steps: 6 });
+  await page.mouse.move(box.x + box.width / 2 - 120, y, { steps: 6 });
   await page.mouse.up();
   await expect(carousel).toHaveAttribute("data-current", "1");
   await expect(page).toHaveURL(/\/$/);
@@ -64,5 +73,4 @@ test("the home carousel shows the admin's picks in order and turns by dot, key a
   await expect(page.getByTestId("featured-carousel")).toHaveCount(0);
   await expect(page.getByTestId("featured-row").getByRole("link")).toHaveCount(3);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-  sql(`DELETE FROM "FeaturedBakery";`);
 });
