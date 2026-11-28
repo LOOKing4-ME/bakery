@@ -196,10 +196,11 @@ export function HomeHeader({ bell, q, keep, shortcuts, chosen }: Props) {
           {/* As on the canvas: quick filters until something is typed, then matching bakeries. */}
           <p className="text-xs font-bold uppercase tracking-wider text-muted">{typing ? "Санал болгох" : "Түргэн хайлт"}</p>
           <nav aria-label={typing ? "Санал болгох бэйкери" : "Шүүлтүүр"}>
+            {/* Shortcuts stay on this page (keep the place); a bakery is a new page and opens at its top. */}
             <ul className="flex flex-col">
               {(typing ? found.map((s) => ({ label: s.name, hint: s.district ?? "", href: `/b/${s.slug}` })) : shortcuts).map((s) => (
                 <li key={`${s.label} ${s.href}`}>
-                  <Link href={s.href} scroll={false} className="flex h-11 items-center gap-3 text-[15px] font-semibold text-ink">
+                  <Link href={s.href} scroll={typing ? undefined : false} className="flex h-11 items-center gap-3 text-[15px] font-semibold text-ink">
                     <svg
                       aria-hidden
                       viewBox="0 0 24 24"

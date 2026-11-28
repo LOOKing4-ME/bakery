@@ -54,12 +54,17 @@ test("visitors find an approved bakery by district and event (spec: Хан-Уу�
   await expect(card).toHaveCount(1);
   await expect(chosen.getByRole("link", { name: "Налайх шүүлтүүрийг арилгах" })).toBeVisible();
 
-  // Search by name, as you type: the bakery is suggested and opens.
+  // Search by name, as you type: the bakery is suggested and opens at its top, even from far down the list.
   await tab.goto("/?event=wedding");
+  await tab.evaluate(() => (document.body.style.minHeight = "3000px"));
+  await tab.mouse.wheel(0, 900);
+  await tab.mouse.wheel(0, -100); // a little back up brings the search
+  await expect(tab.getByTestId("home-header")).toHaveAttribute("data-hidden", "false");
   await search.fill(name.toLowerCase());
   await expect(tab.getByTestId("search-panel")).toContainText("Санал болгох");
   await tab.getByTestId("search-panel").getByRole("link", { name: new RegExp(name) }).click();
   await expect(tab).toHaveURL(`/b/${slug}`);
+  await expect.poll(() => tab.evaluate(() => window.scrollY)).toBe(0);
   await tab.goBack();
 
   // This bakery does not deliver; custom cakes it does (it has cake sizes).
