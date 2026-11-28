@@ -117,6 +117,7 @@ model Bakery {
   ledgerEntries   LedgerEntry[]
   reviews         Review[]
   featured        FeaturedBakery?
+  cakeChoices     CakeChoice[]
 }
 
 enum LegalType {
@@ -179,6 +180,7 @@ model StorefrontProfile {
   minLeadDays       Int         @default(1)
   depositPercent    Int         @default(50) // 50–100, share of the total paid up front
   pickupEnabled     Boolean     @default(true)
+  customCakes       Boolean     @default(true) // cake-builder: takes custom-cake orders (asked when opening)
   deliveryEnabled   Boolean     @default(false)
   deliveryWanted    Boolean     @default(false) // said "delivers" when opening; offered to customers only once deliveryEnabled
   deliveryFee       Int         @default(0) // ₮
@@ -286,6 +288,36 @@ enum AdminActionType {
   feature_move // detail: the new position, 1-based
   record_manual_refund
   view_order_chat // an admin opened a disputed order's chat
+}
+
+enum CakeChoiceKind {
+  shape
+  size
+  tier
+  flavor
+  color
+  decoration
+  writing
+}
+
+/// cake-builder: what a тогооч makes, picked from the app's catalog (src/modules/cake-builder/catalog.ts), with prices.
+/// A size's price is the cake's base price; the others are added to it. A tier needs at least minGrams of cake.
+/// A тогооч's own flavour has key "own:<id>" with its name and sponge colour. Unticking sets active = false (kept for history).
+model CakeChoice {
+  id        String         @id @default(cuid())
+  bakeryId  String
+  bakery    Bakery         @relation(fields: [bakeryId], references: [id], onDelete: Cascade)
+  kind      CakeChoiceKind
+  key       String
+  name      String? // own flavours only
+  hex       String? // own flavours only: the sponge colour
+  price     Int            @default(0) // ₮
+  minGrams  Int? // tiers only
+  active    Boolean        @default(true)
+  position  Int            @default(0)
+  updatedAt DateTime       @updatedAt
+
+  @@unique([bakeryId, kind, key])
 }
 
 /// design-v2: the bakeries an admin picked for the home page's "Санал болгож буй" carousel, in order (0-based,

@@ -21,6 +21,7 @@ const DEFAULTS: StorefrontSettings = {
   pickupEnabled: true,
   deliveryEnabled: false,
   deliveryWanted: false,
+  customCakes: true,
   deliveryFee: 0,
   deliveryDistricts: [],
 };
