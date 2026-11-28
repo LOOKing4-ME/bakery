@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "@/components/ui/empty-state";
-import { buttonClass, cardClass } from "@/components/ui/styles";
+import { buttonClass } from "@/components/ui/styles";
 import { type BakerOrderRow, type CustomerOrderRow, type InboxTab, activeFirst, isDone, listBakeryOrders, listCustomerOrders } from "@/modules/custom-order";
 import { requireUser } from "@/modules/identity";
 
@@ -19,8 +19,8 @@ export default async function Chats() {
       : [];
 
   return (
-    <main className="mx-auto max-w-md px-4 pt-3">
-      <h1 className="pt-2 text-[28px] font-extrabold leading-tight">Чат</h1>
+    <main className="mx-auto flex max-w-md flex-col gap-7 px-6 pt-10">
+      <h1 className="text-[30px] font-extrabold leading-tight tracking-tight">Чат</h1>
 
       {mine.length === 0 && bakery.length === 0 ? (
         <div className="mt-5">
@@ -45,18 +45,18 @@ type Row = { code: string; who: string; unread: number; href: string };
 
 function Section({ title, rows }: { title: string | null; rows: Row[] }) {
   return (
-    <section className="mt-5" aria-label={title ?? "Захиалгын чат"}>
+    <section aria-label={title ?? "Захиалгын чат"}>
       {title && <h2 className="mb-2 text-[13px] font-bold uppercase tracking-wider text-muted">{title}</h2>}
-      <ul className="space-y-2.5" data-testid="chat-list">
+      <ul data-testid="chat-list">
         {rows.map((r) => (
-          <li key={r.code}>
-            <Link href={r.href} className={`press flex items-center gap-3.5 p-4 ${cardClass}`} data-testid="chat-row">
-              <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-full bg-tint text-lg font-extrabold text-brand">
+          <li key={r.code} className="border-b border-line last:border-b-0">
+            <Link href={r.href} className="press flex items-center gap-4 py-[18px]" data-testid="chat-row">
+              <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-surface text-lg font-extrabold">
                 {r.who.slice(0, 1)}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-base font-bold [overflow-wrap:anywhere]">{r.who}</span>
-                <span className="block text-sm text-muted">Захиалга {r.code}</span>
+                <span className={`block text-base [overflow-wrap:anywhere] ${r.unread > 0 ? "font-extrabold" : "font-bold"}`}>{r.who}</span>
+                <span className="block text-[13px] text-muted">Захиалга {r.code}</span>
               </span>
               {r.unread > 0 && (
                 <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-brand px-1.5 text-xs font-bold text-on-brand" aria-label={`${r.unread} уншаагүй`}>

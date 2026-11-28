@@ -155,7 +155,10 @@ export function HomeHeader({ bell, q, keep, quick, events, chosen }: Props) {
               className="h-full min-w-0 flex-1 rounded-full bg-transparent pr-4 text-base outline-none"
             />
           </form>
-          {bell}
+          {/* A tap must not move the focus here: that would open the search panel on the way to the notifications. */}
+          <span className="contents" onMouseDown={(e) => e.preventDefault()}>
+            {bell}
+          </span>
         </div>
 
         {chosen.length > 0 && (
@@ -178,7 +181,7 @@ export function HomeHeader({ bell, q, keep, quick, events, chosen }: Props) {
           </ul>
         )}
 
-        {/* Opens while the search (or anything in here) has the focus; links keep it open until they are followed. */}
+        {/* Opens while the search box (or a link in it) has the focus. The bell does not take the focus on a tap, so it never opens it. */}
         <div
           className={`mt-2.5 rounded-[1.375rem] bg-surface p-4 shadow-card ${open ? "block" : "hidden group-focus-within:block"}`}
           data-testid="search-panel"

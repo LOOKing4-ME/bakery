@@ -85,7 +85,7 @@ export function PaymentFlow({ code, due, invoice, paid }: Props) {
   return (
     <>
       <ActionBar data-testid="main-action">
-        <Button onClick={start} aria-haspopup="dialog" className="w-full text-[17px]">
+        <Button onClick={start} aria-haspopup="dialog" className="h-[60px] w-full text-[17px]">
           {what} төлөх · {formatMnt(due.amount)}
         </Button>
       </ActionBar>

@@ -48,7 +48,7 @@ export const activeFirst = <T extends { status: OrderStatus }>(orders: T[]): T[]
 /** Status badge classes: strong when it is this reader's turn, quiet when it is over. */
 export function statusTone(status: OrderStatus, audience: "customer" | "baker"): string {
   const theirTurn = audience === "customer" ? customerAction(status, true) !== null : status === "requested";
-  if (theirTurn) return "bg-brand text-white";
+  if (theirTurn) return "bg-brand text-on-brand";
   if (status === "handed_over" || status === "ready") return "bg-success-soft text-success";
   return isDone(status) ? "bg-field text-muted" : "bg-tint text-brand";
 }
