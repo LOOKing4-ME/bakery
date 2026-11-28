@@ -12,7 +12,8 @@ export function sql(query: string): void {
 /**
  * Gives a bakery the spec's example price list: sizes 1 кг (45,000) and 2 кг (80,000); a
  * single-choice "Амт" group (Ваниль +0, Шоколад +5,000); a multi-choice "Чимэглэл" group
- * (Цэцэг +15,000, Бичиг +3,000); minimum lead time 3 days.
+ * (Цэцэг +15,000, Бичиг +3,000); minimum lead time 3 days. Also ticks the cake-builder essentials
+ * (round; 1 кг 45,000, 2 кг 80,000; 1 tier, 2 tiers +15,000 from 2 кг; Ваниль, Шоколад +5,000; white; flower +15,000).
  */
 export function seedExamplePricing(slug: string): void {
   const id = () => `e2e${randomUUID().replace(/-/g, "")}`;
@@ -33,6 +34,16 @@ export function seedExamplePricing(slug: string): void {
     INSERT INTO "StorefrontProfile" ("bakeryId","minLeadDays","eventTypes","deliveryDistricts","updatedAt")
       VALUES (${bakery}, 3, '{}', '{}', now())
       ON CONFLICT ("bakeryId") DO UPDATE SET "minLeadDays" = 3;
+    INSERT INTO "CakeChoice" ("id","bakeryId","kind","key","price","minGrams","position","updatedAt") VALUES
+      ('${id()}', ${bakery}, 'shape', 'round', 0, NULL, 0, now()),
+      ('${id()}', ${bakery}, 'size', '1kg', 45000, NULL, 0, now()),
+      ('${id()}', ${bakery}, 'size', '2kg', 80000, NULL, 1, now()),
+      ('${id()}', ${bakery}, 'tier', '1', 0, NULL, 0, now()),
+      ('${id()}', ${bakery}, 'tier', '2', 15000, 2000, 1, now()),
+      ('${id()}', ${bakery}, 'flavor', 'vanilla', 0, NULL, 0, now()),
+      ('${id()}', ${bakery}, 'flavor', 'chocolate', 5000, NULL, 1, now()),
+      ('${id()}', ${bakery}, 'color', 'white', 0, NULL, 0, now()),
+      ('${id()}', ${bakery}, 'decoration', 'flower', 15000, NULL, 0, now());
   `);
 }
 

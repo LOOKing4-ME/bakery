@@ -10,6 +10,10 @@ const DELIVERS = [
   { value: "yes", label: "Тийм", hint: "Хүргэж өгнө" },
   { value: "no", label: "Үгүй", hint: "Зөвхөн ирж авна" },
 ] as const;
+const CAKES = [
+  { value: "yes", label: "Хийнэ", hint: "Захиалагч өөрийн тортоо бүтээж захиална" },
+  { value: "no", label: "Хийхгүй", hint: "Зөвхөн бэлэн бүтээгдэхүүн" },
+] as const;
 
 const label = "text-sm font-bold";
 
@@ -22,6 +26,7 @@ export function OpenBakeryForm({ defaultPhone, back }: { defaultPhone: string; b
   const [name, setName] = useState(state.values?.name ?? "");
   const [slug, setSlug] = useState(state.values?.slug ?? "");
   const [delivers, setDelivers] = useState(state.values?.delivers ?? "");
+  const [cakes, setCakes] = useState(state.values?.customCakes ?? "");
   // Keep suggesting an address from the name until the owner types one themselves.
   const [slugEdited, setSlugEdited] = useState(Boolean(state.values?.slug));
   const [wizard, setWizard] = useState(false);
@@ -139,31 +144,44 @@ export function OpenBakeryForm({ defaultPhone, back }: { defaultPhone: string; b
             <h2 className="text-[28px] font-extrabold leading-tight tracking-tight">Юу хийдэг вэ?</h2>
           </div>
         )}
-        <fieldset className="flex flex-col gap-3">
-          <legend className="mb-3 text-[15px] font-bold">Хүргэлттэй юу?</legend>
-          {DELIVERS.map((o) => (
-            <label
-              key={o.value}
-              className="relative flex min-h-[72px] cursor-pointer flex-col justify-center gap-0.5 rounded-[1.25rem] border-[1.5px] border-line bg-surface px-[18px] py-3 has-checked:border-2 has-checked:border-ink has-focus-visible:outline-2 has-focus-visible:outline-brand"
-            >
-              <input
-                type="radio"
-                name="delivers"
-                value={o.value}
-                required
-                checked={delivers === o.value}
-                onChange={() => setDelivers(o.value)}
-                className="absolute inset-0 size-full cursor-pointer opacity-0"
-              />
-              <span className="text-base font-bold">{o.label}</span>
-              <span className="text-sm text-muted">{o.hint}</span>
-            </label>
-          ))}
-          <p className="text-sm text-muted">Хүргэлтийн үнэ, дүүргээ дараа нь тохируулна.</p>
-        </fieldset>
+        <Choice legend="Захиалгат торт хийдэг үү?" name="customCakes" options={CAKES} value={cakes} onChange={setCakes}>
+          Хэлбэр, амт, үнээ дараа нь «Торт, сонголт, үнэ»-д тэмдэглэнэ.
+        </Choice>
+        <Choice legend="Хүргэлттэй юу?" name="delivers" options={DELIVERS} value={delivers} onChange={setDelivers}>
+          Хүргэлтийн үнэ, дүүргээ дараа нь тохируулна.
+        </Choice>
         {wizard && step === 2 && <FormError message={state.error} />}
         <SubmitButton pending={pending}>{pending ? "Нээж байна…" : "Бэйкери нээх"}</SubmitButton>
       </div>
     </form>
+  );
+}
+
+type Option = { value: string; label: string; hint: string };
+
+function Choice(props: { legend: string; name: string; options: readonly Option[]; value: string; onChange: (v: string) => void; children: React.ReactNode }) {
+  return (
+    <fieldset className="flex flex-col gap-3">
+      <legend className="mb-3 text-[15px] font-bold">{props.legend}</legend>
+      {props.options.map((o) => (
+        <label
+          key={o.value}
+          className="relative flex min-h-[72px] cursor-pointer flex-col justify-center gap-0.5 rounded-[1.25rem] border-[1.5px] border-line bg-surface px-[18px] py-3 has-checked:border-2 has-checked:border-ink has-focus-visible:outline-2 has-focus-visible:outline-brand"
+        >
+          <input
+            type="radio"
+            name={props.name}
+            value={o.value}
+            required
+            checked={props.value === o.value}
+            onChange={() => props.onChange(o.value)}
+            className="absolute inset-0 size-full cursor-pointer opacity-0"
+          />
+          <span className="text-base font-bold">{o.label}</span>
+          <span className="text-sm text-muted">{o.hint}</span>
+        </label>
+      ))}
+      <p className="text-sm text-muted">{props.children}</p>
+    </fieldset>
   );
 }

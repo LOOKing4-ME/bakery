@@ -58,6 +58,7 @@ export async function openBakery(page: Page, name = "Сайхан Бялуу") {
   await page.getByLabel("Хаяг", { exact: true }).fill(slug);
   await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
   await page.getByRole("radio", { name: /Үгүй/ }).check();
+  await page.getByRole("radio", { name: /^Хийнэ/ }).check();
   await page.getByRole("button", { name: "Бэйкери нээх" }).click();
   await expect(page.getByTestId("bakery-status")).toHaveText("Ноорог");
   return slug;

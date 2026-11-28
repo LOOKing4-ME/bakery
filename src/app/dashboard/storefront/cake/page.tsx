@@ -3,7 +3,7 @@ import { CATALOG, KIND_LABEL, type Kind, OWN_PREFIX, SIZES, labelOf, listChoices
 import { getOwnedBakery, requireRole } from "@/modules/identity";
 import { getStorefrontProfile } from "@/modules/storefront";
 import { type FormRow, KindForm } from "./kind-form";
-import { LeadDaysForm, OwnFlavorForm } from "./small-forms";
+import { CustomCakesForm, LeadDaysForm, OwnFlavorForm } from "./small-forms";
 
 export const metadata = { title: "Торт, сонголт, үнэ" };
 
@@ -56,7 +56,13 @@ export default async function CakeSetupPage({ searchParams }: Props) {
         <p className="text-sm text-muted">Тэмдэглэсэн нь л захиалагчид харагдана.{kind === "size" && " Хэмжээ бүрт суурь үнэ заавал."}</p>
       </div>
 
-      {missing.length > 0 ? (
+      <CustomCakesForm on={profile.customCakes} />
+
+      {!profile.customCakes ? (
+        <p className="rounded-2xl bg-warn-soft px-4 py-3 text-sm text-warn" data-testid="cake-missing">
+          «Өөрийн торт бүтээх» захиалагчид харагдахгүй: захиалгат торт түр зогссон.
+        </p>
+      ) : missing.length > 0 ? (
         <p className="rounded-2xl bg-warn-soft px-4 py-3 text-sm text-warn" data-testid="cake-missing">
           «Өөрийн торт бүтээх» захиалагчид хараахан гарахгүй. Дутуу: {missing.map((k) => KIND_LABEL[k]).join(", ")}.
         </p>

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/modules/identity";
 import { CATALOG, type Kind } from "./catalog";
-import { type SetupError, addOwnFlavor, saveKind, setLeadDays } from "./setup";
+import { type SetupError, addOwnFlavor, saveKind, setCustomCakes, setLeadDays } from "./setup";
 
 export type CakeSetupState = { error?: string; saved?: boolean; at?: number };
 
@@ -54,4 +54,11 @@ export async function setLeadDaysAction(_prev: CakeSetupState, form: FormData): 
   const id = await bakeryId();
   const r = await setLeadDays(id, text(form, "days"));
   return r.ok ? done() : { error: "0–60 хоног оруулна уу." };
+}
+
+export async function setCustomCakesAction(_prev: CakeSetupState, form: FormData): Promise<CakeSetupState> {
+  const id = await bakeryId();
+  await setCustomCakes(id, text(form, "on") === "yes");
+  revalidatePath("/dashboard");
+  return done();
 }

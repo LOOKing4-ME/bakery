@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { buttonClass, inputClass } from "@/components/ui/styles";
-import { type CakeSetupState, addOwnFlavorAction, setLeadDaysAction } from "@/modules/cake-builder/actions";
+import { type CakeSetupState, addOwnFlavorAction, setCustomCakesAction, setLeadDaysAction } from "@/modules/cake-builder/actions";
 import { FLAVORS } from "@/modules/cake-builder/catalog";
 
 function Feedback({ state }: { state: CakeSetupState }) {
@@ -40,6 +40,23 @@ export function OwnFlavorForm() {
         </button>
       </form>
     </details>
+  );
+}
+
+/** "Захиалгат торт хийдэг үү?" asked when the bakery opened, changeable here. */
+export function CustomCakesForm({ on }: { on: boolean }) {
+  const [state, action, pending] = useActionState<CakeSetupState, FormData>(setCustomCakesAction, {});
+  return (
+    <form action={action} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface p-4" aria-label="Захиалгат торт">
+      <input type="hidden" name="on" value={on ? "no" : "yes"} />
+      <div>
+        <p className="text-[15px] font-bold">Захиалгат торт {on ? "хийнэ" : "хийхгүй"}</p>
+        <Feedback state={state} />
+      </div>
+      <button type="submit" disabled={pending} className={buttonClass("soft", "min-h-11")}>
+        {on ? "Түр зогсоох" : "Нээх"}
+      </button>
+    </form>
   );
 }
 

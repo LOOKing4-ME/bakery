@@ -1,5 +1,6 @@
 import type { District, EventType, Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { missingFor } from "@/modules/cake-builder/setup";
 import { DISTRICTS, EVENT_TYPES } from "./labels";
 import { PUBLIC_BAKERY_SELECT } from "./public";
 
@@ -15,12 +16,12 @@ export type BakeryCard = {
   district: District | null;
   logoKey: string | null;
   delivers: boolean;
-  /** Takes custom-cake orders (today: has a cake size; cake-builder refines it). */
+  /** «Өөрийн торт бүтээх» is open here: takes custom cakes and has the essentials ticked (cake-builder). */
   custom: boolean;
   images: string[];
 };
 
-/** custom: bakeries that take custom-cake orders (today: with at least one cake size; cake-builder will refine it). */
+/** custom: bakeries where a customer can build their own cake. */
 export type DiscoveryFilter = { q?: string; districts?: District[]; eventTypes?: EventType[]; delivery?: boolean; custom?: boolean; page?: number };
 
 type Param = string | string[] | undefined;
@@ -83,19 +84,30 @@ function whereFor({ q, districts = [], eventTypes = [], delivery, custom }: Disc
           ],
         }
       : {}),
-    ...(custom ? { cakeSizes: { some: {} } } : {}),
+    ...(custom ? { AND: CAKE_READY } : {}),
     ...(profile.length ? { storefront: { AND: profile } } : {}),
   };
 }
+
+// The essentials missingFor asks for (cake-builder/setup.ts).
+// shortcut: does not check that a ticked tier fits the biggest size, so such a bakery is listed while its card says no; check in SQL if it shows up.
+const CAKE_READY: Prisma.BakeryWhereInput[] = [
+  { OR: [{ storefront: null }, { storefront: { customCakes: true } }] },
+  { cakeChoices: { some: { active: true, kind: "shape" } } },
+  { cakeChoices: { some: { active: true, kind: "size", price: { gt: 0 } } } },
+  { cakeChoices: { some: { active: true, kind: "tier" } } },
+  { cakeChoices: { some: { active: true, kind: "flavor" } } },
+  { cakeChoices: { some: { active: true, kind: "color" } } },
+];
 
 /** What a card needs from a bakery row; see toCards. */
 export const CARD_SELECT = {
   id: PUBLIC_BAKERY_SELECT.id,
   slug: PUBLIC_BAKERY_SELECT.slug,
   name: PUBLIC_BAKERY_SELECT.name,
-  storefront: { select: { district: true, logoKey: true, deliveryEnabled: true } },
+  storefront: { select: { district: true, logoKey: true, deliveryEnabled: true, customCakes: true } },
   hiddenImages: { select: { imageKey: true } },
-  _count: { select: { cakeSizes: true } },
+  cakeChoices: { where: { active: true }, select: { kind: true, key: true, name: true, hex: true, price: true, minGrams: true, active: true } },
 } satisfies Prisma.BakerySelect;
 
 type CardRow = Prisma.BakeryGetPayload<{ select: typeof CARD_SELECT }>;
@@ -118,7 +130,7 @@ export async function toCards(rows: CardRow[]): Promise<BakeryCard[]> {
       district: b.storefront?.district ?? null,
       logoKey: logo && !hidden.has(logo) ? logo : null,
       delivers: b.storefront?.deliveryEnabled ?? false,
-      custom: b._count.cakeSizes > 0,
+      custom: b.storefront?.customCakes !== false && missingFor(b.cakeChoices).length === 0,
       images: cardImages(photos),
     };
   });

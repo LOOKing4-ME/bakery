@@ -23,6 +23,7 @@ test("a customer opens a draft bakery and becomes a baker", async ({ page }, inf
   // Two steps (canvas "13 · Бэйкери нээх"): first name, address and phone, then what it does.
   await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
   await page.getByRole("radio", { name: /Тийм/ }).check();
+  await page.getByRole("radio", { name: /^Хийнэ/ }).check();
   await page.setViewportSize({ width: 375, height: 812 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await page.screenshot({ path: info.outputPath("open-bakery.png"), fullPage: true });
@@ -53,6 +54,7 @@ test("taken and reserved addresses are refused with the typed values kept", asyn
   await page.getByLabel("Хаяг", { exact: true }).fill(slug);
   await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
   await page.getByRole("radio", { name: /Үгүй/ }).check();
+  await page.getByRole("radio", { name: /^Хийхгүй/ }).check();
   await page.getByRole("button", { name: "Бэйкери нээх" }).click();
   await expect(page).toHaveURL("/dashboard");
 
@@ -65,6 +67,7 @@ test("taken and reserved addresses are refused with the typed values kept", asyn
   await tab.getByLabel("Хаяг", { exact: true }).fill(slug);
   await tab.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
   await tab.getByRole("radio", { name: /Тийм/ }).check();
+  await tab.getByRole("radio", { name: /^Хийнэ/ }).check();
   await tab.getByRole("button", { name: "Бэйкери нээх" }).click();
   await expect(tab.getByTestId("form-error")).toContainText("өөр бэйкери ашиглаж");
   await expect(tab.getByLabel("Нэр", { exact: true })).toHaveValue("Хоёр дахь");

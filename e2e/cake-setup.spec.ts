@@ -44,3 +44,15 @@ test("a тогооч ticks the cake catalog, prices it and opens «Өөрийн 
   await tab(/^Хэмжээ/, "size");
   await expect(form.getByLabel("1 кг: суурь үнэ")).toHaveValue("45,000");
 });
+
+test("a тогооч who said no to custom cakes can turn them on later", async ({ page }) => {
+  await registerUser(page);
+  await openBakery(page);
+  await page.goto("/dashboard/storefront/cake");
+  const toggle = page.getByRole("form", { name: "Захиалгат торт" });
+  await toggle.getByRole("button", { name: "Түр зогсоох" }).click();
+  await expect(toggle).toContainText("Захиалгат торт хийхгүй");
+  await expect(page.getByTestId("cake-missing")).toContainText("түр зогссон");
+  await toggle.getByRole("button", { name: "Нээх" }).click();
+  await expect(toggle).toContainText("Захиалгат торт хийнэ");
+});

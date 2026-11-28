@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { resetDatabase } from "../../../test/db";
 import { createUser } from "../../../test/factories";
+import { saveKind } from "../cake-builder/setup";
 import { openBakery } from "../identity/bakery";
 import { CARD_IMAGES, PAGE_SIZE, discoveryHref, listBakeries, parseDiscovery } from "./discovery";
 
@@ -31,10 +32,18 @@ async function bakery(
       deliveryDistricts: opts.delivers ?? [],
     },
   });
-  for (const [i, p] of (opts.prices ?? []).entries()) {
-    await db.cakeSize.create({ data: { bakeryId: id, name: `S${i}`, basePrice: p } });
-  }
+  if (opts.prices) await cakeReady(id, opts.prices);
   return id;
+}
+
+/** Ticks what «Өөрийн торт бүтээх» needs, with these base prices for the first sizes. */
+async function cakeReady(bakeryId: string, prices = [45000]) {
+  const on = (key: string, price = 0) => ({ key, on: true, price, minGrams: null });
+  await saveKind(bakeryId, "shape", [on("round")]);
+  await saveKind(bakeryId, "size", prices.map((p, i) => on(["1kg", "2kg", "3kg"][i], p)));
+  await saveKind(bakeryId, "tier", [on("1")]);
+  await saveKind(bakeryId, "flavor", [on("vanilla")]);
+  await saveKind(bakeryId, "color", [on("white")]);
 }
 
 const slugs = async (filter: Parameters<typeof listBakeries>[0] = {}) =>
@@ -139,9 +148,16 @@ describe("listBakeries: several filters, search and card details", () => {
     expect(await slugs({ q: "Хан" })).toEqual(["in-khan", "khan-named"]);
     expect(await slugs({ q: "х" })).toEqual(["in-bayangol", "khan-named"]); // one letter matches names only
     expect(await slugs({ custom: true })).toEqual([]);
-    await db.cakeSize.create({ data: { bakeryId: khan, name: "1 кг", basePrice: 40000 } });
+    await cakeReady(khan);
     expect(await slugs({ custom: true })).toEqual(["in-khan"]);
     expect(await slugs({ custom: true, q: "баянгол" })).toEqual([]);
+    // Unticking an essential, or saying no to custom cakes, closes it again.
+    await saveKind(khan, "color", [{ key: "white", on: false, price: 0, minGrams: null }]);
+    expect(await slugs({ custom: true })).toEqual([]);
+    await saveKind(khan, "color", [{ key: "white", on: true, price: 0, minGrams: null }]);
+    await db.storefrontProfile.update({ where: { bakeryId: khan }, data: { customCakes: false } });
+    expect(await slugs({ custom: true })).toEqual([]);
+    expect((await listBakeries()).items.find((b) => b.slug === "in-khan")?.custom).toBe(false);
   });
 
   it("shows product photos: one of each product first, at most five, never hidden or unavailable ones", async () => {

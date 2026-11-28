@@ -101,3 +101,8 @@ export async function setLeadDays(bakeryId: string, input: unknown): Promise<Res
   await db.storefrontProfile.upsert({ where: { bakeryId }, create: { bakeryId, minLeadDays: parsed.data }, update: { minLeadDays: parsed.data } });
   return ok(undefined);
 }
+
+/** Whether the bakery takes custom cakes at all; off hides «Өөрийн торт бүтээх» but keeps every tick and price. */
+export async function setCustomCakes(bakeryId: string, on: boolean): Promise<void> {
+  await db.storefrontProfile.upsert({ where: { bakeryId }, create: { bakeryId, customCakes: on }, update: { customCakes: on } });
+}
