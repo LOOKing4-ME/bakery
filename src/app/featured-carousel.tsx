@@ -11,23 +11,26 @@ const DRAG_PX = 8;
 
 /**
  * "Санал болгож буй" (SPEC-design-v2.md): big cards turning like a carousel. The middle card opens its bakery; a side
- * card or a dot brings that card to the middle; a finger drags them round; arrow keys work too. Until the script runs,
- * and with less motion, it is a plain row that scrolls sideways, every card a link.
+ * card or a dot brings that card to the middle; a finger drags them round; arrow keys work too. Until the script runs it
+ * is a plain row that scrolls sideways, every card a link. With less motion the cards change places without gliding.
  */
 export function FeaturedCarousel({ cards, title, titleId }: { cards: FeaturedCard[]; title: string; titleId: string }) {
   const n = cards.length;
   const [turning, setTurning] = useState(false);
+  const [still, setStill] = useState(false);
   const [at, setAt] = useState(0);
   const [dx, setDx] = useState(0);
   const drag = useRef<{ x: number; moved: boolean } | null>(null);
   const justDragged = useRef(false);
 
   useEffect(() => {
-    const still = matchMedia("(prefers-reduced-motion: reduce)");
-    const apply = () => setTurning(!still.matches && n > 1);
+    // Always the 3D carousel once the script runs (as on the canvas); with less motion the cards change places at once.
+    setTurning(n > 1);
+    const less = matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => setStill(less.matches);
     apply();
-    still.addEventListener("change", apply);
-    return () => still.removeEventListener("change", apply);
+    less.addEventListener("change", apply);
+    return () => less.removeEventListener("change", apply);
   }, [n]);
 
   const go = (i: number) => setAt(((i % n) + n) % n);
@@ -126,7 +129,7 @@ export function FeaturedCarousel({ cards, title, titleId }: { cards: FeaturedCar
               <div
                 key={c.slug}
                 aria-hidden={ad > 1.5 ? true : undefined}
-                className={`absolute left-1/2 top-1 -ml-[126px] h-[332px] w-[252px] ${dx ? "" : "transition-[transform,opacity] duration-[550ms] ease-[cubic-bezier(.2,.8,.2,1)]"}`}
+                className={`absolute left-1/2 top-1 -ml-[126px] h-[332px] w-[252px] ${dx || still ? "" : "transition-[transform,opacity] duration-[550ms] ease-[cubic-bezier(.2,.8,.2,1)]"}`}
                 style={{
                   transform: `translateX(${(d * STEP_PX).toFixed(1)}px) translateZ(${(-ad * 140).toFixed(1)}px) rotateY(${(-d * 40).toFixed(1)}deg)`,
                   opacity: ad > 1.7 ? 0 : 1 - ad * 0.28,

@@ -67,10 +67,12 @@ test("the home carousel shows the admin's picks in order and turns by dot, key a
   await page.goto("/?delivery=1");
   await expect(page.getByTestId("featured")).toHaveCount(0);
 
-  // Less motion: a plain row, every card a link.
+  // Less motion: the same carousel, but the cards change places at once instead of gliding.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.getByTestId("featured-carousel")).toHaveCount(0);
-  await expect(page.getByTestId("featured-row").getByRole("link")).toHaveCount(3);
+  await expect(carousel).toHaveAttribute("data-current", "0");
+  await page.getByRole("button", { name: `2-р санал: ${names[1]}` }).click();
+  await expect(carousel).toHaveAttribute("data-current", "1");
+  expect(await carousel.locator("[style*=translateX]").first().evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
