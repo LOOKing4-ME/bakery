@@ -39,7 +39,7 @@ test("an admin takes a new bakery from the queue through moderation and back", a
   const adminContext = await newClient(browser);
   const admin = await adminContext.newPage();
   await login(admin, "admin@test.example", "test-only-admin-password");
-  await expect(admin.getByTestId("current-user")).toBeVisible();
+  await expect(admin).toHaveURL(/\/admin$/); // admins land on their dashboard
   await admin.goto("/admin");
   await expect(admin.getByTestId("tab-review")).toHaveAttribute("aria-current", "page");
   await admin.getByTestId("admin-row").filter({ hasText: name }).click();

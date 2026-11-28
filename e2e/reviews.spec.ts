@@ -66,7 +66,7 @@ test("the customer rates a handed-over order; the тогооч, the public page 
   const adminContext = await newClient(browser);
   const admin = await adminContext.newPage();
   await login(admin, "admin@test.example", "test-only-admin-password");
-  await expect(admin.getByTestId("current-user")).toBeVisible();
+  await expect(admin).toHaveURL(/\/admin$/); // admins land on their dashboard
   await admin.goto(`/admin/bakeries/${slug}`);
   await admin.getByTestId("admin-review").getByTestId("review-toggle").click();
   await expect(admin.getByTestId("admin-review")).toContainText("нуусан");

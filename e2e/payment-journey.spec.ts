@@ -105,7 +105,7 @@ test("the customer pays the deposit and the balance through QPay; the тогоо
   const adminContext = await newClient(browser);
   const admin = await adminContext.newPage();
   await login(admin, "admin@test.example", "test-only-admin-password");
-  await expect(admin.getByTestId("current-user")).toBeVisible();
+  await expect(admin).toHaveURL(/\/admin$/); // admins land on their dashboard
   await admin.goto("/admin");
   await admin.getByTestId("admin-payouts-link").click();
   const row = admin.getByTestId("payout-row").filter({ hasText: "Төлбөр Бялуу" });

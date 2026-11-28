@@ -10,7 +10,7 @@ test("the admin finds new bakeries in the review queue, by search and by status"
   const adminContext = await newClient(browser);
   const admin = await adminContext.newPage();
   await login(admin, "admin@test.example", "test-only-admin-password");
-  await expect(admin.getByTestId("current-user")).toBeVisible(); // signed in before moving on
+  await expect(admin).toHaveURL(/\/admin$/); // admins land on their dashboard
   await admin.goto("/admin");
 
   // Review tab is the default and lists the pending bakery.

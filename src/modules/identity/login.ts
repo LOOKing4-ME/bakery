@@ -25,7 +25,7 @@ let dummyHash: Promise<string> | undefined;
 export async function loginWithPassword(
   input: unknown,
   ip: string,
-): Promise<Result<{ userId: string }, LoginError>> {
+): Promise<Result<{ userId: string; isAdmin: boolean }, LoginError>> {
   const parsed = loginInput.safeParse(input);
   if (!parsed.success) return err("INVALID_INPUT");
 
@@ -34,12 +34,12 @@ export async function loginWithPassword(
 
   const { identifier, password } = parsed.data;
   const key = lookupKey(identifier);
-  const user = key ? await db.user.findUnique({ where: key, select: { id: true, passwordHash: true } }) : null;
+  const user = key ? await db.user.findUnique({ where: key, select: { id: true, passwordHash: true, isAdmin: true } }) : null;
 
   if (!user?.passwordHash) {
     await verifySecret(await (dummyHash ??= hashSecret("timing-equalizer")), password);
     return err("INVALID_CREDENTIALS");
   }
   if (!(await verifySecret(user.passwordHash, password))) return err("INVALID_CREDENTIALS");
-  return ok({ userId: user.id });
+  return ok({ userId: user.id, isAdmin: user.isAdmin });
 }

@@ -12,7 +12,7 @@ test("an admin adds, orders and removes the home page's recommended bakeries", a
   seedOpenBakery(second);
 
   await login(page, "admin@test.example", "test-only-admin-password");
-  await expect(page.getByTestId("current-user")).toBeVisible();
+  await expect(page).toHaveURL(/\/admin$/); // admins land on their dashboard
   await page.goto("/admin");
   await page.getByTestId("admin-featured-link").click();
   await expect(page).toHaveURL(/\/admin\/featured$/);

@@ -54,7 +54,7 @@ test("page transitions keep navigation working, also when interrupted and with l
 test("a sheet closes when its handle is pulled down, and stays when pulled a little", async ({ page }) => {
   // The home page has no sheet any more (SPEC-design-v2.md); the admin's "add a bakery" sheet is the same component.
   await login(page, "admin@test.example", "test-only-admin-password");
-  await expect(page.getByTestId("current-user")).toBeVisible();
+  await expect(page).toHaveURL(/\/admin$/); // admins land on their dashboard
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/admin/featured");
   await page.getByRole("button", { name: /Бэйкери нэмэх|Дүүрсэн/ }).click();

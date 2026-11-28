@@ -49,7 +49,7 @@ test("the customer reports a problem; an admin refunds part of it and records th
   const adminContext = await newClient(browser);
   const admin = await adminContext.newPage();
   await login(admin, "admin@test.example", "test-only-admin-password");
-  await expect(admin.getByTestId("current-user")).toBeVisible();
+  await expect(admin).toHaveURL(/\/admin$/); // admins land on their dashboard
   await admin.goto("/admin");
   await admin.getByTestId("admin-disputes-link").click();
   await admin.getByTestId("dispute-row").filter({ hasText: code }).click();

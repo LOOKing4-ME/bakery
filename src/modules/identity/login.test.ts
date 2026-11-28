@@ -10,7 +10,7 @@ describe("loginWithPassword", () => {
 
   it.each(["88112233", "8811 2233", "+97688112233", "SARAA@example.mn"])("accepts identifier %s", async (identifier) => {
     const { user, password } = await createUser({ phone: "+97688112233", email: "saraa@example.mn" });
-    expect(await loginWithPassword({ identifier, password }, ip)).toEqual({ ok: true, value: { userId: user.id } });
+    expect(await loginWithPassword({ identifier, password }, ip)).toEqual({ ok: true, value: { userId: user.id, isAdmin: false } });
   });
 
   it("gives the same error for a wrong password, an unknown account and a junk identifier", async () => {
