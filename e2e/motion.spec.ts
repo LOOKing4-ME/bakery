@@ -38,7 +38,8 @@ test("page transitions keep navigation working, also when interrupted and with l
   await tab.getByTestId("bakery-card").filter({ hasText: "Хөдөлгөөн Бялуу" }).click({ noWaitAfter: true });
   await tab.getByTestId("nav-home").click({ noWaitAfter: true });
   await expect(tab).toHaveURL(/\/$/);
-  await tab.getByRole("link", { name: "Нэвтрэх" }).click();
+  // The home page has no visible sign-in link now (SPEC-design-v2.md); a guest's Профайл leads there.
+  await tab.getByTestId("nav-profile").click();
   await expect(tab).toHaveURL(/\/login/);
   await tab.goBack();
   await expect(tab.getByTestId("result-count")).toBeVisible();
