@@ -69,3 +69,47 @@ test("a bakery that is not ready has no builder", async ({ page }) => {
   const slug = await openBakery(page);
   expect((await page.goto(`/b/${slug}/cake`))?.status()).toBe(404);
 });
+
+test("a signed-in customer sends the cake; both sides see it on the order", async ({ page, browser }, info) => {
+  await registerUser(page);
+  const slug = await openBakery(page);
+  await completeProfile(page);
+  seedExamplePricing(slug);
+  approveBakery(slug);
+
+  const customer = await (await newClient(browser)).newPage();
+  await registerUser(customer, { name: "Сараа" });
+  await customer.goto(`/b/${slug}/cake`);
+  await customer.getByRole("radio", { name: /2 кг/ }).check();
+  await customer.getByRole("button", { name: "Дараах: Давхар" }).click();
+  await customer.getByRole("radio", { name: /2 давхар/ }).check();
+  await customer.getByRole("button", { name: "Дараах: Амт" }).click();
+  await customer.getByRole("button", { name: "Дараах: Чимэглэл" }).click();
+  await customer.getByRole("checkbox", { name: /Цэцэг/ }).check();
+  await customer.getByRole("button", { name: "Дараах: Тайлбар" }).click();
+  await customer.getByLabel("Нэмэлт тайлбар").fill("Самартай");
+  await customer.getByRole("button", { name: "Дараах: Зураг" }).click();
+  await customer.getByRole("button", { name: "Дараах: Огноо, хүргэлт" }).click();
+
+  await expect(customer.getByRole("heading", { level: 1 })).toHaveText("Хэзээ, хаанаас авах вэ?");
+  await customer.getByRole("radio", { name: "14–16" }).check();
+  await customer.getByLabel("Тогоочид хэлэх зүйл").fill("Орой авна");
+  await customer.setViewportSize({ width: 375, height: 812 });
+  expect(await customer.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await customer.screenshot({ path: info.outputPath("when.png") });
+  await customer.getByRole("button", { name: "Хүсэлт илгээх" }).click();
+
+  await expect(customer).toHaveURL(/\/orders\/[A-Z0-9-]+$/);
+  const code = customer.url().split("/").pop()!;
+  const cake = customer.getByTestId("cake-snapshot");
+  await expect(cake).toContainText("2 давхар");
+  await expect(cake).toContainText("Цэцэг");
+  await expect(cake).toContainText("Самартай");
+  await expect(customer.getByTestId("estimate")).toContainText("110,000₮"); // 80,000 + 15,000 + 15,000
+  await expect(customer.getByText(/14–16/)).toBeVisible();
+  await cake.screenshot({ path: info.outputPath("order-cake.png") });
+
+  await page.goto(`/dashboard/orders/${code}`);
+  await expect(page.getByTestId("cake-snapshot")).toContainText("Цэцэг");
+  await expect(page.getByText("Орой авна")).toBeVisible();
+});

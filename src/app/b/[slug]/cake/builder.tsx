@@ -1,16 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { buttonClass, inputClass } from "@/components/ui/styles";
 import { formatMnt } from "@/lib/money";
 import { COLORS, type Kind, LIMITS, SIZES } from "@/modules/cake-builder/catalog";
 import { type CakeSelection, type ChoiceRow, gramsOf, innerOf, labelOf, quoteCake } from "@/modules/cake-builder/quote";
 import { type Draft, type StepId, defaultDraft, icingOf, optionsOf, restoreDraft, tierFits, visibleSteps, withSize } from "@/modules/cake-builder/steps";
 import { CakeView } from "./cake-view";
-import { When } from "./when";
+import { When, type WhenInfo } from "./when";
 
-type Props = { slug: string; rows: ChoiceRow[]; signedIn: boolean };
+type Props = { slug: string; rows: ChoiceRow[]; signedIn: boolean; when: WhenInfo };
 
 const quote0 = (rows: ChoiceRow[], sel: CakeSelection) => quoteCake(rows, sel).ok;
 const plus = (n: number) => (n > 0 ? `+${formatMnt(n)}` : "");
@@ -19,7 +19,7 @@ const plus = (n: number) => (n > 0 ? `+${formatMnt(n)}` : "");
  * «Өөрийн торт бүтээх» (canvas "4 · Өөрийн торт"): up to seven steps over one live cake and price. The draft stays in this
  * tab (sessionStorage) so signing in, reloading or coming back keeps it; photos are never kept. Browser back = previous step.
  */
-export function Builder({ slug, rows, signedIn }: Props) {
+export function Builder({ slug, rows, signedIn, when }: Props) {
   const steps = visibleSteps(rows);
   const storeKey = `cake:${slug}`;
   const [draft, setDraft] = useState<Draft>(() => defaultDraft(rows));
@@ -47,6 +47,12 @@ export function Builder({ slug, rows, signedIn }: Props) {
     } catch {}
   }, [draft, storeKey]);
 
+  // Sent: the next cake starts afresh.
+  const forget = useCallback(() => {
+    try {
+      sessionStorage.removeItem(storeKey);
+    } catch {}
+  }, [storeKey]);
   const go = (i: number) => {
     history.pushState(null, "", `?step=${i + 1}`);
     setAt(i);
@@ -54,7 +60,20 @@ export function Builder({ slug, rows, signedIn }: Props) {
   };
   const set = (patch: Partial<CakeSelection>) => setDraft((d) => ({ ...d, sel: { ...d.sel, ...patch } }));
   const step = steps[at] ?? steps[0];
-  if (at === steps.length && quote0(rows, sel)) return <When slug={slug} rows={rows} draft={draft} photos={photos.map((p) => p.file)} onEdit={() => go(0)} />;
+  if (at === steps.length && quote0(rows, sel))
+    return (
+      <When
+        slug={slug}
+        rows={rows}
+        draft={draft}
+        photos={photos.map((p) => p.file)}
+        info={when}
+        signedIn={signedIn}
+        backTo={`/b/${slug}/cake?step=${steps.length + 1}`}
+        onEdit={() => go(0)}
+        onSent={forget}
+      />
+    );
   const quote = quoteCake(rows, sel);
   const flavor = rows.find((r) => r.kind === "flavor" && r.key === sel.flavor);
   const isLast = at === steps.length - 1;

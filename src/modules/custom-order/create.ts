@@ -52,15 +52,20 @@ export const optional = <T extends string>(values: readonly T[]) =>
     .optional()
     .transform((v) => (v ? v : null));
 
-const requestInput = z.object({
-  sizeId: z.string().min(1).max(64),
-  optionIds: z.array(z.string().min(1).max(64)).max(100).default([]),
+/** When and how the cake is handed over, and the note: the same for every custom request. */
+export const handoverInput = z.object({
   eventDate: calendarDay,
   eventType: optional<EventType>(EVENT_TYPE_CODES),
   fulfillment: z.enum(["pickup", "delivery"]),
   district: optional<District>(DISTRICT_CODES),
   address: z.string().trim().max(ORDER_LIMITS.address).default(""),
   note: z.string().trim().max(ORDER_LIMITS.note).default(""),
+});
+export type HandoverInput = z.infer<typeof handoverInput>;
+
+const requestInput = handoverInput.extend({
+  sizeId: z.string().min(1).max(64),
+  optionIds: z.array(z.string().min(1).max(64)).max(100).default([]),
 });
 
 const DAY_MS = 86_400_000;
@@ -87,7 +92,34 @@ export async function createCustomOrder(
   const quote = await quoteCustomCake(bakery.id, { sizeId: req.sizeId, optionIds: req.optionIds });
   if (!quote.ok) return err(quote.error === "NO_PRICING" ? "NO_PRICING" : "INVALID_SELECTION");
 
-  if (req.eventDate < earliestDate(now, quote.value.minLeadDays)) return err("DATE_TOO_EARLY");
+  const { sizeName, base, lines, total } = quote.value;
+  return placeCustomOrder({
+    customerId,
+    bakeryId: bakery.id,
+    req,
+    minLeadDays: quote.value.minLeadDays,
+    estimate: { sizeId: req.sizeId, optionIds: req.optionIds, sizeName, base, lines, total },
+    images,
+    now,
+  });
+}
+
+/**
+ * The rest of a custom request once the cake is priced: date, handover, images and the rate limit are checked, then the
+ * order is stored as "requested" with the estimate snapshot and the тогооч is told.
+ */
+export async function placeCustomOrder(args: {
+  customerId: string;
+  bakeryId: string;
+  req: HandoverInput;
+  minLeadDays: number;
+  estimate: Prisma.InputJsonValue;
+  images: Uint8Array[];
+  now: Date;
+}): Promise<Result<{ code: string }, CreateOrderError>> {
+  const { customerId, req, images, now } = args;
+  const bakery = { id: args.bakeryId };
+  if (req.eventDate < earliestDate(now, args.minLeadDays)) return err("DATE_TOO_EARLY");
   if (req.eventDate.getTime() > ubToday(now).getTime() + ORDER_LIMITS.maxDaysAhead * DAY_MS) return err("DATE_TOO_LATE");
 
   const handover = await getFulfillment(bakery.id);
@@ -114,7 +146,6 @@ export async function createCustomOrder(
 
   const store = imageStore("private");
   const referenceKeys = await Promise.all(processed.map((bytes) => store.put(bytes)));
-  const { sizeName, base, lines, total } = quote.value;
 
   let code: string;
   try {
@@ -132,7 +163,7 @@ export async function createCustomOrder(
             district: delivery ? req.district : null,
             address: delivery ? req.address : null,
             deliveryFee: delivery ? handover.delivery.fee : 0,
-            estimate: { sizeId: req.sizeId, optionIds: req.optionIds, sizeName, base, lines, total },
+            estimate: args.estimate,
             note: req.note,
             referenceKeys,
           },

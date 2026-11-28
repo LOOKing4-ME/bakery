@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireRole } from "@/modules/identity";
+import { MESSAGES as ORDER_MESSAGES } from "@/modules/custom-order/messages";
+import { requireRole, requireUser } from "@/modules/identity";
 import { CATALOG, type Kind } from "./catalog";
+import { createCakeOrder } from "./order";
 import { type SetupError, addOwnFlavor, saveKind, setCustomCakes, setLeadDays } from "./setup";
 
 export type CakeSetupState = { error?: string; saved?: boolean; at?: number };
@@ -61,4 +63,34 @@ export async function setCustomCakesAction(_prev: CakeSetupState, form: FormData
   await setCustomCakes(id, text(form, "on") === "yes");
   revalidatePath("/dashboard");
   return done();
+}
+
+export type CakeOrderState = { error?: string; code?: string; at?: number };
+
+/** Sends a cake built in «Өөрийн торт бүтээх». The builder posts its draft as JSON in "cake", plus the hand-over fields. */
+export async function createCakeOrderAction(_prev: CakeOrderState, form: FormData): Promise<CakeOrderState> {
+  const user = await requireUser();
+  let cake: unknown;
+  try {
+    cake = JSON.parse(text(form, "cake"));
+  } catch {
+    cake = null;
+  }
+  if (!cake || typeof cake !== "object") return { error: ORDER_MESSAGES.INVALID_SELECTION, at: Date.now() };
+  const files = form.getAll("images").filter((f): f is File => f instanceof File && f.size > 0);
+  if (files.length > 3) return { error: "Жишээ зураг 3 хүртэл.", at: Date.now() };
+  const images = await Promise.all(files.map(async (f) => new Uint8Array(await f.arrayBuffer())));
+  const input = {
+    ...cake,
+    eventDate: text(form, "eventDate"),
+    slot: text(form, "slot"),
+    fulfillment: text(form, "fulfillment"),
+    district: text(form, "district"),
+    address: text(form, "address"),
+    note: text(form, "note"),
+  };
+  const r = await createCakeOrder(user.id, text(form, "slug"), input, images);
+  if (!r.ok) return { error: ORDER_MESSAGES[r.error], at: Date.now() };
+  revalidatePath("/orders");
+  return { code: r.value.code };
 }

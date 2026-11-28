@@ -3,11 +3,13 @@ import { ubMonthDayTime } from "@/lib/ub-time";
 import { type OrderDetail, eventLabel, isOpen } from "@/modules/custom-order";
 import type { PaymentLine } from "@/modules/payments";
 import { DISTRICTS, EVENT_TYPES } from "@/modules/storefront";
+import { CakeView } from "@/app/b/[slug]/cake/cake-view";
+import type { CakeSnapshot } from "@/modules/cake-builder/order";
 
 // The parts of an order both sides see the same way: the customer page (/orders/<code>) and the
 // тогооч page (/dashboard/orders/<code>).
 
-type Estimate = { sizeName?: string; base?: number; lines?: { group: string; label: string; amount: number }[]; total?: number };
+type Estimate = { sizeName?: string; base?: number; lines?: { group: string; label: string; amount: number }[]; total?: number; cake?: CakeSnapshot };
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 const when = (d: Date) =>
@@ -54,7 +56,10 @@ export function OrderSummary({ order, audience }: { order: OrderDetail; audience
         <h2 className="mb-2 text-lg font-extrabold">Дэлгэрэнгүй</h2>
         <dl className="space-y-1">
           {audience === "baker" && <Row label="Захиалагч">{order.customer.name}</Row>}
-          <Row label="Огноо">{ymd(order.eventDate)}</Row>
+          <Row label="Огноо">
+            {ymd(order.eventDate)}
+            {estimate.cake && `, ${estimate.cake.slot}`}
+          </Row>
           {order.eventType && <Row label="Төрөл">{EVENT_TYPES[order.eventType]}</Row>}
           {order.fulfillment === "pickup" ? (
             <Row label="Очиж авах">{order.bakery.address ?? "Хаягийг тогоочоос тодруулна уу"}</Row>
@@ -71,7 +76,29 @@ export function OrderSummary({ order, audience }: { order: OrderDetail; audience
 
       {order.kind === "custom" && estimate.sizeName && (
         <section className="mt-4 rounded-3xl bg-surface p-4 text-[15px] shadow-card" data-testid="estimate">
-          <h2 className="mb-2 text-lg font-extrabold">{audience === "baker" ? "Захиалагчийн сонголт (тооцоолуур)" : "Таны сонголт (тооцоолуур)"}</h2>
+          <h2 className="mb-2 text-lg font-extrabold">
+            {estimate.cake ? (audience === "baker" ? "Захиалагчийн торт" : "Таны торт") : audience === "baker" ? "Захиалагчийн сонголт (тооцоолуур)" : "Таны сонголт (тооцоолуур)"}
+          </h2>
+          {estimate.cake && (
+            <div className="mb-3 flex flex-col gap-2" data-testid="cake-snapshot">
+              <CakeView
+                still
+                look={{
+                  shape: estimate.cake.shape,
+                  grams: estimate.cake.grams,
+                  tiers: Number(estimate.cake.tiers) || 1,
+                  inner: estimate.cake.inner,
+                  icing: estimate.cake.icing,
+                  decorations: estimate.cake.decorations,
+                  text: estimate.cake.text,
+                  cut: false,
+                }}
+              />
+              <p className="text-sm">{estimate.cake.labels.map((l) => l.label).join(" · ")}</p>
+              {estimate.cake.text && <p className="text-sm">Бичиг: «{estimate.cake.text}»</p>}
+              {estimate.cake.note && <p className="whitespace-pre-line text-sm text-muted">{estimate.cake.note}</p>}
+            </div>
+          )}
           <dl className="space-y-1">
             <Row label={estimate.sizeName}>{formatMnt(estimate.base ?? 0)}</Row>
             {(estimate.lines ?? []).map((l, i) => (
