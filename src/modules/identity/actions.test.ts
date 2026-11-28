@@ -91,11 +91,12 @@ describe("loginAction and logoutAction", () => {
     expect(await db.session.count()).toBe(1); // the previous session was ended
   });
 
-  it("takes an admin to the admin dashboard, unless a page asked for the sign-in", async () => {
+  it("takes an admin to the admin dashboard, unless an admin page asked for the sign-in", async () => {
     const { user, password } = await createUser({ phone: "+97688112233" });
     await db.user.update({ where: { id: user.id }, data: { isAdmin: true } });
     expect(await redirectOf(() => actions.loginAction({}, form({ identifier: "88112233", password })))).toBe("/admin");
-    expect(await redirectOf(() => actions.loginAction({}, form({ identifier: "88112233", password, next: "/orders" })))).toBe("/orders");
+    expect(await redirectOf(() => actions.loginAction({}, form({ identifier: "88112233", password, next: "/profile" })))).toBe("/admin");
+    expect(await redirectOf(() => actions.loginAction({}, form({ identifier: "88112233", password, next: "/admin/featured" })))).toBe("/admin/featured");
   });
 
   it("ignores an external next path", async () => {

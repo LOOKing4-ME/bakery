@@ -89,8 +89,9 @@ export async function loginAction(_prev: LoginState, form: FormData): Promise<Lo
     return { identifier, error: result.error === "INVALID_INPUT" ? MESSAGES.INVALID_CREDENTIALS : MESSAGES[result.error] };
   }
   await startSession(result.value.userId);
-  // Admins land on their dashboard, unless they were sent here from a page they wanted.
-  redirect(safeNextPath(field(form, "next"), result.value.isAdmin ? "/admin" : "/"));
+  const next = safeNextPath(field(form, "next"));
+  // Admins always land on their dashboard (the bottom bar's Профайл also sends people here), unless an admin page asked.
+  redirect(result.value.isAdmin && !next.startsWith("/admin") ? "/admin" : next);
 }
 
 // ---------- Password reset: phone → SMS code + new password ----------
