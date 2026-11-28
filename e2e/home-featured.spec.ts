@@ -1,0 +1,68 @@
+import { seedOpenBakery, sql } from "./db";
+import { expect, test } from "./fixtures";
+
+// SPEC-design-v2.md: the home page's "Санал болгож буй" shows the admin's picks in their order, as a turning carousel;
+// gone when nothing is picked, while searching or filtering, and flat with less motion.
+test("the home carousel shows the admin's picks in order and turns by dot, key and finger", async ({ page }, info) => {
+  sql(`DELETE FROM "FeaturedBakery";`); // shared table: start empty
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  await expect(page.getByTestId("featured")).toHaveCount(0);
+
+  const tag = Date.now().toString(36);
+  const names = ["Нэг", "Хоёр", "Гурав"].map((n) => `${n} ${tag}`);
+  const slugs = names.map((n) => seedOpenBakery(n));
+  // Picked in reverse order: the carousel follows the admin's order, not the age of the bakeries.
+  sql(
+    [...slugs]
+      .reverse()
+      .map(
+        (slug, i) => `INSERT INTO "FeaturedBakery" ("bakeryId","position","addedById")
+          SELECT b."id", ${i}, u."id" FROM "Bakery" b, "User" u WHERE b."slug" = '${slug}' AND u."email" = 'admin@test.example';`,
+      )
+      .join("\n"),
+  );
+
+  await page.goto("/");
+  const carousel = page.getByTestId("featured-carousel");
+  await expect(carousel).toHaveAttribute("data-current", "0");
+  const middle = () => carousel.getByRole("link");
+  await expect(middle()).toHaveAccessibleName(`${names[2]} нээх`);
+  await page.screenshot({ path: info.outputPath("home-carousel.png") });
+
+  // Dots.
+  await page.getByRole("button", { name: `2-р санал: ${names[1]}` }).click();
+  await expect(carousel).toHaveAttribute("data-current", "1");
+  await expect(middle()).toHaveAccessibleName(`${names[1]} нээх`);
+
+  // Keys, wrapping round.
+  await page.getByRole("button", { name: `2-р санал: ${names[1]}` }).focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(carousel).toHaveAttribute("data-current", "0");
+
+  // A drag to the left brings the next card; it does not open anything.
+  const box = (await carousel.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + 150);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 120, box.y + 150, { steps: 6 });
+  await page.mouse.up();
+  await expect(carousel).toHaveAttribute("data-current", "1");
+  await expect(page).toHaveURL(/\/$/);
+
+  // The middle card opens its bakery.
+  await middle().click();
+  await expect(page).toHaveURL(`/b/${slugs[1]}`);
+
+  // Not while searching or filtering.
+  await page.goto("/?delivery=1");
+  await expect(page.getByTestId("featured")).toHaveCount(0);
+
+  // Less motion: a plain row, every card a link.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByTestId("featured-carousel")).toHaveCount(0);
+  await expect(page.getByTestId("featured-row").getByRole("link")).toHaveCount(3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  sql(`DELETE FROM "FeaturedBakery";`);
+});

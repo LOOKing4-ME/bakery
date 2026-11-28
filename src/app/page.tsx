@@ -6,8 +6,10 @@ import { buttonClass } from "@/components/ui/styles";
 import { imageUrl } from "@/lib/images/store";
 import { getCurrentUser } from "@/modules/identity";
 import { ratingAverages } from "@/modules/reviews";
-import { type BakeryCard, DISTRICTS, EVENT_TYPES, discoveryHref, listBakeries, parseDiscovery } from "@/modules/storefront";
+import { type BakeryCard, DISTRICTS, EVENT_TYPES, discoveryHref, listBakeries, listFeatured, parseDiscovery } from "@/modules/storefront";
 import { CardPhotos } from "./card-photos";
+import { FadeOnScroll } from "./fade-on-scroll";
+import { type FeaturedCard, FeaturedCarousel } from "./featured-carousel";
 import { type FilterLink, HomeHeader } from "./home-header";
 import { NotificationBell } from "./notification-bell";
 
@@ -18,9 +20,11 @@ const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x
 /** The home page (SPEC-design-v2.md): search and filters on top, then every open bakery. */
 export default async function Home({ searchParams }: Props) {
   const filter = parseDiscovery(await searchParams);
-  const [user, result] = await Promise.all([getCurrentUser(), listBakeries(filter)]);
-  const ratings = await ratingAverages(result.items.map((b) => b.id));
   const filtered = Boolean(filter.q || filter.delivery || filter.custom || filter.districts.length || filter.eventTypes.length);
+  // The admin's picks show only on the plain first page: a search or filter is about finding, not browsing.
+  const showFeatured = !filtered && filter.page === 1;
+  const [user, result, featured] = await Promise.all([getCurrentUser(), listBakeries(filter), showFeatured ? listFeatured() : Promise.resolve([])]);
+  const ratings = await ratingAverages([...result.items, ...featured].map((b) => b.id));
   // Changing a filter starts again from the first page.
   const base = { ...filter, page: 1 };
   const keep = [...new URL(discoveryHref(base), "http://x").searchParams].filter(([name]) => name !== "q");
@@ -67,6 +71,17 @@ export default async function Home({ searchParams }: Props) {
           </>
         )}
       </p>
+
+      {featured.length > 0 && (
+        <FadeOnScroll data-testid="featured">
+          <section aria-labelledby="featured-title" className="px-4 pb-5">
+            <h2 id="featured-title" className="mb-1 text-[13px] font-bold uppercase tracking-wider text-muted">
+              Санал болгож буй
+            </h2>
+            <FeaturedCarousel cards={featured.map((b) => toFeatured(b, ratings.get(b.id)))} />
+          </section>
+        </FadeOnScroll>
+      )}
 
       <section aria-labelledby="list-title" className="px-4">
         <div className="mb-1 flex items-baseline justify-between">
@@ -154,4 +169,15 @@ function Row({ bakery: b, rating }: { bakery: BakeryCard; rating?: number }) {
       )}
     </Link>
   );
+}
+
+function toFeatured(b: BakeryCard, rating?: number): FeaturedCard {
+  return {
+    slug: b.slug,
+    name: b.name,
+    place: b.district ? DISTRICTS[b.district] : "",
+    badge: rating === undefined ? "Шинэ" : `★ ${rating.toFixed(1)}`,
+    tags: [b.delivers ? "Хүргэлттэй" : "Ирж авна"],
+    image: b.images[0] ? imageUrl(b.images[0]) : null,
+  };
 }
