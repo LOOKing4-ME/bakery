@@ -81,8 +81,9 @@ test("custom-order journey: from the calculator to awaiting deposit, and a produ
 
   // 6. A product order the тогооч takes.
   await tab.goto(`/b/${slug}`);
-  await tab.getByLabel("Эклер: тоо ширхэг").selectOption("10");
-  await tab.getByRole("button", { name: "Бүтээгдэхүүн захиалах" }).click();
+  await tab.getByTestId("product-card").filter({ hasText: "Эклер" }).click();
+  await tab.getByLabel("Эклер: тоо ширхэг").fill("10");
+  await tab.getByRole("button", { name: /Сагсанд нэмэх/ }).click();
   await expect(tab.getByTestId("products-subtotal")).toHaveText("40,000₮");
   await tab.getByLabel("Огноо").fill((await tab.getByLabel("Огноо").getAttribute("min"))!);
   await tab.getByRole("button", { name: "Захиалга илгээх" }).click();

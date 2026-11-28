@@ -90,25 +90,18 @@ test("an owner sets up the whole storefront; a customer finds it and prices a ca
   await calc.getByRole("checkbox", { name: /Цэцэг/ }).check();
   await expect(calc.getByTestId("quote-total")).toHaveText("100,000₮");
 
-  // Site design: two fixed buttons above the navigation; the cover fades into a thin bar; nothing scrolls sideways.
+  // SPEC-design-v2.md: no cover; the "Өөрийн торт бүтээх" card leads to the cake; products in rows; nothing sideways.
   await tab.setViewportSize({ width: 375, height: 812 });
   await tab.goto(`/b/${slug}`);
-  const orderBar = tab.getByTestId("order-bar");
-  await expect(orderBar.getByRole("button", { name: "Бүтээгдэхүүн захиалах" })).toBeVisible();
-  const bar = (await orderBar.boundingBox())!;
-  const nav = (await tab.getByRole("navigation", { name: "Үндсэн цэс" }).boundingBox())!;
-  expect(Math.abs(bar.y + bar.height - nav.y)).toBeLessThanOrEqual(2);
-  await expect(tab.getByTestId("bakery-bar")).toHaveAttribute("data-solid", "false");
+  await expect(tab.getByTestId("product-card").first()).toBeVisible();
   await tab.screenshot({ path: info.outputPath("bakery-top.png") });
-  await orderBar.getByRole("link", { name: "Өөрийн торт бүтээх" }).click();
-  await expect(tab.getByTestId("bakery-bar")).toHaveAttribute("data-solid", "true");
+  await tab.getByTestId("builder-card").click();
   await expect(calc.getByRole("heading")).toBeInViewport();
   await tab.screenshot({ path: info.outputPath("bakery-scrolled.png") });
+  // The last line of the page is not hidden behind the floating navigation.
   await tab.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await expect(tab.getByTestId("bakery-intro")).not.toHaveCSS("opacity", "1");
-  // The last line of the page is not hidden behind the fixed buttons.
   const last = (await tab.getByTestId("delivery-info").boundingBox())!;
-  expect(last.y + last.height).toBeLessThanOrEqual((await orderBar.boundingBox())!.y);
+  expect(last.y + last.height).toBeLessThanOrEqual((await tab.getByRole("navigation", { name: "Үндсэн цэс" }).boundingBox())!.y);
   expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 
   // Nothing private in the HTML (criterion 6). The phone shown is the contact number the owner kept.

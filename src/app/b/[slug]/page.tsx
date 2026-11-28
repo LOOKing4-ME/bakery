@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { imageUrl } from "@/lib/images/store";
 import { formatMnt } from "@/lib/money";
 import { getCurrentUser } from "@/modules/identity";
 import type { EventType } from "@prisma/client";
@@ -17,12 +15,10 @@ import {
   listProducts,
   portfolioEventTypes,
 } from "@/modules/storefront";
-import { buttonClass, cardClass } from "@/components/ui/styles";
-import { FadeOnScroll } from "@/app/fade-on-scroll";
+import { cardClass } from "@/components/ui/styles";
 import { Calculator } from "./calculator";
 import { Portfolio } from "./portfolio";
-import { PRODUCTS_FORM_ID, Products } from "./products";
-import { TopBar } from "./top-bar";
+import { Products } from "./products";
 import { RatingSummary } from "./reviews";
 import { listPublicReviews, ratingSummary } from "@/modules/reviews";
 
@@ -65,7 +61,7 @@ export default async function BakeryPage({ params, searchParams }: Props) {
   const hasCakes = pricing.sizes.length > 0;
 
   return (
-    <main className={`mx-auto max-w-md ${hasProducts || hasCakes ? "pb-24" : "pb-6"}`}>
+    <main className="mx-auto max-w-md pb-6">
       {preview === "owner" && (
         <p data-testid="preview-banner" className="bg-warn-soft px-4 py-2 text-center text-sm text-warn">
           Урьдчилан харах: таны дэлгүүр админ батлах хүртэл зөвхөн танд харагдана.{" "}
@@ -83,55 +79,60 @@ export default async function BakeryPage({ params, searchParams }: Props) {
         </p>
       )}
 
-      <TopBar name={bakery.name} />
-
-      <FadeOnScroll data-testid="bakery-intro">
-        <div data-share-target="cover" className="relative h-[280px] bg-linear-to-br from-brand to-tint">
-          {sf.coverKey && <Image src={imageUrl(sf.coverKey)} alt="" fill priority unoptimized className="object-cover" />}
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-44 bg-linear-to-b from-page/0 to-page to-90%" />
+      <div className="px-4 pt-4">
+        <div className="flex items-center justify-between">
+          <Link href="/" data-back="" aria-label="Нүүр хуудас руу буцах" className="flex size-11 items-center justify-center rounded-full border border-line bg-field">
+            <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </Link>
+          {/* "Асуух" (ask before ordering) joins here with cart-chat. */}
         </div>
 
-        <div className="relative -mt-16 px-4">
-          <div className="flex items-center gap-3">
-            <span data-share-target="logo" className="relative flex size-[70px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-surface bg-brand text-3xl font-extrabold text-on-brand">
-              {sf.logoKey ? (
-                <Image src={imageUrl(sf.logoKey)} alt={`${bakery.name} лого`} fill unoptimized className="object-cover" />
-              ) : (
-                <span aria-hidden>{bakery.name.slice(0, 1)}</span>
-              )}
+        <h1 data-share-target="name" className="mt-7 w-fit text-[30px] font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]" data-testid="bakery-title">
+          {bakery.name}
+        </h1>
+        <p className="mt-1.5 text-[15px] text-muted" data-testid="bakery-place">
+          {[sf.district && DISTRICTS[sf.district], sf.deliveryEnabled ? "Хүргэлттэй" : "Ирж авна"].filter(Boolean).join(" · ")}
+        </p>
+
+        {rating && (
+          <RatingSummary slug={bakery.slug} summary={rating} reviews={reviews.items} more={reviews.more} shown={reviewLimit} open={reviewsParam !== undefined} />
+        )}
+
+        {sf.about && (
+          <section className="mt-3">
+            <h2 className="sr-only">Бидний тухай</h2>
+            <p className="whitespace-pre-line text-[15px] leading-relaxed [overflow-wrap:anywhere]" data-testid="bakery-about">
+              {sf.about}
+            </p>
+          </section>
+        )}
+
+        {sf.eventTypes.length > 0 && (
+          <ul className="mt-3 flex flex-wrap gap-2" aria-label="Арга хэмжээ">
+            {sf.eventTypes.map((e) => (
+              <li key={e} className="rounded-full bg-tint px-3 py-1 text-sm font-bold text-ink">
+                {EVENT_TYPES[e]}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {hasCakes && (
+          <a href="#calc" data-testid="builder-card" className={`press mt-7 flex items-center gap-4 p-6 ${cardClass}`}>
+            <span className="flex-1">
+              <span className="block text-[19px] font-extrabold">Өөрийн торт бүтээх</span>
+              <span className="mt-1 block text-sm leading-relaxed text-muted">Хэлбэр, амт, өнгө, бичгээ өөрөө сонго</span>
             </span>
-            <div className="min-w-0">
-              <h1 data-share-target="name" className="w-fit text-2xl font-extrabold leading-tight [overflow-wrap:anywhere]" data-testid="bakery-title">
-                {bakery.name}
-              </h1>
-              <p className="text-sm text-muted">{[sf.district && DISTRICTS[sf.district], sf.deliveryEnabled && "Хүргэлттэй"].filter(Boolean).join(" · ")}</p>
-            </div>
-          </div>
-
-          {rating && (
-            <RatingSummary slug={bakery.slug} summary={rating} reviews={reviews.items} more={reviews.more} shown={reviewLimit} open={reviewsParam !== undefined} />
-          )}
-
-          {sf.about && (
-            <section className="mt-3">
-              <h2 className="sr-only">Бидний тухай</h2>
-              <p className="whitespace-pre-line text-[15px] leading-relaxed [overflow-wrap:anywhere]" data-testid="bakery-about">
-                {sf.about}
-              </p>
-            </section>
-          )}
-
-          {sf.eventTypes.length > 0 && (
-            <ul className="mt-3 flex flex-wrap gap-2" aria-label="Арга хэмжээ">
-              {sf.eventTypes.map((e) => (
-                <li key={e} className="rounded-full bg-field px-3 py-1 text-sm font-bold text-muted">
-                  {EVENT_TYPES[e]}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </FadeOnScroll>
+            <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </a>
+        )}
+      </div>
 
       <div className="px-4">
         {hasProducts && <Products products={products} slug={bakery.slug} />}
@@ -179,22 +180,6 @@ export default async function BakeryPage({ params, searchParams }: Props) {
         </section>
       </div>
 
-      {(hasProducts || hasCakes) && (
-        <div data-testid="order-bar" className="fixed inset-x-0 bottom-nav z-30">
-          <div className="mx-auto flex max-w-md gap-2.5 bg-page px-3.5 py-2.5 shadow-bar">
-            {hasProducts && (
-              <button type="submit" form={PRODUCTS_FORM_ID} className={buttonClass("caramel", "flex-1 text-[15px]")}>
-                Бүтээгдэхүүн захиалах
-              </button>
-            )}
-            {hasCakes && (
-              <a href="#calc" className={buttonClass("primary", "flex-1 text-[15px]")}>
-                Өөрийн торт бүтээх
-              </a>
-            )}
-          </div>
-        </div>
-      )}
     </main>
   );
 }

@@ -47,5 +47,5 @@ test("no calculator is shown before the bakery sets any sizes", async ({ page })
   await page.goto(`/b/${slug}`); // owner preview
   await expect(page.getByTestId("bakery-title")).toBeVisible();
   await expect(page.getByRole("region", { name: "Custom торт — үнийн тооцоолуур" })).toHaveCount(0);
-  await expect(page.getByTestId("order-bar")).toHaveCount(0); // nothing to order yet
+  await expect(page.getByTestId("builder-card")).toHaveCount(0); // nothing to order yet
 });

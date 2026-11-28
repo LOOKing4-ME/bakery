@@ -22,12 +22,19 @@ test("a customer orders ready-made products and the тогооч takes the order
   const tab = await client.newPage();
   const customer = await registerUser(tab, { name: "Сараа" });
 
+  // SPEC-design-v2.md: a product row opens the product; "Сагсанд нэмэх" goes on to the order form with it chosen.
   await tab.goto(`/b/${slug}`);
-  await tab.getByLabel("Эклер: тоо ширхэг").selectOption("6");
-  await tab.getByLabel("Алимны бялуу: тоо ширхэг").selectOption("1");
-  await tab.getByRole("button", { name: "Бүтээгдэхүүн захиалах" }).click();
-
-  await expect(tab.getByTestId("products-subtotal")).toHaveText("59,000₮");
+  await tab.getByTestId("product-card").filter({ hasText: "Эклер" }).click();
+  await expect(tab.getByTestId("product-title")).toHaveText("Эклер");
+  await tab.getByRole("button", { name: "Нэгээр нэмэх" }).click();
+  await expect(tab.getByRole("button", { name: "Сагсанд нэмэх · 8,000₮" })).toBeVisible();
+  await tab.getByLabel("Эклер: тоо ширхэг").fill("6");
+  await tab.getByRole("button", { name: "Сагсанд нэмэх · 24,000₮" }).click();
+  // More products are added on the order form. Retried: a change made before React hydrates the form is not seen by it.
+  await expect(async () => {
+    await tab.getByLabel("Алимны бялуу: тоо ширхэг").selectOption("1");
+    await expect(tab.getByTestId("products-subtotal")).toHaveText("59,000₮", { timeout: 1000 });
+  }).toPass();
   // The pie needs two days, so the earliest day moves when it is dropped.
   await expect(tab.getByTestId("earliest-date")).toContainText(ubDay(2));
   // Retried: a change made before React hydrates the form is not seen by it.
@@ -75,8 +82,9 @@ test("a guest's chosen products survive the login", async ({ page }) => {
   await page.context().clearCookies();
 
   await page.goto(`/b/${slug}`);
-  await page.getByLabel("Эклер: тоо ширхэг").selectOption("3");
-  await page.getByRole("button", { name: "Бүтээгдэхүүн захиалах" }).click();
+  await page.getByTestId("product-card").filter({ hasText: "Эклер" }).click();
+  await page.getByLabel("Эклер: тоо ширхэг").fill("3");
+  await page.getByRole("button", { name: /Сагсанд нэмэх/ }).click();
   await expect(page).toHaveURL(/\/login\?next=/);
   const next = new URL(page.url()).searchParams.get("next")!;
   expect(next.startsWith(`/b/${slug}/order/products?qty.`)).toBe(true);
