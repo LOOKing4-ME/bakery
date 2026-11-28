@@ -18,8 +18,16 @@ const STATUS: Record<string, { label: string; className: string; note: string }>
     className: "bg-warn-soft text-warn",
     note: "Админ таны мэдээллийг шалгаж байна. Батлагдмагц дэлгүүр олон нийтэд харагдана.",
   },
-  approved: { label: "Нээлттэй", className: "bg-success-soft text-success", note: "Таны дэлгүүр олон нийтэд харагдаж байна." },
-  suspended: { label: "Түр хаагдсан", className: "bg-danger-soft text-danger", note: "Дэлгэрэнгүйг админаас асууна уу." },
+  approved: {
+    label: "Нээлттэй",
+    className: "bg-success-soft text-success",
+    note: "Таны дэлгүүр олон нийтэд харагдаж байна.",
+  },
+  suspended: {
+    label: "Түр хаагдсан",
+    className: "bg-danger-soft text-danger",
+    note: "Дэлгэрэнгүйг админаас асууна уу.",
+  },
 };
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
@@ -40,17 +48,22 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <div className="flex items-center gap-3 pt-2">
-        <span className="relative flex size-[52px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-[22px] font-extrabold text-on-brand">
-          {storefront.logoKey ? <Image src={imageUrl(storefront.logoKey)} alt="" fill unoptimized className="object-cover" /> : <span aria-hidden>{bakery.name.slice(0, 1)}</span>}
+      <div className="flex items-center gap-3 pt-6">
+        <span className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface text-lg font-extrabold">
+          {storefront.logoKey ? (
+            <Image src={imageUrl(storefront.logoKey)} alt="" fill unoptimized className="object-cover" />
+          ) : (
+            <span aria-hidden>{bakery.name.slice(0, 1)}</span>
+          )}
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm text-muted">Тогоочийн самбар</p>
-          <h1 className="text-2xl font-extrabold leading-tight [overflow-wrap:anywhere]" data-testid="bakery-name">
-            {bakery.name}
-          </h1>
-        </div>
-        <span data-testid="bakery-status" className={`shrink-0 rounded-full px-3 py-1 text-sm font-extrabold ${status.className}`}>
+        <h1 className="min-w-0 flex-1 text-[26px] font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]" data-testid="bakery-name">
+          {bakery.name}
+        </h1>
+        <span
+          data-testid="bakery-status"
+          className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1 text-sm font-bold ${status.className}`}
+        >
+          <span aria-hidden className="size-2 rounded-full bg-current" />
           {status.label}
         </span>
       </div>
@@ -72,67 +85,66 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         bakery.status !== "approved" && <p className="mt-4 rounded-3xl bg-field p-4 text-[15px]">{status.note}</p>
       )}
 
-      <ul className="mt-4 grid grid-cols-3 gap-2.5">
-        {(
-          [
-            ["new", "Шинэ", orderCounts.new],
-            ["making", "Хийж буй", orderCounts.making],
-            ["ready", "Бэлэн", orderCounts.ready],
-          ] as const
-        ).map(([tab, label, n]) => (
-          <li key={tab}>
-            <Link
-              href={tab === "new" ? "/dashboard/orders" : `/dashboard/orders?tab=${tab}`}
-              className={`block rounded-3xl px-4 py-3.5 ${tab === "new" && n > 0 ? "bg-brand text-on-brand" : "bg-tint text-brand"}`}
-            >
-              <span className="block text-[32px] font-extrabold leading-none">{n}</span>
-              <span className="mt-1 block text-[15px] font-bold">{label}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <section aria-labelledby="orders-title" className="mt-6">
+        <h2 id="orders-title" className="sr-only">
+          Захиалга
+        </h2>
+        <div className="rounded-[1.75rem] border-[1.5px] border-ink p-6">
+          <p className="text-5xl font-extrabold leading-none tracking-tight">{orderCounts.new}</p>
+          <p className="mt-2 text-[17px] font-bold" data-testid="new-orders">
+            {orderCounts.new > 0 ? `${orderCounts.new} шинэ хүсэлт үнийн санал хүлээж байна` : "Шинэ хүсэлт алга"}
+          </p>
+          {requests[0] && (
+            <p className="mt-1 text-sm text-muted">
+              Хамгийн эртийнх: {requests[0].customerName} · {requests[0].eventDate.toISOString().slice(0, 10)}
+            </p>
+          )}
+          <Link
+            href={requests[0] ? `/dashboard/orders/${requests[0].code}` : "/dashboard/orders"}
+            className={buttonClass("primary", "mt-5 h-[52px] w-full")}
+          >
+            {requests[0] ? (requests[0].kind === "custom" ? "Хариулж эхлэх" : "Харах") : "Захиалгууд"}
+          </Link>
+        </div>
 
-      {storefront.deliveryWanted && !storefront.deliveryEnabled && (
-        <Link href="/dashboard/storefront/fulfillment" data-testid="delivery-reminder" className="mt-4 block rounded-3xl bg-warn-soft p-4 text-[15px] font-bold text-warn">
-          Хүргэлтийн үнэ, дүүргээ оруулна уу. Оруулах хүртэл захиалагчид хүргэлт санал болгохгүй. →
-        </Link>
-      )}
-
-      <section className="mt-6" aria-labelledby="orders-title">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="orders-title" className="text-xl font-extrabold">
-            Захиалга
-          </h2>
+        <ul className="mt-3 grid grid-cols-2 gap-3">
+          {(
+            [
+              ["making", "Хийж буй", orderCounts.making],
+              ["ready", "Бэлэн", orderCounts.ready],
+            ] as const
+          ).map(([tab, label, n]) => (
+            <li key={tab}>
+              <Link href={`/dashboard/orders?tab=${tab}`} className={`press block px-5 py-[18px] ${cardClass}`}>
+                <span className="block text-[26px] font-extrabold leading-none">{n}</span>
+                <span className="mt-1 block text-sm text-muted">{label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-2 flex items-center justify-between gap-3">
+          {unread > 0 ? (
+            <p className="text-[15px] font-bold text-danger" data-testid="unread-total">
+              {unread} уншаагүй мессеж
+            </p>
+          ) : (
+            <span />
+          )}
           <Link href="/dashboard/orders" className="inline-flex min-h-11 items-center font-bold text-brand">
             Бүгд
           </Link>
         </div>
-        <p className="text-[15px] text-muted" data-testid="new-orders">
-          {orderCounts.new > 0 ? `${orderCounts.new} шинэ хүсэлт үнийн санал хүлээж байна` : "Шинэ хүсэлт алга"}
-        </p>
-        {unread > 0 && (
-          <p className="mt-1 text-[15px] font-bold text-danger" data-testid="unread-total">
-            {unread} уншаагүй мессеж
-          </p>
-        )}
-        {requests.length > 0 && (
-          <ul className="mt-3 space-y-3">
-            {requests.map((o) => (
-              <li key={o.code}>
-                <Link href={`/dashboard/orders/${o.code}`} className={`flex items-center justify-between gap-3 p-4 ${cardClass}`}>
-                  <span className="min-w-0">
-                    <span className="block text-lg font-extrabold">{o.customerName}</span>
-                    <span className="block text-[15px] text-muted">
-                      {o.kind === "custom" ? "Өөрийн торт" : "Бэлэн бүтээгдэхүүн"} · {o.eventDate.toISOString().slice(0, 10)}
-                    </span>
-                  </span>
-                  <span className="shrink-0 rounded-full bg-brand px-4 py-2 text-[15px] font-extrabold text-on-brand">{o.kind === "custom" ? "Үнэ өгөх" : "Харах"}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
       </section>
+
+      {storefront.deliveryWanted && !storefront.deliveryEnabled && (
+        <Link
+          href="/dashboard/storefront/fulfillment"
+          data-testid="delivery-reminder"
+          className="mt-4 block rounded-3xl bg-warn-soft p-4 text-[15px] font-bold text-warn"
+        >
+          Хүргэлтийн үнэ, дүүргээ оруулна уу. Оруулах хүртэл захиалагчид хүргэлт санал болгохгүй. →
+        </Link>
+      )}
 
       <section className={`mt-6 p-4 ${cardClass}`}>
         <div className="flex items-center justify-between gap-3">
@@ -155,20 +167,46 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         )}
       </section>
 
-      <nav aria-label="Тохиргоо" className={`mt-4 px-5 ${cardClass}`}>
-        <ul className="divide-y divide-line">
+      <nav aria-label="Тохиргоо" className="mt-4">
+        <ul className="divide-y divide-line border-b border-line">
           {[
             { href: "/dashboard/storefront/products", label: "Бүтээгдэхүүн" },
-            { href: "/dashboard/storefront/pricing", label: "Торт, сонголт, үнэ" },
-            { href: "/dashboard/payouts", label: "Орлого, шилжүүлэг", testId: "payouts-link" },
-            { href: "/dashboard/reviews", label: "Үнэлгээ", testId: "reviews-link" },
-            { href: "/dashboard/storefront", label: "Дэлгүүрийн тохиргоо", testId: "storefront-link" },
+            {
+              href: "/dashboard/storefront/pricing",
+              label: "Торт, сонголт, үнэ",
+            },
+            {
+              href: "/dashboard/payouts",
+              label: "Орлого, шилжүүлэг",
+              testId: "payouts-link",
+            },
+            {
+              href: "/dashboard/reviews",
+              label: "Үнэлгээ",
+              testId: "reviews-link",
+            },
+            {
+              href: "/dashboard/storefront",
+              label: "Дэлгүүрийн тохиргоо",
+              testId: "storefront-link",
+            },
             { href: `/b/${bakery.slug}`, label: "Дэлгүүрийн хуудсаа харах" },
           ].map((l) => (
             <li key={l.href}>
               <Link href={l.href} data-testid={l.testId} className="flex min-h-[58px] items-center justify-between gap-3 text-[17px] font-bold">
                 {l.label}
-                <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                <svg
+                  aria-hidden
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="shrink-0"
+                >
                   <path d="m9 5 7 7-7 7" />
                 </svg>
               </Link>

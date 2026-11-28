@@ -39,11 +39,7 @@ export function HomeHeader({ bell, q, keep, quick, events, chosen }: Props) {
     if (!el) return;
     const panel = el.querySelector<HTMLElement>("[data-testid=search-panel]");
     // The open panel lies over the list; only the search and the chosen filters take room.
-    const measure = () =>
-      setHeight(
-        el.offsetHeight -
-          (panel && panel.offsetParent ? panel.offsetHeight + 10 : 0),
-      );
+    const measure = () => setHeight(el.offsetHeight - (panel && panel.offsetParent ? panel.offsetHeight + 10 : 0));
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
@@ -51,8 +47,7 @@ export function HomeHeader({ bell, q, keep, quick, events, chosen }: Props) {
 
   useEffect(() => {
     if (!open) return;
-    const outside = (e: PointerEvent) =>
-      !ref.current?.contains(e.target as Node) && setOpen(false);
+    const outside = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
     const esc = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       setOpen(false);
@@ -113,13 +108,7 @@ export function HomeHeader({ bell, q, keep, quick, events, chosen }: Props) {
 
   return (
     <>
-      <div
-        aria-hidden
-        style={height === null ? undefined : { height }}
-        className={
-          height === null ? (chosen.length ? "h-[124px]" : "h-20") : ""
-        }
-      />
+      <div aria-hidden style={height === null ? undefined : { height }} className={height === null ? (chosen.length ? "h-[124px]" : "h-20") : ""} />
       <header
         ref={ref}
         data-testid="home-header"
@@ -170,10 +159,7 @@ export function HomeHeader({ bell, q, keep, quick, events, chosen }: Props) {
         </div>
 
         {chosen.length > 0 && (
-          <ul
-            className="mt-2.5 flex flex-wrap gap-2"
-            aria-label="Сонгосон шүүлтүүр"
-          >
+          <ul className="mt-2.5 flex flex-wrap gap-2" aria-label="Сонгосон шүүлтүүр">
             {chosen.map((c) => (
               <li key={c.href + c.label}>
                 <Link
@@ -183,16 +169,7 @@ export function HomeHeader({ bell, q, keep, quick, events, chosen }: Props) {
                   className="press inline-flex h-[34px] items-center gap-1.5 rounded-full bg-ink px-3 text-[13px] font-bold text-page"
                 >
                   {c.label}
-                  <svg
-                    aria-hidden
-                    viewBox="0 0 24 24"
-                    width="12"
-                    height="12"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                  >
+                  <svg aria-hidden viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
                     <path d="M6 6l12 12M18 6L6 18" />
                   </svg>
                 </Link>
@@ -215,20 +192,13 @@ export function HomeHeader({ bell, q, keep, quick, events, chosen }: Props) {
         >
           {found.length > 0 && (
             <div className="mb-3">
-              <p className="text-xs font-bold uppercase tracking-wider text-muted">
-                Санал болгох
-              </p>
+              <p className="text-xs font-bold uppercase tracking-wider text-muted">Санал болгох</p>
               <ul className="mt-1">
                 {found.map((s) => (
                   <li key={s.slug}>
-                    <Link
-                      href={`/b/${s.slug}`}
-                      className="flex min-h-11 items-center gap-3 text-[15px] font-semibold"
-                    >
+                    <Link href={`/b/${s.slug}`} className="flex min-h-11 items-center gap-3 text-[15px] font-semibold">
                       <span className="min-w-0 flex-1 truncate">{s.name}</span>
-                      {s.district && (
-                        <span className="text-xs text-muted">{s.district}</span>
-                      )}
+                      {s.district && <span className="text-xs text-muted">{s.district}</span>}
                     </Link>
                   </li>
                 ))}
@@ -236,17 +206,13 @@ export function HomeHeader({ bell, q, keep, quick, events, chosen }: Props) {
             </div>
           )}
           <nav aria-label="Шүүлтүүр">
-            <p className="text-xs font-bold uppercase tracking-wider text-muted">
-              Шүүлтүүр
-            </p>
+            <p className="text-xs font-bold uppercase tracking-wider text-muted">Шүүлтүүр</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {quick.map((f) => (
                 <Chip key={f.label} f={f} />
               ))}
             </div>
-            <p className="mt-3 text-xs font-bold uppercase tracking-wider text-muted">
-              Арга хэмжээ
-            </p>
+            <p className="mt-3 text-xs font-bold uppercase tracking-wider text-muted">Арга хэмжээ</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {events.map((f) => (
                 <Chip key={f.label} f={f} />
@@ -261,12 +227,7 @@ export function HomeHeader({ bell, q, keep, quick, events, chosen }: Props) {
 
 function Chip({ f }: { f: FilterLink }) {
   return (
-    <Link
-      href={f.href}
-      scroll={false}
-      aria-current={f.active ? "true" : undefined}
-      className={chipClass(f.active, "min-h-10 text-sm")}
-    >
+    <Link href={f.href} scroll={false} aria-current={f.active ? "true" : undefined} className={chipClass(f.active, "min-h-10 text-sm")}>
       {f.label}
     </Link>
   );

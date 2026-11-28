@@ -15,25 +15,17 @@ export default async function ProfilePage() {
   const links = [
     { href: "/orders", label: "Захиалгууд" },
     { href: "/forgot", label: "Нууц үг солих" },
-    ...(user.roles.includes("admin")
-      ? [{ href: "/admin", label: "Админ" }]
-      : []),
+    ...(user.roles.includes("admin") ? [{ href: "/admin", label: "Админ" }] : []),
   ];
 
   return (
     <main className="mx-auto max-w-md px-4 pb-8 pt-12">
       <div className="flex items-center gap-[18px]">
-        <span
-          aria-hidden
-          className="flex size-[72px] shrink-0 items-center justify-center rounded-full bg-surface text-[28px] font-extrabold"
-        >
+        <span aria-hidden className="flex size-[72px] shrink-0 items-center justify-center rounded-full bg-surface text-[28px] font-extrabold">
           {user.name.slice(0, 1)}
         </span>
         <div className="min-w-0">
-          <h1
-            className="text-[26px] font-extrabold tracking-tight [overflow-wrap:anywhere]"
-            data-testid="profile-name"
-          >
+          <h1 className="text-[26px] font-extrabold tracking-tight [overflow-wrap:anywhere]" data-testid="profile-name">
             {user.name}
           </h1>
           {user.phone && (
@@ -49,19 +41,12 @@ export default async function ProfilePage() {
         className={`press mt-8 flex items-center justify-between gap-4 p-6 ${cardClass}`}
       >
         <span>
-          <span className="block text-lg font-extrabold">
-            {user.bakeryId ? "Миний бэйкери" : "Бэйкери нээх"}
-          </span>
+          <span className="block text-lg font-extrabold">{user.bakeryId ? "Миний бэйкери" : "Бэйкери нээх"}</span>
           <span className="mt-1 block text-sm text-muted">
-            {user.bakeryId
-              ? "Захиалга, бүтээгдэхүүн, орлого"
-              : "Хийсэн бүтээгдэхүүнээ энд зараарай"}
+            {user.bakeryId ? "Захиалга, бүтээгдэхүүн, орлого" : "Хийсэн бүтээгдэхүүнээ энд зараарай"}
           </span>
         </span>
-        <span
-          aria-hidden
-          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand"
-        >
+        <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand">
           <Chevron />
         </span>
       </Link>
@@ -69,10 +54,7 @@ export default async function ProfilePage() {
       <ul className="mt-6 divide-y divide-line border-b border-line">
         {links.map((l) => (
           <li key={l.href}>
-            <Link
-              href={l.href}
-              className="flex min-h-[60px] items-center justify-between gap-3 text-[17px] font-bold"
-            >
+            <Link href={l.href} className="flex min-h-[60px] items-center justify-between gap-3 text-[17px] font-bold">
               {l.label}
               <Chevron />
             </Link>
