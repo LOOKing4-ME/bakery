@@ -30,4 +30,11 @@ describe("navState", () => {
   it("keeps the customer bar for a тогооч outside the dashboard", () => {
     expect(keys("/orders", true)).toEqual({ items: ["home", "chat", "orders", "profile"], active: "orders" });
   });
+  it("gives the admin Самбар, Захиалга, Маргаан, Мөнгө on admin pages", () => {
+    expect(keys("/admin")).toEqual({ items: ["dashboard", "orders", "disputes", "money"], active: "dashboard" });
+    expect(keys("/admin/featured").active).toBe("dashboard");
+    expect(keys("/admin/orders/ABCD-2345").active).toBe("orders");
+    expect(keys("/admin/disputes/x").active).toBe("disputes");
+    expect(keys("/admin/refunds").active).toBe("money");
+  });
 });

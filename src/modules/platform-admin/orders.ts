@@ -16,7 +16,12 @@ export interface AdminOrderRow {
   eventDate: Date;
   createdAt: Date;
   disputed: boolean;
+  customer: string;
+  /** The current quote's total, else the calculator estimate or the items' sum; 0 when none. */
+  total: number;
 }
+
+const estimateTotal = (e: unknown) => (e && typeof e === "object" && "total" in e && typeof e.total === "number" ? e.total : null);
 
 /** Recent orders, newest first; `q` is an order code (any case, with or without the dash); `status` must be a real one. */
 export async function listOrdersForAdmin(filter: { q?: string; status?: string; page?: number }) {
@@ -31,10 +36,30 @@ export async function listOrdersForAdmin(filter: { q?: string; status?: string; 
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     skip: (page - 1) * ADMIN_ORDERS_PER_PAGE,
     take: ADMIN_ORDERS_PER_PAGE,
-    select: { code: true, status: true, eventDate: true, createdAt: true, bakery: { select: { name: true } }, dispute: { select: { id: true } } },
+    select: {
+      code: true,
+      status: true,
+      eventDate: true,
+      createdAt: true,
+      estimate: true,
+      bakery: { select: { name: true } },
+      customer: { select: { name: true } },
+      currentQuote: { select: { total: true } },
+      items: { select: { unitPrice: true, qty: true } },
+      dispute: { select: { id: true } },
+    },
   });
   return {
-    items: rows.map((o) => ({ code: o.code, bakery: o.bakery.name, status: o.status, eventDate: o.eventDate, createdAt: o.createdAt, disputed: o.dispute !== null })),
+    items: rows.map((o) => ({
+      code: o.code,
+      bakery: o.bakery.name,
+      status: o.status,
+      eventDate: o.eventDate,
+      createdAt: o.createdAt,
+      disputed: o.dispute !== null,
+      customer: o.customer.name,
+      total: o.currentQuote?.total ?? estimateTotal(o.estimate) ?? o.items.reduce((sum, i) => sum + i.unitPrice * i.qty, 0),
+    })),
     page,
     pages,
   };

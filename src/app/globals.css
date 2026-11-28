@@ -126,6 +126,12 @@ html.dark {
     backdrop-filter: blur(20px) saturate(1.4);
     -webkit-backdrop-filter: blur(20px) saturate(1.4);
   }
+  /* The admin on a computer has its side menu instead (src/app/admin/layout.tsx). */
+  @media (width >= 64rem) {
+    body:has([data-admin-shell]) .glass-bar {
+      display: none;
+    }
+  }
   @supports not (backdrop-filter: blur(1px)) {
     .glass-bar {
       background: rgb(32 30 29 / 0.94);

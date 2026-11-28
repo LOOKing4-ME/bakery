@@ -107,7 +107,7 @@ test("the customer pays the deposit and the balance through QPay; the тогоо
   await login(admin, "admin@test.example", "test-only-admin-password");
   await expect(admin).toHaveURL(/\/admin$/); // admins land on their dashboard
   await admin.goto("/admin");
-  await admin.getByTestId("admin-payouts-link").click();
+  await admin.getByRole("navigation", { name: "Админ цэс" }).getByRole("link", { name: "Шилжүүлэг", exact: true }).click();
   const row = admin.getByTestId("payout-row").filter({ hasText: "Төлбөр Бялуу" });
   await expect(row.getByTestId("payable")).toHaveText("95,000₮");
   await expect(row).not.toContainText("5012345678");

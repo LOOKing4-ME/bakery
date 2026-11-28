@@ -33,6 +33,10 @@ describe("listOrdersForAdmin", () => {
     expect((await listOrdersForAdmin({ status: "handed_over" })).items.map((o) => o.code)).toEqual(["BBBB-3333"]);
     expect((await listOrdersForAdmin({ status: "toString" })).items).toHaveLength(2);
     expect((await listOrdersForAdmin({})).items[0]).toMatchObject({ bakery: "Захиалга ao-shop", disputed: false });
+    // The board shows who ordered and how much: the estimate until a quote exists.
+    await db.order.update({ where: { code: "AAAA-2222" }, data: { estimate: { total: 95000 } } });
+    expect((await listOrdersForAdmin({ q: "AAAA-2222" })).items[0]).toMatchObject({ customer: customer.name, total: 95000 });
+    expect((await listOrdersForAdmin({ q: "BBBB-3333" })).items[0].total).toBe(0);
   });
 
   it("pages by 50", async () => {

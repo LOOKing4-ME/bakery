@@ -5,10 +5,10 @@ import { type AdminQueue, adminQueueCounts, listBakeriesForAdmin, requireRole } 
 export const metadata = { title: "Админ" };
 
 const STATUS: Record<BakeryStatus, { label: string; className: string }> = {
-  draft: { label: "Ноорог", className: "bg-stone-200 text-stone-800" },
-  pending: { label: "Шалгагдаж байна", className: "bg-amber-100 text-amber-900" },
-  approved: { label: "Нээлттэй", className: "bg-green-100 text-green-800" },
-  suspended: { label: "Түр хаагдсан", className: "bg-red-100 text-red-800" },
+  draft: { label: "Ноорог", className: "bg-tint text-ink" },
+  pending: { label: "Шалгагдаж байна", className: "bg-warn-soft text-warn" },
+  approved: { label: "Нээлттэй", className: "bg-success-soft text-success" },
+  suspended: { label: "Түр хаагдсан", className: "bg-danger-soft text-danger" },
 };
 
 const TABS: { key: AdminQueue | "all"; label: string }[] = [
@@ -49,28 +49,29 @@ export default async function AdminPage({ searchParams }: Props) {
   return (
     <>
       <h1 className="text-2xl font-semibold">Админ</h1>
-      <p className="mt-1 text-sm text-stone-600" data-testid="admin-greeting">
+      <p className="mt-1 text-sm text-muted" data-testid="admin-greeting">
         {user.name}
       </p>
-      <nav aria-label="Админы хэсгүүд" className="mt-3 flex flex-wrap gap-2 text-sm">
-        <Link href="/admin/featured" className="rounded-lg border border-stone-300 px-3 py-1.5 font-medium hover:bg-stone-100" data-testid="admin-featured-link">
+      {/* On a computer the side menu has these. */}
+      <nav aria-label="Админы хэсгүүд" className="mt-3 flex flex-wrap gap-2 text-sm lg:hidden">
+        <Link href="/admin/featured" className="rounded-lg border border-line px-3 py-1.5 font-medium hover:bg-tint" data-testid="admin-featured-link">
           Нүүр: санал болгож буй
         </Link>
-        <Link href="/admin/payouts" className="rounded-lg border border-stone-300 px-3 py-1.5 font-medium hover:bg-stone-100" data-testid="admin-payouts-link">
+        <Link href="/admin/payouts" className="rounded-lg border border-line px-3 py-1.5 font-medium hover:bg-tint" data-testid="admin-payouts-link">
           Тогоочид шилжүүлэх
         </Link>
-        <Link href="/admin/orders" className="rounded-lg border border-stone-300 px-3 py-1.5 font-medium hover:bg-stone-100" data-testid="admin-orders-link">
+        <Link href="/admin/orders" className="rounded-lg border border-line px-3 py-1.5 font-medium hover:bg-tint" data-testid="admin-orders-link">
           Захиалга
         </Link>
-        <Link href="/admin/disputes" className="rounded-lg border border-stone-300 px-3 py-1.5 font-medium hover:bg-stone-100" data-testid="admin-disputes-link">
+        <Link href="/admin/disputes" className="rounded-lg border border-line px-3 py-1.5 font-medium hover:bg-tint" data-testid="admin-disputes-link">
           Маргаан
         </Link>
-        <Link href="/admin/refunds" className="rounded-lg border border-stone-300 px-3 py-1.5 font-medium hover:bg-stone-100" data-testid="admin-refunds-link">
+        <Link href="/admin/refunds" className="rounded-lg border border-line px-3 py-1.5 font-medium hover:bg-tint" data-testid="admin-refunds-link">
           Буцаалт
         </Link>
       </nav>
 
-      <nav aria-label="Хэсэг" className="mt-6 flex flex-wrap gap-2 border-b border-stone-200">
+      <nav aria-label="Хэсэг" className="mt-6 flex flex-wrap gap-2 border-b border-line">
         {TABS.map((t) => {
           const count = t.key === "all" ? null : counts[t.key];
           const active = tab === t.key;
@@ -81,12 +82,12 @@ export default async function AdminPage({ searchParams }: Props) {
               aria-current={active ? "page" : undefined}
               data-testid={`tab-${t.key}`}
               className={`-mb-px border-b-2 px-3 py-2 text-sm ${
-                active ? "border-amber-700 font-medium text-amber-900" : "border-transparent text-stone-600 hover:text-stone-900"
+                active ? "border-brand font-medium text-warn" : "border-transparent text-muted hover:text-ink"
               }`}
             >
               {t.label}
               {count !== null && (
-                <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${count > 0 ? "bg-amber-700 text-white" : "bg-stone-200"}`}>
+                <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${count > 0 ? "bg-brand text-on-brand" : "bg-tint"}`}>
                   {count}
                 </span>
               )}
@@ -100,11 +101,11 @@ export default async function AdminPage({ searchParams }: Props) {
           <input type="hidden" name="tab" value="all" />
           <label className="text-sm">
             <span className="mb-1 block font-medium">Нэр эсвэл хаяг</span>
-            <input name="q" defaultValue={q} maxLength={80} className="rounded-lg border border-stone-300 bg-white px-3 py-2" />
+            <input name="q" defaultValue={q} maxLength={80} className="rounded-lg border border-line bg-surface px-3 py-2" />
           </label>
           <label className="text-sm">
             <span className="mb-1 block font-medium">Төлөв</span>
-            <select name="status" defaultValue={status ?? ""} className="rounded-lg border border-stone-300 bg-white px-3 py-2">
+            <select name="status" defaultValue={status ?? ""} className="rounded-lg border border-line bg-surface px-3 py-2">
               <option value="">Бүгд</option>
               {Object.entries(STATUS).map(([code, s]) => (
                 <option key={code} value={code}>
@@ -113,14 +114,14 @@ export default async function AdminPage({ searchParams }: Props) {
               ))}
             </select>
           </label>
-          <button type="submit" className="rounded-lg bg-amber-700 px-4 py-2 font-medium text-white hover:bg-amber-800">
+          <button type="submit" className="rounded-lg bg-brand px-4 py-2 font-medium text-on-brand hover:bg-brand-deep">
             Хайх
           </button>
         </form>
       )}
 
       {tab !== "all" && (
-        <p className="mt-4 text-sm text-stone-600">
+        <p className="mt-4 text-sm text-muted">
           {tab === "review"
             ? "Профайлаа бөглөсөн, шалгалт хүлээж буй бэйкериуд. Эрт ирсэн нь эхэнд."
             : "Нээлттэй боловч дансаа сольсон бэйкериуд. Шилжүүлэг хийхээс өмнө шалгана."}
@@ -128,29 +129,29 @@ export default async function AdminPage({ searchParams }: Props) {
       )}
 
       {result.items.length === 0 ? (
-        <p className="mt-6 rounded-lg bg-stone-100 p-6 text-center text-stone-600" data-testid="empty">
+        <p className="mt-6 rounded-lg bg-tint p-6 text-center text-muted" data-testid="empty">
           Энд одоогоор бэйкери алга.
         </p>
       ) : (
-        <ul className="mt-4 divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
+        <ul className="mt-4 divide-y divide-line rounded-lg border border-line bg-surface">
           {result.items.map((b) => (
             <li key={b.id}>
               <Link
                 href={`/admin/bakeries/${b.slug}`}
                 data-testid="admin-row"
-                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-stone-50"
+                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-tint"
               >
                 <span className="min-w-0">
                   <span className="font-medium">{b.name}</span>
-                  <span className="ml-2 font-mono text-xs text-stone-500">/b/{b.slug}</span>
+                  <span className="ml-2 font-mono text-xs text-muted">/b/{b.slug}</span>
                 </span>
-                <span className="flex items-center gap-2 text-xs text-stone-500">
+                <span className="flex items-center gap-2 text-xs text-muted">
                   {b.createdAt.toISOString().slice(0, 10)}
                   <span className={`rounded-full px-2 py-0.5 font-medium ${STATUS[b.status].className}`}>
                     {STATUS[b.status].label}
                   </span>
                   {b.status === "approved" && !b.bankVerified && (
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-900">Данс шалгаагүй</span>
+                    <span className="rounded-full bg-warn-soft px-2 py-0.5 font-medium text-warn">Данс шалгаагүй</span>
                   )}
                 </span>
               </Link>
@@ -162,7 +163,7 @@ export default async function AdminPage({ searchParams }: Props) {
       {result.pageCount > 1 && (
         <nav aria-label="Хуудаслалт" className="mt-4 flex items-center justify-center gap-4 text-sm">
           {result.page > 1 && (
-            <Link href={href({ tab, status, q, page: result.page - 1 })} className="rounded-lg border border-stone-300 px-3 py-1.5">
+            <Link href={href({ tab, status, q, page: result.page - 1 })} className="rounded-lg border border-line px-3 py-1.5">
               ← Өмнөх
             </Link>
           )}
@@ -170,7 +171,7 @@ export default async function AdminPage({ searchParams }: Props) {
             {result.page} / {result.pageCount}
           </span>
           {result.page < result.pageCount && (
-            <Link href={href({ tab, status, q, page: result.page + 1 })} className="rounded-lg border border-stone-300 px-3 py-1.5">
+            <Link href={href({ tab, status, q, page: result.page + 1 })} className="rounded-lg border border-line px-3 py-1.5">
               Дараах →
             </Link>
           )}

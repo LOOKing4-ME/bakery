@@ -51,7 +51,7 @@ test("the customer reports a problem; an admin refunds part of it and records th
   await login(admin, "admin@test.example", "test-only-admin-password");
   await expect(admin).toHaveURL(/\/admin$/); // admins land on their dashboard
   await admin.goto("/admin");
-  await admin.getByTestId("admin-disputes-link").click();
+  await admin.getByRole("navigation", { name: "Админ цэс" }).getByRole("link", { name: "Маргаан", exact: true }).click();
   await admin.getByTestId("dispute-row").filter({ hasText: code }).click();
   await expect(admin.getByTestId("paid")).toHaveText("50,000₮");
   await expect(admin.getByTestId("dispute-photos").getByRole("img")).toHaveJSProperty("complete", true);
@@ -74,7 +74,8 @@ test("the customer reports a problem; an admin refunds part of it and records th
   // A4: the admin finds the order by its code (typed loosely) and sees its money; the chat only via the dispute.
   await admin.setViewportSize({ width: 375, height: 812 });
   await admin.goto("/admin");
-  await admin.getByTestId("admin-orders-link").click();
+  await admin.getByTestId("nav-orders").click(); // on a phone the admin's bottom bar
+  await expect(admin).toHaveURL(/\/admin\/orders$/);
   await admin.getByLabel("Захиалгын код").fill(code.toLowerCase().replace("-", ""));
   await admin.getByRole("button", { name: "Хайх" }).click();
   await admin.getByTestId("admin-order-row").filter({ hasText: code }).click();

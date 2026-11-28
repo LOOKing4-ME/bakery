@@ -23,6 +23,18 @@ function Icon({ name }: { name: Key }) {
         </>
       )}
       {name === "chat" && <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />}
+      {name === "disputes" && (
+        <>
+          <path d="M12 3l9 16H3z" />
+          <path d="M12 10v4M12 17v.01" />
+        </>
+      )}
+      {name === "money" && (
+        <>
+          <rect x="3" y="6" width="18" height="13" rx="2" />
+          <path d="M3 10h18M7 15h3" />
+        </>
+      )}
       {name === "orders" && (
         <>
           <path d="M6 7h12l-1 13H7z" />

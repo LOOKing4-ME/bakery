@@ -21,15 +21,15 @@ export default async function AdminDisputePage({ params }: Props) {
 
   return (
     <main className="space-y-6">
-      <Link href="/admin/disputes" className="text-sm text-stone-500 hover:text-stone-800">
+      <Link href="/admin/disputes" className="text-sm text-muted hover:text-ink">
         ← Маргаан
       </Link>
       <div>
         <h1 className="font-mono text-2xl font-semibold">{order.code}</h1>
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-muted">
           {order.bakery} · захиалагч {order.customerName} · хүлээлгэж өгсөн {order.handedOverAt ? ubMonthDayTime(order.handedOverAt) : "—"}
         </p>
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-muted">
           Нийт {order.total !== null ? formatMnt(order.total) : "—"} · төлсөн <span data-testid="paid">{formatMnt(order.paid)}</span>
         </p>
       </div>
@@ -42,15 +42,15 @@ export default async function AdminDisputePage({ params }: Props) {
           ))}
         </div>
       )}
-      <section className="rounded-lg border border-stone-200 bg-white p-4">
+      <section className="rounded-lg border border-line bg-surface p-4">
         <h2 className="font-semibold">Чат</h2>
         {messages.length === 0 ? (
-          <p className="mt-2 text-sm text-stone-600">Мессеж алга.</p>
+          <p className="mt-2 text-sm text-muted">Мессеж алга.</p>
         ) : (
           <ul className="mt-2 space-y-2 text-sm" data-testid="admin-chat">
             {messages.map((m, i) => (
               <li key={i}>
-                <span className="text-xs text-stone-500">
+                <span className="text-xs text-muted">
                   {m.from === "customer" ? "Захиалагч" : "Тогооч"} · {ubMonthDayTime(m.createdAt)}
                 </span>
                 <p className="whitespace-pre-line break-words">{m.body}</p>
@@ -60,7 +60,7 @@ export default async function AdminDisputePage({ params }: Props) {
         )}
       </section>
       {dispute.status === "open" && (
-        <section className="rounded-lg border border-amber-300 bg-amber-50 p-4">
+        <section className="rounded-lg border border-warn bg-warn-soft p-4">
           <h2 className="mb-3 font-semibold">Шийдвэр</h2>
           <ResolveDisputeForm disputeId={dispute.id} paid={order.paid} />
         </section>

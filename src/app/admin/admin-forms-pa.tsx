@@ -4,12 +4,12 @@ import { useActionState, useState } from "react";
 import { type AdminFormState, recordManualRefundAction, resolveDisputeAction, retryRefundAction } from "@/modules/platform-admin/actions";
 
 function Feedback({ state }: { state: AdminFormState }) {
-  if (state.error) return <p role="alert" className="text-xs text-red-700">{state.error}</p>;
-  if (state.notice) return <p className="text-xs text-green-700">{state.notice}</p>;
+  if (state.error) return <p role="alert" className="text-xs text-danger">{state.error}</p>;
+  if (state.notice) return <p className="text-xs text-success">{state.notice}</p>;
   return null;
 }
 
-const input = "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm";
+const input = "w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm";
 
 /** Full (QPay), partial (by hand) or reject, with the admin's reason shown to both sides. */
 export function ResolveDisputeForm({ disputeId, paid }: { disputeId: string; paid: number }) {
@@ -41,7 +41,7 @@ export function ResolveDisputeForm({ disputeId, paid }: { disputeId: string; pai
         <textarea name="reason" rows={2} minLength={5} maxLength={500} required className={input} />
       </label>
       <Feedback state={state} />
-      <button type="submit" disabled={pending} className="rounded-lg bg-amber-700 px-4 py-2 text-sm font-medium text-white hover:bg-amber-800 disabled:opacity-60">
+      <button type="submit" disabled={pending} className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-on-brand hover:bg-brand-deep disabled:opacity-60">
         {pending ? "Хадгалж байна…" : "Шийдвэр гаргах"}
       </button>
     </form>
@@ -56,7 +56,7 @@ export function RetryRefund({ refundId }: { refundId: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium hover:bg-stone-100 disabled:opacity-60"
+        className="rounded-lg border border-line px-3 py-1.5 text-xs font-medium hover:bg-tint disabled:opacity-60"
         data-testid="retry-refund"
       >
         {pending ? "…" : "QPay-ээр дахин оролдох"}
@@ -73,9 +73,9 @@ export function ManualRefund({ refundId }: { refundId: string }) {
       <input type="hidden" name="refundId" value={refundId} />
       <label className="text-xs">
         <span className="mb-1 block font-medium">Гүйлгээний дугаар</span>
-        <input name="bankRef" required minLength={3} maxLength={64} className="w-40 rounded-lg border border-stone-300 px-2 py-1.5 text-sm" />
+        <input name="bankRef" required minLength={3} maxLength={64} className="w-40 rounded-lg border border-line px-2 py-1.5 text-sm" />
       </label>
-      <button type="submit" disabled={pending} className="rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-800 disabled:opacity-60">
+      <button type="submit" disabled={pending} className="rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-on-brand hover:bg-brand-deep disabled:opacity-60">
         {pending ? "…" : "Гараар буцаасан"}
       </button>
       <Feedback state={state} />

@@ -9,10 +9,10 @@ import { ApproveForm, ImageToggle, ReviewToggle, SuspendForm, UnsuspendForm } fr
 import { listBakeryReviews, ratingSummary } from "@/modules/reviews";
 
 const STATUS: Record<BakeryStatus, { label: string; className: string }> = {
-  draft: { label: "Ноорог", className: "bg-stone-200 text-stone-800" },
-  pending: { label: "Шалгагдаж байна", className: "bg-amber-100 text-amber-900" },
-  approved: { label: "Нээлттэй", className: "bg-green-100 text-green-800" },
-  suspended: { label: "Түр хаагдсан", className: "bg-red-100 text-red-800" },
+  draft: { label: "Ноорог", className: "bg-tint text-ink" },
+  pending: { label: "Шалгагдаж байна", className: "bg-warn-soft text-warn" },
+  approved: { label: "Нээлттэй", className: "bg-success-soft text-success" },
+  suspended: { label: "Түр хаагдсан", className: "bg-danger-soft text-danger" },
 };
 
 const ACTIONS: Record<AdminActionType, string> = {
@@ -71,7 +71,7 @@ export default async function AdminBakeryPage({ params }: { params: Promise<{ sl
 
   return (
     <div className="space-y-6">
-      <Link href="/admin" className="text-sm text-stone-500 hover:text-stone-800">
+      <Link href="/admin" className="text-sm text-muted hover:text-ink">
         ← Дараалал
       </Link>
 
@@ -80,38 +80,38 @@ export default async function AdminBakeryPage({ params }: { params: Promise<{ sl
         <span data-testid="admin-status" className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS[b.status].className}`}>
           {STATUS[b.status].label}
         </span>
-        <Link href={`/b/${b.slug}`} className="text-sm text-amber-800 underline">
+        <Link href={`/b/${b.slug}`} className="text-sm text-warn underline">
           /b/{b.slug} харах
         </Link>
       </header>
 
       {b.status === "suspended" && b.suspendedReason && (
-        <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900" data-testid="admin-suspended-reason">
+        <p className="rounded-lg border border-danger bg-danger-soft p-3 text-sm text-danger" data-testid="admin-suspended-reason">
           Түр хаасан шалтгаан: {b.suspendedReason}
         </p>
       )}
 
-      <section className="rounded-lg border border-stone-200 bg-white p-4" aria-labelledby="check-title">
+      <section className="rounded-lg border border-line bg-surface p-4" aria-labelledby="check-title">
         <h2 id="check-title" className="font-semibold">
           Шалгах мэдээлэл
         </h2>
-        <p className="mt-1 text-sm text-stone-600">Данс эзэмшигчийн нэр регистртэй (хувь хүн эсвэл компани) таарч байгааг шалгана уу.</p>
+        <p className="mt-1 text-sm text-muted">Данс эзэмшигчийн нэр регистртэй (хувь хүн эсвэл компани) таарч байгааг шалгана уу.</p>
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           {rows.map(([label, value]) => (
             <div key={label} className="contents">
-              <dt className="text-stone-500">{label}</dt>
+              <dt className="text-muted">{label}</dt>
               <dd>{value ?? "—"}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      <section className="space-y-4 rounded-lg border border-stone-200 bg-white p-4" aria-labelledby="decide-title">
+      <section className="space-y-4 rounded-lg border border-line bg-surface p-4" aria-labelledby="decide-title">
         <h2 id="decide-title" className="font-semibold">
           Шийдвэр
         </h2>
         {!b.complete && b.status !== "suspended" && (
-          <p className="text-sm text-stone-600">Профайл бүрэн бөглөгдөөгүй тул батлах боломжгүй.</p>
+          <p className="text-sm text-muted">Профайл бүрэн бөглөгдөөгүй тул батлах боломжгүй.</p>
         )}
         {canApprove && (
           <ApproveForm
@@ -124,24 +124,24 @@ export default async function AdminBakeryPage({ params }: { params: Promise<{ sl
         {b.status === "suspended" && <UnsuspendForm slug={b.slug} />}
       </section>
 
-      <section className="rounded-lg border border-stone-200 bg-white p-4" aria-labelledby="images-title">
+      <section className="rounded-lg border border-line bg-surface p-4" aria-labelledby="images-title">
         <h2 id="images-title" className="font-semibold">
           Зургууд ({images.length})
         </h2>
         {images.length === 0 ? (
-          <p className="mt-2 text-sm text-stone-600">Зураг алга.</p>
+          <p className="mt-2 text-sm text-muted">Зураг алга.</p>
         ) : (
           <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {images.map((img) => (
               <li key={img.key} data-testid="admin-image" className="space-y-1">
-                <div className={`relative aspect-square overflow-hidden rounded-lg bg-stone-100 ${img.hidden ? "opacity-40" : ""}`}>
+                <div className={`relative aspect-square overflow-hidden rounded-lg bg-tint ${img.hidden ? "opacity-40" : ""}`}>
                   {/* Admin-only route: hidden images are 404 on /media for everyone else. */}
                   <Image src={`/admin/media/${img.key}`} alt={img.label} fill unoptimized className="object-cover" />
                 </div>
-                <p className="truncate text-xs text-stone-600">
+                <p className="truncate text-xs text-muted">
                   {KIND[img.kind]}
                   {img.label !== KIND[img.kind] && ` · ${img.label}`}
-                  {img.hidden && <span className="ml-1 font-medium text-red-700">(нуусан)</span>}
+                  {img.hidden && <span className="ml-1 font-medium text-danger">(нуусан)</span>}
                 </p>
                 <ImageToggle slug={b.slug} imageKey={img.key} hidden={img.hidden} />
               </li>
@@ -150,23 +150,23 @@ export default async function AdminBakeryPage({ params }: { params: Promise<{ sl
         )}
       </section>
 
-      <section className="rounded-lg border border-stone-200 bg-white p-4" aria-labelledby="reviews-title">
+      <section className="rounded-lg border border-line bg-surface p-4" aria-labelledby="reviews-title">
         <h2 id="reviews-title" className="font-semibold">
-          Үнэлгээ {rating && <span className="font-normal text-stone-600">· ★ {rating.average.toFixed(1)} · {rating.count}</span>}
+          Үнэлгээ {rating && <span className="font-normal text-muted">· ★ {rating.average.toFixed(1)} · {rating.count}</span>}
         </h2>
         {reviews.length === 0 ? (
-          <p className="mt-2 text-sm text-stone-600">Үнэлгээ алга.</p>
+          <p className="mt-2 text-sm text-muted">Үнэлгээ алга.</p>
         ) : (
-          <ul className="mt-2 divide-y divide-stone-200 text-sm">
+          <ul className="mt-2 divide-y divide-line text-sm">
             {reviews.map((r) => (
               <li key={r.id} className="flex items-start justify-between gap-3 py-2" data-testid="admin-review">
                 <div className="min-w-0">
-                  <span className="text-amber-500">{"★".repeat(r.rating)}</span>
-                  <span className="ml-2 text-xs text-stone-500">
+                  <span className="text-caramel">{"★".repeat(r.rating)}</span>
+                  <span className="ml-2 text-xs text-muted">
                     {r.author} · {r.code}
                     {r.hidden && " · нуусан"}
                   </span>
-                  {r.comment && <p className="mt-1 whitespace-pre-line break-words text-stone-800">{r.comment}</p>}
+                  {r.comment && <p className="mt-1 whitespace-pre-line break-words text-ink">{r.comment}</p>}
                 </div>
                 <ReviewToggle slug={b.slug} reviewId={r.id} hidden={r.hidden} />
               </li>
@@ -175,19 +175,19 @@ export default async function AdminBakeryPage({ params }: { params: Promise<{ sl
         )}
       </section>
 
-      <section className="rounded-lg border border-stone-200 bg-white p-4" aria-labelledby="history-title">
+      <section className="rounded-lg border border-line bg-surface p-4" aria-labelledby="history-title">
         <h2 id="history-title" className="font-semibold">
           Түүх
         </h2>
         {history.length === 0 ? (
-          <p className="mt-2 text-sm text-stone-600">Одоогоор админы үйлдэл алга.</p>
+          <p className="mt-2 text-sm text-muted">Одоогоор админы үйлдэл алга.</p>
         ) : (
           <ol className="mt-3 space-y-2 text-sm">
             {history.map((h) => (
-              <li key={h.id} data-testid="history-row" className="border-l-2 border-stone-200 pl-3">
+              <li key={h.id} data-testid="history-row" className="border-l-2 border-line pl-3">
                 <span className="font-medium">{ACTIONS[h.action]}</span>
-                <span className="text-stone-500"> · {h.adminLabel} · {when.format(h.createdAt)}</span>
-                {h.reason && <p className="text-stone-700">Шалтгаан: {h.reason}</p>}
+                <span className="text-muted"> · {h.adminLabel} · {when.format(h.createdAt)}</span>
+                {h.reason && <p className="text-ink">Шалтгаан: {h.reason}</p>}
               </li>
             ))}
           </ol>

@@ -14,7 +14,7 @@ test("an admin adds, orders and removes the home page's recommended bakeries", a
   await login(page, "admin@test.example", "test-only-admin-password");
   await expect(page).toHaveURL(/\/admin$/); // admins land on their dashboard
   await page.goto("/admin");
-  await page.getByTestId("admin-featured-link").click();
+  await page.getByRole("navigation", { name: "Админ цэс" }).getByRole("link", { name: "Санал болгож буй", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/featured$/);
   await expect(page.getByTestId("featured-count")).toHaveText("0 / 8");
 

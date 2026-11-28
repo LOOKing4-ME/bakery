@@ -16,13 +16,13 @@ function Result({ state, pending }: { state: AdminState; pending: boolean }) {
   if (pending) return null;
   if (state.error)
     return (
-      <p role="alert" data-testid="form-error" className="mt-2 text-sm text-red-700">
+      <p role="alert" data-testid="form-error" className="mt-2 text-sm text-danger">
         {state.error}
       </p>
     );
   if (state.notice)
     return (
-      <p role="status" data-testid="notice" className="mt-2 text-sm text-green-700">
+      <p role="status" data-testid="notice" className="mt-2 text-sm text-success">
         {state.notice}
       </p>
     );
@@ -41,7 +41,7 @@ export function ApproveForm({ slug, version, label }: { slug: string; version: s
     <form action={action}>
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="version" value={version} />
-      <button type="submit" disabled={pending} className={`${button} bg-green-700 text-white hover:bg-green-800`}>
+      <button type="submit" disabled={pending} className={`${button} bg-success text-on-brand hover:brightness-90`}>
         {label}
       </button>
       <Result state={state} pending={pending} />
@@ -62,10 +62,10 @@ export function SuspendForm({ slug }: { slug: string }) {
           minLength={5}
           maxLength={500}
           rows={2}
-          className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2"
+          className="w-full rounded-lg border border-line bg-surface px-3 py-2"
         />
       </label>
-      <button type="submit" disabled={pending} className={`${button} bg-red-700 text-white hover:bg-red-800`}>
+      <button type="submit" disabled={pending} className={`${button} bg-danger text-on-brand hover:brightness-90`}>
         Түр хаах
       </button>
       <Result state={state} pending={pending} />
@@ -78,7 +78,7 @@ export function UnsuspendForm({ slug }: { slug: string }) {
   return (
     <form action={action}>
       <input type="hidden" name="slug" value={slug} />
-      <button type="submit" disabled={pending} className={`${button} border border-stone-300 hover:bg-stone-100`}>
+      <button type="submit" disabled={pending} className={`${button} border border-line hover:bg-tint`}>
         Дахин нээх
       </button>
       <Result state={state} pending={pending} />
@@ -97,12 +97,12 @@ export function ImageToggle({ slug, imageKey, hidden }: { slug: string; imageKey
         type="submit"
         disabled={pending}
         className={`w-full rounded-md px-2 py-1 text-xs font-medium ${
-          hidden ? "bg-stone-800 text-white hover:bg-stone-700" : "border border-stone-300 hover:bg-red-50 hover:text-red-700"
+          hidden ? "bg-brand text-on-brand hover:bg-brand-deep" : "border border-line hover:bg-danger-soft hover:text-danger"
         }`}
       >
         {hidden ? "Буцааж харуулах" : "Нуух"}
       </button>
-      {state.error && <p className="mt-1 text-xs text-red-700">{state.error}</p>}
+      {state.error && <p className="mt-1 text-xs text-danger">{state.error}</p>}
     </form>
   );
 }
@@ -118,13 +118,13 @@ export function ReviewToggle({ slug, reviewId, hidden }: { slug: string; reviewI
         type="submit"
         disabled={pending}
         className={`rounded-md px-2 py-1 text-xs font-medium ${
-          hidden ? "bg-stone-800 text-white hover:bg-stone-700" : "border border-stone-300 hover:bg-red-50 hover:text-red-700"
+          hidden ? "bg-brand text-on-brand hover:bg-brand-deep" : "border border-line hover:bg-danger-soft hover:text-danger"
         }`}
         data-testid="review-toggle"
       >
         {hidden ? "Буцааж харуулах" : "Нуух"}
       </button>
-      {state.error && <p className="mt-1 text-xs text-red-700">{state.error}</p>}
+      {state.error && <p className="mt-1 text-xs text-danger">{state.error}</p>}
     </form>
   );
 }

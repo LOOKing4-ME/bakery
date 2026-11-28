@@ -12,21 +12,21 @@ export default async function AdminDisputesPage() {
   const rows = await listDisputes();
   return (
     <main>
-      <Link href="/admin" className="text-sm text-stone-500 hover:text-stone-800">
+      <Link href="/admin" className="text-sm text-muted hover:text-ink">
         ← Админ
       </Link>
       <h1 className="mt-2 text-2xl font-semibold">Маргаан</h1>
       {rows.length === 0 ? (
-        <p className="mt-6 text-stone-600">Маргаан алга.</p>
+        <p className="mt-6 text-muted">Маргаан алга.</p>
       ) : (
-        <ul className="mt-6 divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
+        <ul className="mt-6 divide-y divide-line rounded-lg border border-line bg-surface">
           {rows.map((d) => (
             <li key={d.id}>
-              <Link href={`/admin/disputes/${d.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-stone-50" data-testid="dispute-row">
+              <Link href={`/admin/disputes/${d.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-tint" data-testid="dispute-row">
                 <span>
                   <span className="font-mono">{d.code}</span> · {d.bakery}
                 </span>
-                <span className={`text-xs ${d.status === "open" ? "font-semibold text-red-700" : "text-stone-500"}`}>
+                <span className={`text-xs ${d.status === "open" ? "font-semibold text-danger" : "text-muted"}`}>
                   {STATUS[d.status]} · {ubMonthDayTime(d.createdAt)}
                 </span>
               </Link>

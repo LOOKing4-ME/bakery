@@ -34,7 +34,7 @@ export function ThemeSwitch({ saved }: { saved: Theme | null }) {
         role="switch"
         aria-checked={dark}
         data-testid="theme-switch"
-        className="flex min-h-[60px] w-full items-center justify-between gap-3 text-[17px] font-bold"
+        className="flex min-h-[60px] w-full items-center justify-between gap-3 whitespace-nowrap text-[17px] font-bold in-[aside]:min-h-11 in-[aside]:text-[15px] in-[aside]:font-semibold"
       >
         Бараан горим
         <span aria-hidden className={`flex h-8 w-[52px] items-center rounded-full p-[3px] transition-colors ${dark ? "justify-end bg-brand" : "justify-start bg-line"}`}>
