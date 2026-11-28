@@ -12,14 +12,16 @@ test("a customer opens a draft bakery and becomes a baker", async ({ page }, inf
   await page.screenshot({ path: info.outputPath("profile.png") });
   await page.getByRole("link", { name: "Бэйкери нээх" }).click();
   await expect(page).toHaveURL("/dashboard/bakery/new");
-  await expect(page.getByLabel("Холбоо барих утас")).toHaveValue(user.e164);
+  await expect(page.getByLabel("Утас", { exact: true })).toHaveValue(user.e164);
 
   // The address is suggested from the Cyrillic name until the owner edits it.
-  await page.getByLabel("Бэйкерийн нэр").fill("Сайхан Бялуу");
-  await expect(page.getByLabel("Дэлгүүрийн хаяг")).toHaveValue("saikhan-byaluu");
+  await page.getByLabel("Нэр", { exact: true }).fill("Сайхан Бялуу");
+  await expect(page.getByLabel("Хаяг", { exact: true })).toHaveValue("saikhan-byaluu");
 
   const slug = `saikhan-${uniqueSuffix()}`;
-  await page.getByLabel("Дэлгүүрийн хаяг").fill(slug);
+  await page.getByLabel("Хаяг", { exact: true }).fill(slug);
+  // Two steps (canvas "13 · Бэйкери нээх"): first name, address and phone, then what it does.
+  await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
   await page.getByRole("radio", { name: /Тийм/ }).check();
   await page.setViewportSize({ width: 375, height: 812 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
@@ -47,9 +49,10 @@ test("taken and reserved addresses are refused with the typed values kept", asyn
   const slug = `taken-${uniqueSuffix()}`;
   await registerUser(page);
   await page.goto("/dashboard/bakery/new");
+  await page.getByLabel("Нэр", { exact: true }).fill("Анхны");
+  await page.getByLabel("Хаяг", { exact: true }).fill(slug);
+  await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
   await page.getByRole("radio", { name: /Үгүй/ }).check();
-  await page.getByLabel("Бэйкерийн нэр").fill("Анхны");
-  await page.getByLabel("Дэлгүүрийн хаяг").fill(slug);
   await page.getByRole("button", { name: "Бэйкери нээх" }).click();
   await expect(page).toHaveURL("/dashboard");
 
@@ -58,15 +61,21 @@ test("taken and reserved addresses are refused with the typed values kept", asyn
   await registerUser(tab);
   await tab.goto("/dashboard");
   await expect(tab).toHaveURL("/dashboard/bakery/new");
+  await tab.getByLabel("Нэр", { exact: true }).fill("Хоёр дахь");
+  await tab.getByLabel("Хаяг", { exact: true }).fill(slug);
+  await tab.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
   await tab.getByRole("radio", { name: /Тийм/ }).check();
-  await tab.getByLabel("Бэйкерийн нэр").fill("Хоёр дахь");
-  await tab.getByLabel("Дэлгүүрийн хаяг").fill(slug);
   await tab.getByRole("button", { name: "Бэйкери нээх" }).click();
   await expect(tab.getByTestId("form-error")).toContainText("өөр бэйкери ашиглаж");
-  await expect(tab.getByLabel("Бэйкерийн нэр")).toHaveValue("Хоёр дахь");
+  await expect(tab.getByLabel("Нэр", { exact: true })).toHaveValue("Хоёр дахь");
+  // Back on the first step; the answer on the second is kept too.
+  await tab.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
   await expect(tab.getByRole("radio", { name: /Тийм/ })).toBeChecked();
+  await tab.getByRole("button", { name: "Өмнөх алхам" }).click();
 
-  await tab.getByLabel("Дэлгүүрийн хаяг").fill("admin");
+  // The refusal takes the owner back to the first step, where the address is.
+  await tab.getByLabel("Хаяг", { exact: true }).fill("admin");
+  await tab.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
   await tab.getByRole("button", { name: "Бэйкери нээх" }).click();
   await expect(tab.getByTestId("form-error")).toContainText("ашиглах боломжгүй");
   await other.close();

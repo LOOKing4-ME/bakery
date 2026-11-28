@@ -54,8 +54,9 @@ export async function login(page: Page, identifier: string, password: string) {
 export async function openBakery(page: Page, name = "Сайхан Бялуу") {
   const slug = `shop-${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
   await page.goto("/dashboard/bakery/new");
-  await page.getByLabel("Бэйкерийн нэр").fill(name);
-  await page.getByLabel("Дэлгүүрийн хаяг").fill(slug);
+  await page.getByLabel("Нэр", { exact: true }).fill(name);
+  await page.getByLabel("Хаяг", { exact: true }).fill(slug);
+  await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
   await page.getByRole("radio", { name: /Үгүй/ }).check();
   await page.getByRole("button", { name: "Бэйкери нээх" }).click();
   await expect(page.getByTestId("bakery-status")).toHaveText("Ноорог");

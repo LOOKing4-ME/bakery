@@ -29,18 +29,31 @@ export function QuoteForm(p: QuoteProps) {
   return (
     <form action={action} onSubmit={submitWith(action)} className="space-y-3" data-testid="quote-form">
       <input type="hidden" name="code" value={p.code} />
-      <label className="block text-[15px]">
-        <span className="mb-1.5 block font-extrabold">Тортны үнэ (₮)</span>
-        <input
-          name="cakePrice"
-          inputMode="numeric"
-          required
-          value={price}
-          onChange={(e) => setPrice(e.target.value)}
-          className={inputClass}
-        />
-        {p.estimate !== null && <span className="mt-1 block text-xs text-muted">Тооцоолуурын дүн: {formatMnt(p.estimate)}</span>}
-      </label>
+      <div className="flex flex-col gap-2.5">
+        <label htmlFor="cake-price" className="text-[15px] font-bold">
+          Тортны үнэ (₮)
+        </label>
+        <span className="flex h-16 items-center rounded-[1.125rem] border-2 border-ink px-5 focus-within:border-brand">
+          <input
+            id="cake-price"
+            name="cakePrice"
+            inputMode="numeric"
+            required
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            className="min-w-0 flex-1 bg-transparent text-2xl font-extrabold outline-none"
+          />
+          <span aria-hidden className="text-xl font-bold text-muted">
+            ₮
+          </span>
+        </span>
+        {deposit !== null && (
+          <span className="text-sm text-muted">
+            Захиалагч {p.depositPercent}% урьдчилгаа буюу {formatMnt(deposit)} төлнө.
+          </span>
+        )}
+        {p.estimate !== null && <span className="text-xs text-muted">Тооцоолуурын дүн: {formatMnt(p.estimate)}</span>}
+      </div>
       <label className="block text-[15px]">
         <span className="mb-1.5 block font-extrabold">Тайлбар {differs ? "(заавал — үнэ өөр байна)" : "(заавал биш)"}</span>
         <textarea name="note" rows={3} maxLength={500} required={differs} className={inputClass} placeholder="Юу нэмэгдсэн, хасагдсан гэх мэт" />

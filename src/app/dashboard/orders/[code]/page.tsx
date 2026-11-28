@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { notFound } from "next/navigation";
 import { depositFor, chatOpen, loadOrderFor, PAID_STATUSES, readThread } from "@/modules/custom-order";
@@ -36,23 +37,63 @@ export default async function BakerOrderPage({ params }: Props) {
 
   return (
     <article data-testid="baker-order">
-      <PageHeader
-        title={
-          <span className="font-mono" data-testid="order-code">
-            {order.code}
-          </span>
-        }
-        back={{ href: "/dashboard/orders", label: "Захиалга руу буцах" }}
-        action={
-          <a href="#chat" aria-label="Чат" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-tint text-brand">
-            <svg aria-hidden viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round">
-              <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" />
-            </svg>
-          </a>
-        }
-      />
-      <StatusBadge status={order.status} audience="baker" />
-      <p className="mt-1 text-muted">{order.kind === "custom" ? "Өөрийн торт" : "Бэлэн бүтээгдэхүүн"}</p>
+      {order.kind === "custom" && order.status === "requested" ? (
+        // A new request (canvas "16 · Үнийн санал"): who and what, then the price.
+        <div className="flex flex-col gap-8 px-2 pt-3">
+          <div className="flex items-center justify-between">
+            <Link
+              href="/dashboard/orders"
+              data-back=""
+              aria-label="Захиалга руу буцах"
+              className="flex size-11 items-center justify-center rounded-full border border-line bg-field"
+            >
+              <svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+            </Link>
+            <span className="text-sm font-semibold text-muted">Шинэ хүсэлт</span>
+          </div>
+          <div className="flex flex-col gap-2">
+            <p className="text-[13px] font-bold uppercase tracking-wider text-muted">
+              {order.customer.name} · <span data-testid="order-code">{order.code}</span>
+            </p>
+            <h1 className="text-[28px] font-extrabold leading-tight tracking-tight">Энэ тортонд үнэ санал болго</h1>
+          </div>
+        </div>
+      ) : (
+        <PageHeader
+          title={
+            <span className="font-mono" data-testid="order-code">
+              {order.code}
+            </span>
+          }
+          back={{ href: "/dashboard/orders", label: "Захиалга руу буцах" }}
+          action={
+            <a href="#chat" aria-label="Чат" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-tint text-brand">
+              <svg aria-hidden viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round">
+                <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" />
+              </svg>
+            </a>
+          }
+        />
+      )}
+      {/* The new-request header already says what this is. */}
+      {!(order.kind === "custom" && order.status === "requested") && (
+        <>
+          <StatusBadge status={order.status} audience="baker" />
+          <p className="mt-1 text-muted">{order.kind === "custom" ? "Өөрийн торт" : "Бэлэн бүтээгдэхүүн"}</p>
+        </>
+      )}
       {order.closedReason && (
         <p className="mt-3 rounded-2xl bg-field p-3 text-sm text-ink" data-testid="closed-reason">
           {order.closedReason}
@@ -62,7 +103,9 @@ export default async function BakerOrderPage({ params }: Props) {
       {order.status === "awaiting_deposit" && order.depositDueAt && order.currentQuote && (
         <DepositDue dueAt={order.depositDueAt} deposit={order.currentQuote.deposit} audience="baker" />
       )}
-      {order.currentQuote && <QuoteSummary quote={order.currentQuote} title={order.kind === "products" ? "Захиалгын дүн" : "Илгээсэн санал"} kind={order.kind} />}
+      {order.currentQuote && (
+        <QuoteSummary quote={order.currentQuote} title={order.kind === "products" ? "Захиалгын дүн" : "Илгээсэн санал"} kind={order.kind} />
+      )}
       <OrderSummary order={order} audience="baker" />
 
       {canQuote && (
@@ -92,7 +135,8 @@ export default async function BakerOrderPage({ params }: Props) {
       )}
       {order.status === "awaiting_balance" && order.currentQuote && (
         <p className="mt-6 rounded-3xl bg-warn-soft p-4 text-[15px] text-warn" data-testid="balance-waiting">
-          Захиалагч үлдэгдэл {formatMnt(order.currentQuote.total - order.currentQuote.deposit)}-ийг төлөхийг хүлээж байна. Төлөгдмөгц танд мэдэгдэл очно.
+          Захиалагч үлдэгдэл {formatMnt(order.currentQuote.total - order.currentQuote.deposit)}-ийг төлөхийг хүлээж байна. Төлөгдмөгц танд мэдэгдэл
+          очно.
         </p>
       )}
       {order.status === "ready" && (
