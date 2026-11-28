@@ -10,7 +10,8 @@ const SWIPE_PX = 40;
  * A bakery card's product photos: they cross-fade while the card is on screen, or follow a swipe. Only the photos
  * already shown and the next one are in the page, so the rest are not downloaded for cards nobody looks at.
  */
-export function CardPhotos({ urls }: { urls: string[] }) {
+/** compact: a small square (the home list): no dots, the photos only take turns. */
+export function CardPhotos({ urls, compact = false }: { urls: string[]; compact?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const startX = useRef<number | null>(null);
   const swiped = useRef(false);
@@ -88,7 +89,7 @@ export function CardPhotos({ urls }: { urls: string[] }) {
           className={`object-cover transition-opacity duration-700 motion-reduce:transition-none ${i === current ? "opacity-100" : "opacity-0"}`}
         />
       ))}
-      {urls.length > 1 && (
+      {urls.length > 1 && !compact && (
         <div aria-hidden className="absolute inset-x-0 bottom-5 flex justify-center gap-1.5">
           {urls.map((url, i) => (
             <span key={url} className={`h-[7px] rounded-full transition-[width] ${i === current ? "w-5 bg-brand" : "w-[7px] bg-white"}`} />

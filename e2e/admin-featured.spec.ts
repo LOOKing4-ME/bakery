@@ -5,7 +5,7 @@ import { login } from "./helpers";
 // SPEC-design-v2.md: the admin picks the home page's "Санал болгож буй" bakeries and their order; every press is
 // saved at once. Others get no access.
 test("an admin adds, orders and removes the home page's recommended bakeries", async ({ page }, info) => {
-  sql(`DELETE FROM "FeaturedBakery";`);
+  sql(`DELETE FROM "FeaturedBakery";`); // shared table: start empty
   const tag = Date.now().toString(36);
   const [first, second] = [`Санал А ${tag}`, `Санал Б ${tag}`];
   seedOpenBakery(first);

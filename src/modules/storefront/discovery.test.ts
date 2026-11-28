@@ -129,6 +129,19 @@ describe("listBakeries: several filters, search and card details", () => {
     expect(await slugs({ q: "   " })).toHaveLength(2);
   });
 
+  it("finds bakeries by district name too, and keeps only custom-cake bakeries on request", async () => {
+    const khan = await bakery("in-khan", { district: "khan_uul", name: "Нэг" });
+    await bakery("in-bayangol", { district: "bayangol", name: "Хоёр" });
+    await bakery("khan-named", { district: "bayangol", name: "Хан Бялуу" });
+    expect(await slugs({ q: "хан-уул" })).toEqual(["in-khan"]);
+    expect(await slugs({ q: "Хан" })).toEqual(["in-khan", "khan-named"]);
+    expect(await slugs({ q: "х" })).toEqual(["in-bayangol", "khan-named"]); // one letter matches names only
+    expect(await slugs({ custom: true })).toEqual([]);
+    await db.cakeSize.create({ data: { bakeryId: khan, name: "1 кг", basePrice: 40000 } });
+    expect(await slugs({ custom: true })).toEqual(["in-khan"]);
+    expect(await slugs({ custom: true, q: "баянгол" })).toEqual([]);
+  });
+
   it("shows product photos: one of each product first, at most five, never hidden or unavailable ones", async () => {
     const id = await bakery("photos");
     const product = (name: string, position: number, imageKeys: string[], available = true) =>
@@ -159,6 +172,7 @@ describe("parseDiscovery and discoveryHref", () => {
       districts: ["khan_uul"],
       eventTypes: ["wedding"],
       delivery: false,
+      custom: false,
       page: 1,
     });
     expect(parseDiscovery({ district: ["khan_uul", "toString", "khan_uul"], event: ["kids", "__proto__"], delivery: "1", q: " торт ", page: "3" })).toEqual({
@@ -166,17 +180,36 @@ describe("parseDiscovery and discoveryHref", () => {
       districts: ["khan_uul"],
       eventTypes: ["kids"],
       delivery: true,
+      custom: false,
       page: 3,
     });
-    expect(parseDiscovery({ q: ["a", "b"], page: "-2", delivery: "yes" })).toEqual({ q: "a", districts: [], eventTypes: [], delivery: false, page: 1 });
+    expect(parseDiscovery({ q: ["a", "b"], page: "-2", delivery: "yes" })).toEqual({ q: "a", districts: [], eventTypes: [], delivery: false, custom: false, page: 1 });
+    expect(parseDiscovery({ custom: "1" }).custom).toBe(true);
+    expect(parseDiscovery({ custom: "yes" }).custom).toBe(false);
     expect(parseDiscovery({ q: "x".repeat(200) }).q).toHaveLength(80);
   });
 
   it("builds a link that parses back to the same filter", () => {
-    const f = parseDiscovery({ district: ["khan_uul", "bayangol"], event: "kids", delivery: "1", q: "бялуу & торт" });
+    const f = parseDiscovery({ district: ["khan_uul", "bayangol"], event: "kids", delivery: "1", custom: "1", q: "бялуу & торт" });
     const href = discoveryHref({ ...f, page: 2 });
     const u = new URL(href, "http://x");
-    expect(parseDiscovery({ district: u.searchParams.getAll("district"), event: u.searchParams.getAll("event"), delivery: u.searchParams.get("delivery")!, q: u.searchParams.get("q")!, page: u.searchParams.get("page")! })).toEqual({ ...f, page: 2 });
+    expect(parseDiscovery({ district: u.searchParams.getAll("district"), event: u.searchParams.getAll("event"), delivery: u.searchParams.get("delivery")!, custom: u.searchParams.get("custom")!, q: u.searchParams.get("q")!, page: u.searchParams.get("page")! })).toEqual({ ...f, page: 2 });
     expect(discoveryHref(parseDiscovery({}))).toBe("/");
+  });
+});
+
+describe("suggestBakeries", () => {
+  beforeEach(resetDatabase);
+
+  it("gives at most four open bakeries by name or district, nothing for an empty box", async () => {
+    for (const n of ["Нэг", "Хоёр", "Гурав", "Дөрөв", "Тав"]) await bakery(`s-${n.length}-${Math.random().toString(36).slice(2, 6)}`, { name: `${n} Бялуу`, district: "khan_uul" });
+    await bakery("hidden-one", { name: "Нуусан Бялуу", status: "pending" });
+    const { suggestBakeries } = await import("./discovery");
+    expect(await suggestBakeries("  ")).toEqual([]);
+    const found = await suggestBakeries("бялуу");
+    expect(found).toHaveLength(4);
+    expect(found.every((s) => s.district === "Хан-Уул")).toBe(true);
+    expect(found.map((s) => s.name)).not.toContain("Нуусан Бялуу");
+    expect((await suggestBakeries("хан-уул")).length).toBe(4);
   });
 });

@@ -18,7 +18,8 @@ export type BakeryCard = {
   images: string[];
 };
 
-export type DiscoveryFilter = { q?: string; districts?: District[]; eventTypes?: EventType[]; delivery?: boolean; page?: number };
+/** custom: bakeries that take custom-cake orders (today: with at least one cake size; cake-builder will refine it). */
+export type DiscoveryFilter = { q?: string; districts?: District[]; eventTypes?: EventType[]; delivery?: boolean; custom?: boolean; page?: number };
 
 type Param = string | string[] | undefined;
 const all = (v: Param) => (v === undefined ? [] : [v].flat());
@@ -28,12 +29,13 @@ const known = <K extends string>(map: Record<K, string>, v: Param) =>
   [...new Set(all(v))].filter((k): k is K => Object.hasOwn(map, k));
 
 /** Reads the home page's query string. Unknown values are ignored; ?district= and ?event= may repeat. */
-export function parseDiscovery(params: { q?: Param; district?: Param; event?: Param; delivery?: Param; page?: Param }): Required<DiscoveryFilter> {
+export function parseDiscovery(params: { q?: Param; district?: Param; event?: Param; delivery?: Param; custom?: Param; page?: Param }): Required<DiscoveryFilter> {
   return {
     q: (all(params.q)[0] ?? "").trim().slice(0, MAX_QUERY),
     districts: known(DISTRICTS, params.district),
     eventTypes: known(EVENT_TYPES, params.event),
     delivery: all(params.delivery)[0] === "1",
+    custom: all(params.custom)[0] === "1",
     page: Math.max(1, Number.parseInt(all(params.page)[0] ?? "1", 10) || 1),
   };
 }
@@ -44,6 +46,7 @@ export function discoveryHref(filter: DiscoveryFilter): string {
   for (const d of filter.districts ?? []) s.append("district", d);
   for (const e of filter.eventTypes ?? []) s.append("event", e);
   if (filter.delivery) s.set("delivery", "1");
+  if (filter.custom) s.set("custom", "1");
   if (filter.page && filter.page > 1) s.set("page", String(filter.page));
   return s.size ? `/?${s}` : "/";
 }
@@ -51,7 +54,14 @@ export function discoveryHref(filter: DiscoveryFilter): string {
 /** LIKE wildcards are plain characters in a search box. */
 export const escapeLike = (s: string) => s.replace(/[\\%_]/g, "\\$&");
 
-function whereFor({ q, districts = [], eventTypes = [], delivery }: DiscoveryFilter): Prisma.BakeryWhereInput {
+/** Districts whose name contains the search text, so "хан-уул" finds bakeries there (SPEC-design-v2.md). */
+export function districtsMatching(text: string): District[] {
+  const t = text.trim().toLowerCase();
+  if (t.length < 2) return [];
+  return (Object.entries(DISTRICTS) as [District, string][]).filter(([, label]) => label.toLowerCase().includes(t)).map(([code]) => code);
+}
+
+function whereFor({ q, districts = [], eventTypes = [], delivery, custom }: DiscoveryFilter): Prisma.BakeryWhereInput {
   const text = q?.trim().slice(0, MAX_QUERY);
   const profile: Prisma.StorefrontProfileWhereInput[] = [];
   if (eventTypes.length) profile.push({ eventTypes: { hasSome: eventTypes } });
@@ -60,9 +70,18 @@ function whereFor({ q, districts = [], eventTypes = [], delivery }: DiscoveryFil
   } else if (districts.length) {
     profile.push({ OR: [{ district: { in: districts } }, { deliveryEnabled: true, deliveryDistricts: { hasSome: districts } }] });
   }
+  const inDistrict = text ? districtsMatching(text) : [];
   return {
     status: "approved",
-    ...(text ? { name: { contains: escapeLike(text), mode: "insensitive" } } : {}),
+    ...(text
+      ? {
+          OR: [
+            { name: { contains: escapeLike(text), mode: "insensitive" } },
+            ...(inDistrict.length ? [{ storefront: { district: { in: inDistrict } } }] : []),
+          ],
+        }
+      : {}),
+    ...(custom ? { cakeSizes: { some: {} } } : {}),
     ...(profile.length ? { storefront: { AND: profile } } : {}),
   };
 }
@@ -127,4 +146,19 @@ export async function listBakeries(filter: DiscoveryFilter = {}) {
   ]);
   const items = await toCards(rows);
   return { items, total, page, pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+}
+
+export type Suggestion = { slug: string; name: string; district: string | null };
+
+/** Up to four open bakeries for the search box as the visitor types: by name or district. */
+export async function suggestBakeries(q: string): Promise<Suggestion[]> {
+  const text = q.trim().slice(0, MAX_QUERY);
+  if (!text) return [];
+  const rows = await db.bakery.findMany({
+    where: whereFor({ q: text }),
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+    take: 4,
+    select: { slug: true, name: true, storefront: { select: { district: true } } },
+  });
+  return rows.map((b) => ({ slug: b.slug, name: b.name, district: b.storefront?.district ? DISTRICTS[b.storefront.district] : null }));
 }

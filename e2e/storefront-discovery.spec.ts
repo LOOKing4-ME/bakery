@@ -26,42 +26,52 @@ test("visitors find an approved bakery by district and event (spec: Хан-Уу�
 
   approveBakery(slug);
 
-  // Filter through the form.
+  // Filters open from the search box (SPEC-design-v2.md).
   await tab.goto("/");
+  const search = tab.getByRole("searchbox", { name: "Бэйкери хайх" });
   const filters = tab.getByRole("navigation", { name: "Шүүлтүүр" });
+  await expect(filters).toBeHidden();
+  await search.click();
   await filters.getByRole("link", { name: "Хурим" }).click();
   await expect(tab).toHaveURL(/event=wedding/);
-  await expect(filters.getByRole("link", { name: "Хурим" })).toHaveAttribute("aria-current", "true");
+  const chosen = tab.getByRole("list", { name: "Сонгосон шүүлтүүр" });
+  await expect(chosen.getByRole("link", { name: "Хурим шүүлтүүрийг арилгах" })).toBeVisible();
 
-  // The district sheet: a modal dialog that Esc closes, giving the focus back, and that keeps the other filters.
-  const opener = filters.getByRole("button", { name: /Дүүрэг/ });
-  await opener.click();
-  const sheet = tab.getByRole("dialog", { name: "Дүүрэг сонгох" });
-  await expect(sheet).toBeVisible();
-  await tab.keyboard.press("Escape");
-  await expect(sheet).toBeHidden();
-  await expect(opener).toBeFocused();
-  await opener.click();
-  await sheet.getByLabel("Хан-Уул").check();
-  await sheet.getByLabel("Налайх").check();
-  await sheet.getByRole("button", { name: "Шүүх" }).click();
-  await expect(tab).toHaveURL(/event=wedding.*district=khan_uul|district=.*event=wedding/);
-  await expect(opener).toHaveText("Дүүрэг · 2");
-  await expect(card).toHaveCount(1);
-  await expect(card).toContainText("Хан-Уул");
-  await expect(card).not.toContainText("₮"); // no price on the card
-
-  // Search keeps the filters and finds by name.
-  await tab.getByRole("searchbox", { name: "Бэйкери хайх" }).fill(name.toLowerCase());
+  // A district is found by typing its name; the other filters stay.
+  await search.fill("хан-уул");
   await tab.keyboard.press("Enter");
   await expect(tab).toHaveURL(/q=/);
   await expect(tab).toHaveURL(/event=wedding/);
   await expect(card).toHaveCount(1);
+  await expect(card).toContainText("Хан-Уул");
+  await expect(card).not.toContainText("₮"); // no price on the card
 
-  // This bakery does not deliver.
+  // Old links with a district still work, and the district shows as a chosen filter.
+  await tab.goto("/?district=khan_uul&district=nalaikh&event=wedding");
+  await expect(card).toHaveCount(1);
+  await expect(chosen.getByRole("link", { name: "Налайх шүүлтүүрийг арилгах" })).toBeVisible();
+
+  // Search by name, as you type: the bakery is suggested and opens.
+  await tab.goto("/?event=wedding");
+  await search.fill(name.toLowerCase());
+  await tab.getByTestId("search-panel").getByRole("link", { name: new RegExp(name) }).click();
+  await expect(tab).toHaveURL(`/b/${slug}`);
+  await tab.goBack();
+
+  // This bakery does not deliver; custom cakes it does (it has cake sizes).
+  await tab.goto("/?event=wedding");
+  await search.click();
   await filters.getByRole("link", { name: "Хүргэлттэй" }).click();
+  await expect(tab).toHaveURL(/delivery=1/);
   await expect(card).toHaveCount(0);
-  await filters.getByRole("link", { name: "Бүгд" }).click();
+  await chosen.getByRole("link", { name: "Хүргэлттэй шүүлтүүрийг арилгах" }).click();
+  await search.click();
+  await filters.getByRole("link", { name: "Захиалгат торт хийдэг" }).click();
+  await expect(tab).toHaveURL(/custom=1/);
+  await expect(card).toHaveCount(1);
+  await chosen.getByRole("link", { name: "Хурим шүүлтүүрийг арилгах" }).click();
+  await expect(tab).toHaveURL(/\/\?custom=1$/); // the next chip's link is only right on the new page
+  await chosen.getByRole("link", { name: "Захиалгат торт хийдэг шүүлтүүрийг арилгах" }).click();
   await expect(tab).toHaveURL(/\/$/);
 
   // Not in other combinations.
@@ -85,7 +95,7 @@ test("visitors find an approved bakery by district and event (spec: Хан-Уу�
   await visitor.close();
 });
 
-test("the home page: photos rotate and swipe, the top fades while the filters stay", async ({ page, browser }, info) => {
+test("the home page: photos take turns in the list, the top slides away and comes back", async ({ page, browser }, info) => {
   const name = `Зурагт Бялуу ${Date.now().toString(36)}`;
   await registerUser(page);
   const slug = await openBakery(page, name);
@@ -115,25 +125,29 @@ test("the home page: photos rotate and swipe, the top fades while the filters st
   await expect(photos).toHaveAttribute("data-current", "1", { timeout: 8000 }); // by itself
   const now = await photos.getAttribute("data-current");
   const box = (await photos.boundingBox())!;
-  await tab.mouse.move(box.x + 250, box.y + 60);
+  // A swipe across the small square, start and end inside it.
+  await tab.mouse.move(box.x + box.width - 4, box.y + box.height / 2);
   await tab.mouse.down();
-  await tab.mouse.move(box.x + 60, box.y + 60);
+  await tab.mouse.move(box.x + 6, box.y + box.height / 2, { steps: 4 });
   await tab.mouse.up();
   await expect(photos).not.toHaveAttribute("data-current", now!);
   await expect(tab).toHaveURL(/\/$/); // a swipe does not open the bakery
 
-  const top = tab.getByTestId("home-top");
+  // SPEC-design-v2.md: scrolling down slides the search away, a little back up brings it again.
+  const top = tab.getByTestId("home-header");
   await tab.evaluate(() => window.scrollTo(0, 0));
-  await expect(top).toHaveCSS("opacity", "1");
+  await expect(top).toHaveAttribute("data-hidden", "false");
   await tab.screenshot({ path: info.outputPath("home.png") });
   await tab.evaluate(() => {
     document.body.style.minHeight = "2000px"; // enough to scroll however few bakeries there are
-    window.scrollTo(0, 500);
   });
-  await expect(top).toHaveCSS("opacity", "0");
-  const bar = (await tab.getByRole("navigation", { name: "Шүүлтүүр" }).boundingBox())!;
-  expect(Math.round(bar.y)).toBe(0);
+  await tab.mouse.wheel(0, 500);
+  await expect(top).toHaveAttribute("data-hidden", "true");
   await tab.screenshot({ path: info.outputPath("home-scrolled.png") });
+  await tab.mouse.wheel(0, -120);
+  await expect(top).toHaveAttribute("data-hidden", "false");
+  // It slides back in (250 ms), then sits at the top of the screen.
+  await expect.poll(async () => Math.round((await top.boundingBox())!.y)).toBe(0);
   expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 
   // Less motion: nothing rotates by itself.
@@ -149,11 +163,15 @@ test("home filters work without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const tab = await context.newPage();
   await tab.goto("/");
+  // The filters open with the focus on the search box (CSS), no script needed.
+  const search = tab.getByRole("searchbox", { name: "Бэйкери хайх" });
+  await search.click();
   await tab.getByRole("navigation", { name: "Шүүлтүүр" }).getByRole("link", { name: "Хүргэлттэй" }).click();
   await expect(tab).toHaveURL(/delivery=1/);
   await expect(tab.getByTestId("result-count")).toBeVisible();
-  await tab.getByRole("combobox", { name: "Дүүрэг" }).selectOption("nalaikh");
-  await tab.getByRole("button", { name: "Шүүх" }).click();
-  await expect(tab).toHaveURL(/delivery=1.*district=nalaikh/);
+  await search.fill("налайх");
+  await search.press("Enter");
+  await expect(tab).toHaveURL(/delivery=1.*q=/);
+  await expect(tab.getByRole("link", { name: "Хүргэлттэй шүүлтүүрийг арилгах" })).toBeVisible();
   await context.close();
 });

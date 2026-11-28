@@ -1,6 +1,6 @@
 import { seedExamplePricing } from "./db";
 import { expect, newClient, test } from "./fixtures";
-import { approveBakery, completeProfile, openBakery, registerUser } from "./helpers";
+import { approveBakery, completeProfile, openBakery, registerUser, login } from "./helpers";
 
 // Site design: pages move, but never get in the way. (How it looks is for people; this is that it works.)
 test("page transitions keep navigation working, also when interrupted and with less motion", async ({ page, browser }) => {
@@ -51,10 +51,13 @@ test("page transitions keep navigation working, also when interrupted and with l
 });
 
 test("a sheet closes when its handle is pulled down, and stays when pulled a little", async ({ page }) => {
+  // The home page has no sheet any more (SPEC-design-v2.md); the admin's "add a bakery" sheet is the same component.
+  await login(page, "admin@test.example", "test-only-admin-password");
+  await expect(page.getByTestId("current-user")).toBeVisible();
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/");
-  await page.getByRole("button", { name: /Дүүрэг/ }).click();
-  const sheet = page.getByRole("dialog", { name: "Дүүрэг сонгох" });
+  await page.goto("/admin/featured");
+  await page.getByRole("button", { name: /Бэйкери нэмэх|Дүүрсэн/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Бэйкери нэмэх" });
   await expect(sheet).toBeVisible();
   const pull = async (by: number) => {
     const handle = page.getByTestId("sheet-handle");
