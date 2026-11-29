@@ -33,7 +33,7 @@ const ROUTES = [
   "/", "/login", "/register", "/forgot", "/b/warm-up", "/b/warm-up/cake", "/b/warm-up/order/products",
   "/dashboard", "/dashboard/bakery/new", "/dashboard/bakery/profile", "/dashboard/storefront",
   "/dashboard/storefront/fulfillment", "/dashboard/storefront/portfolio", "/dashboard/storefront/cake",
-  "/dashboard/storefront/products", "/admin", "/admin/bakeries/warm-up",
+  "/dashboard/storefront/products", "/admin", "/admin/bakeries", "/admin/bakeries/warm-up",
   "/orders", "/orders/AAAA-2222", "/orders/media/AAAAAAAAAAAAAAAAAAAAAA.webp",
   "/dashboard/orders", "/dashboard/orders/AAAA-2222",
 ];

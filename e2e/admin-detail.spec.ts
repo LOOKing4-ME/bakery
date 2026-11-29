@@ -26,7 +26,7 @@ test("the admin reviews, approves, hides an image, suspends and reopens a bakery
   const admin = await adminContext.newPage();
   await login(admin, "admin@test.example", "test-only-admin-password");
   await expect(admin).toHaveURL(/\/admin$/); // admins land on their dashboard
-  await admin.goto("/admin");
+  await admin.goto("/admin/bakeries");
   await admin.getByTestId("admin-row").filter({ hasText: name }).click();
   await expect(admin).toHaveURL(`/admin/bakeries/${slug}`);
 

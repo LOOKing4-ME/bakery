@@ -40,7 +40,7 @@ test("an admin takes a new bakery from the queue through moderation and back", a
   const admin = await adminContext.newPage();
   await login(admin, "admin@test.example", "test-only-admin-password");
   await expect(admin).toHaveURL(/\/admin$/); // admins land on their dashboard
-  await admin.goto("/admin");
+  await admin.goto("/admin/bakeries");
   await expect(admin.getByTestId("tab-review")).toHaveAttribute("aria-current", "page");
   await admin.getByTestId("admin-row").filter({ hasText: name }).click();
   await expect(admin).toHaveURL(`/admin/bakeries/${slug}`);
@@ -48,7 +48,7 @@ test("an admin takes a new bakery from the queue through moderation and back", a
   await expect(admin.getByTestId("admin-status")).toHaveText("Нээлттэй");
   await expect.poll(async () => (await lastNotification(owner.e164)).text).toContain("нээгдлээ");
 
-  await admin.goto("/admin");
+  await admin.goto("/admin/bakeries");
   await expect(admin.getByTestId("admin-row").filter({ hasText: name })).toHaveCount(0);
 
   expect((await tab.goto(`/b/${slug}`))?.status()).toBe(200);

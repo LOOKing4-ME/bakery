@@ -9,7 +9,7 @@ const GROUPS: { title?: string; items: { label: string; href: string }[] }[] = [
     items: [
       { label: "Самбар", href: "/admin" },
       { label: "Захиалга", href: "/admin/orders" },
-      { label: "Бэйкериуд", href: "/admin?tab=all" },
+      { label: "Бэйкериуд", href: "/admin/bakeries" },
     ],
   },
   { title: "Нүүр хуудас", items: [{ label: "Санал болгож буй", href: "/admin/featured" }] },
@@ -17,7 +17,7 @@ const GROUPS: { title?: string; items: { label: string; href: string }[] }[] = [
     title: "Хяналт",
     items: [
       { label: "Маргаан", href: "/admin/disputes" },
-      { label: "Данс шалгах", href: "/admin?tab=reverify" },
+      { label: "Данс шалгах", href: "/admin/bakeries?tab=reverify" },
     ],
   },
   {
@@ -34,7 +34,9 @@ export function AdminMenu() {
   const tab = useSearchParams().get("tab");
   const current = (href: string) => {
     const [p, q] = href.split("?tab=");
-    if (p === "/admin") return path === "/admin" && (q ?? "review") === (tab === "all" || tab === "reverify" ? tab : "review");
+    if (p === "/admin") return path === "/admin";
+    // «Бэйкериуд» is every tab but the bank accounts, which have their own entry.
+    if (p === "/admin/bakeries") return path.startsWith(p) && (q === undefined ? tab !== "reverify" : tab === q);
     return path.startsWith(p);
   };
   return (

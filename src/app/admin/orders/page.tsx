@@ -57,7 +57,7 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
             Шийдвэрлэх
           </Link>
         </div>
-        <Stat n={queue.review} label="Шалгах бэйкери" href="/admin" />
+        <Stat n={queue.review} label="Шалгах бэйкери" href="/admin/bakeries" />
         <Stat n={payouts.length} label="Шилжүүлэг хүлээгдэж буй" href="/admin/payouts" />
         <Stat n={refunds.length} label="Буцаалт" href="/admin/refunds" />
       </section>

@@ -71,7 +71,7 @@ export default async function AdminBakeryPage({ params }: { params: Promise<{ sl
 
   return (
     <div className="space-y-6">
-      <Link href="/admin" className="text-sm text-muted hover:text-ink">
+      <Link href="/admin/bakeries" className="text-sm text-muted hover:text-ink">
         ← Дараалал
       </Link>
 

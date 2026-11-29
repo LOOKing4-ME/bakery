@@ -1,182 +1,97 @@
-import type { BakeryStatus } from "@prisma/client";
 import Link from "next/link";
-import { type AdminQueue, adminQueueCounts, listBakeriesForAdmin, requireRole } from "@/modules/identity";
+import { adminQueueCounts, requireRole } from "@/modules/identity";
+import { payoutQueue } from "@/modules/payments";
+import { listDisputes, listOpenRefunds } from "@/modules/platform-admin";
+import { MAX_FEATURED, featuredForAdmin } from "@/modules/storefront";
 
-export const metadata = { title: "Админ" };
+export const metadata = { title: "Самбар" };
 
-const STATUS: Record<BakeryStatus, { label: string; className: string }> = {
-  draft: { label: "Ноорог", className: "bg-tint text-ink" },
-  pending: { label: "Шалгагдаж байна", className: "bg-warn-soft text-warn" },
-  approved: { label: "Нээлттэй", className: "bg-success-soft text-success" },
-  suspended: { label: "Түр хаагдсан", className: "bg-danger-soft text-danger" },
-};
-
-const TABS: { key: AdminQueue | "all"; label: string }[] = [
-  { key: "review", label: "Шалгах" },
-  { key: "reverify", label: "Данс дахин шалгах" },
-  { key: "all", label: "Бүх бэйкери" },
-];
-
-type Props = { searchParams: Promise<{ tab?: string; status?: string; q?: string; page?: string }> };
-
-// hasOwn, not `in`: query values like "toString" must not reach the database.
-const pick = <K extends string>(map: Record<K, unknown>, v?: string): K | undefined =>
-  v && Object.hasOwn(map, v) ? (v as K) : undefined;
-
-function href(params: { tab: string; status?: string; q?: string; page?: number }) {
-  const s = new URLSearchParams();
-  s.set("tab", params.tab);
-  if (params.status) s.set("status", params.status);
-  if (params.q) s.set("q", params.q);
-  if (params.page && params.page > 1) s.set("page", String(params.page));
-  return `/admin?${s}`;
-}
-
-export default async function AdminPage({ searchParams }: Props) {
-  // Layouts don't re-run on client navigation between sibling pages, so each page guards itself too.
+/** The admin's «Самбар» (canvas "18 · Админ — самбар"): what needs attention today, and the way to each part. */
+export default async function AdminDashboard() {
   const user = await requireRole("admin");
-  const params = await searchParams;
-  const tab = params.tab === "reverify" || params.tab === "all" ? params.tab : "review";
-  const status = pick(STATUS, params.status);
-  const q = (params.q ?? "").trim().slice(0, 80);
-  const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
-
-  const [counts, result] = await Promise.all([
-    adminQueueCounts(),
-    listBakeriesForAdmin(tab === "all" ? { status, q, page } : { queue: tab, page }),
-  ]);
+  const [queues, disputes, payouts, refunds, featured] = await Promise.all([adminQueueCounts(), listDisputes(), payoutQueue(), listOpenRefunds(), featuredForAdmin()]);
+  const open = disputes.filter((d) => d.status === "open").length;
+  const stats = [
+    { label: "Шалгах бэйкери", value: queues.review, href: "/admin/bakeries" },
+    { label: "Шилжүүлэг хүлээгдэж буй", value: payouts.filter((p) => p.payable > 0).length, href: "/admin/payouts" },
+    { label: "Буцаалт", value: refunds.length, href: "/admin/refunds" },
+  ];
+  const rows = (items: { title: string; hint: string; value: string | number; href: string; testId?: string }[]) => (
+    <ul className="flex flex-col gap-2.5">
+      {items.map((r) => (
+        <li key={r.href}>
+          <Link href={r.href} data-testid={r.testId} className="press flex min-h-[68px] items-center gap-3 rounded-[20px] bg-surface px-[18px] py-4">
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-base font-extrabold">{r.title}</span>
+              <span className="text-[13px] text-muted">{r.hint}</span>
+            </span>
+            <span className="text-[15px] font-extrabold text-muted">{r.value}</span>
+            <svg aria-hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-muted">
+              <path d="m9 5 7 7-7 7" />
+            </svg>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+  const heading = "text-[13px] font-bold uppercase tracking-wider text-muted";
 
   return (
-    <>
-      <h1 className="text-2xl font-semibold">Админ</h1>
-      <p className="mt-1 text-sm text-muted" data-testid="admin-greeting">
-        {user.name}
-      </p>
-      {/* On a computer the side menu has these. */}
-      <nav aria-label="Админы хэсгүүд" className="mt-3 flex flex-wrap gap-2 text-sm lg:hidden">
-        <Link href="/admin/featured" className="rounded-lg border border-line px-3 py-1.5 font-medium hover:bg-tint" data-testid="admin-featured-link">
-          Нүүр: санал болгож буй
-        </Link>
-        <Link href="/admin/payouts" className="rounded-lg border border-line px-3 py-1.5 font-medium hover:bg-tint" data-testid="admin-payouts-link">
-          Тогоочид шилжүүлэх
-        </Link>
-        <Link href="/admin/orders" className="rounded-lg border border-line px-3 py-1.5 font-medium hover:bg-tint" data-testid="admin-orders-link">
-          Захиалга
-        </Link>
-        <Link href="/admin/disputes" className="rounded-lg border border-line px-3 py-1.5 font-medium hover:bg-tint" data-testid="admin-disputes-link">
-          Маргаан
-        </Link>
-        <Link href="/admin/refunds" className="rounded-lg border border-line px-3 py-1.5 font-medium hover:bg-tint" data-testid="admin-refunds-link">
-          Буцаалт
-        </Link>
-      </nav>
-
-      <nav aria-label="Хэсэг" className="mt-6 flex flex-wrap gap-2 border-b border-line">
-        {TABS.map((t) => {
-          const count = t.key === "all" ? null : counts[t.key];
-          const active = tab === t.key;
-          return (
-            <Link
-              key={t.key}
-              href={href({ tab: t.key })}
-              aria-current={active ? "page" : undefined}
-              data-testid={`tab-${t.key}`}
-              className={`-mb-px border-b-2 px-3 py-2 text-sm ${
-                active ? "border-brand font-medium text-warn" : "border-transparent text-muted hover:text-ink"
-              }`}
-            >
-              {t.label}
-              {count !== null && (
-                <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${count > 0 ? "bg-brand text-on-brand" : "bg-tint"}`}>
-                  {count}
-                </span>
-              )}
-            </Link>
-          );
-        })}
-      </nav>
-
-      {tab === "all" && (
-        <form method="get" action="/admin" className="mt-4 flex flex-wrap items-end gap-3" aria-label="Хайлт">
-          <input type="hidden" name="tab" value="all" />
-          <label className="text-sm">
-            <span className="mb-1 block font-medium">Нэр эсвэл хаяг</span>
-            <input name="q" defaultValue={q} maxLength={80} className="rounded-lg border border-line bg-surface px-3 py-2" />
-          </label>
-          <label className="text-sm">
-            <span className="mb-1 block font-medium">Төлөв</span>
-            <select name="status" defaultValue={status ?? ""} className="rounded-lg border border-line bg-surface px-3 py-2">
-              <option value="">Бүгд</option>
-              {Object.entries(STATUS).map(([code, s]) => (
-                <option key={code} value={code}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="submit" className="rounded-lg bg-brand px-4 py-2 font-medium text-on-brand hover:bg-brand-deep">
-            Хайх
-          </button>
-        </form>
-      )}
-
-      {tab !== "all" && (
-        <p className="mt-4 text-sm text-muted">
-          {tab === "review"
-            ? "Профайлаа бөглөсөн, шалгалт хүлээж буй бэйкериуд. Эрт ирсэн нь эхэнд."
-            : "Нээлттэй боловч дансаа сольсон бэйкериуд. Шилжүүлэг хийхээс өмнө шалгана."}
+    <div className="mx-auto flex max-w-md flex-col gap-5 lg:max-w-3xl">
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-[30px] font-extrabold leading-tight tracking-tight">Самбар</h1>
+        <p className="text-sm text-muted" data-testid="admin-greeting">
+          {user.name} · Өнөөдөр анхаарах зүйлс.
         </p>
-      )}
+      </div>
 
-      {result.items.length === 0 ? (
-        <p className="mt-6 rounded-lg bg-tint p-6 text-center text-muted" data-testid="empty">
-          Энд одоогоор бэйкери алга.
-        </p>
-      ) : (
-        <ul className="mt-4 divide-y divide-line rounded-lg border border-line bg-surface">
-          {result.items.map((b) => (
-            <li key={b.id}>
-              <Link
-                href={`/admin/bakeries/${b.slug}`}
-                data-testid="admin-row"
-                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-tint"
-              >
-                <span className="min-w-0">
-                  <span className="font-medium">{b.name}</span>
-                  <span className="ml-2 font-mono text-xs text-muted">/b/{b.slug}</span>
-                </span>
-                <span className="flex items-center gap-2 text-xs text-muted">
-                  {b.createdAt.toISOString().slice(0, 10)}
-                  <span className={`rounded-full px-2 py-0.5 font-medium ${STATUS[b.status].className}`}>
-                    {STATUS[b.status].label}
-                  </span>
-                  {b.status === "approved" && !b.bankVerified && (
-                    <span className="rounded-full bg-warn-soft px-2 py-0.5 font-medium text-warn">Данс шалгаагүй</span>
-                  )}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {result.pageCount > 1 && (
-        <nav aria-label="Хуудаслалт" className="mt-4 flex items-center justify-center gap-4 text-sm">
-          {result.page > 1 && (
-            <Link href={href({ tab, status, q, page: result.page - 1 })} className="rounded-lg border border-line px-3 py-1.5">
-              ← Өмнөх
-            </Link>
-          )}
-          <span>
-            {result.page} / {result.pageCount}
+      <section aria-label="Анхаарах зүйл" className="grid gap-2.5 lg:grid-cols-4">
+        <div className={`flex flex-col gap-3.5 rounded-[22px] px-5 py-[18px] lg:col-span-1 ${open > 0 ? "border-[1.5px] border-ink" : "bg-surface"}`}>
+          <span className="flex items-baseline justify-between">
+            <span className="text-base font-bold">Маргаан</span>
+            <span className="text-[28px] font-extrabold" data-testid="open-disputes">
+              {open}
+            </span>
           </span>
-          {result.page < result.pageCount && (
-            <Link href={href({ tab, status, q, page: result.page + 1 })} className="rounded-lg border border-line px-3 py-1.5">
-              Дараах →
+          {open > 0 && (
+            <Link href="/admin/disputes" className="flex h-11 items-center justify-center rounded-full bg-brand text-[15px] font-bold text-on-brand">
+              Шийдвэрлэх
             </Link>
           )}
-        </nav>
-      )}
-    </>
+        </div>
+        <div className="grid grid-cols-3 gap-2.5 lg:col-span-3">
+          {stats.map((s) => (
+            <Link key={s.href} href={s.href} className="press flex flex-col gap-1 rounded-[18px] bg-surface p-3.5">
+              <span className="text-2xl font-extrabold">{s.value}</span>
+              <span className="text-xs leading-snug text-muted">{s.label}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-2.5">
+        <h2 className={heading}>Нүүр хуудас</h2>
+        {rows([
+          { title: "Санал болгож буй", hint: "Нүүрний карусельд гарах бэйкериуд", value: `${featured.length} / ${MAX_FEATURED}`, href: "/admin/featured", testId: "admin-featured-link" },
+        ])}
+      </section>
+
+      <section className="flex flex-col gap-2.5">
+        <h2 className={heading}>Хяналт</h2>
+        {rows([
+          { title: "Бэйкериуд", hint: "Шалгаж зөвшөөрөх", value: queues.review, href: "/admin/bakeries" },
+          { title: "Данс шалгах", hint: "Тогоочийн банкны данс", value: queues.reverify, href: "/admin/bakeries?tab=reverify" },
+          { title: "Захиалга", hint: "Бүх захиалга, төлөвөөр", value: "", href: "/admin/orders", testId: "admin-orders-link" },
+        ])}
+      </section>
+
+      <section className="flex flex-col gap-2.5">
+        <h2 className={heading}>Мөнгө</h2>
+        {rows([
+          { title: "Шилжүүлэг", hint: "Тогоочид шилжүүлэх мөнгө", value: stats[1].value, href: "/admin/payouts", testId: "admin-payouts-link" },
+          { title: "Буцаалт", hint: "Захиалагчид буцаах мөнгө", value: refunds.length, href: "/admin/refunds", testId: "admin-refunds-link" },
+        ])}
+      </section>
+    </div>
   );
 }
