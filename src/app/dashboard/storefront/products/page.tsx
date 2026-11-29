@@ -14,7 +14,7 @@ export default async function ProductsPage() {
 
   return (
     <div>
-      <PageHeader title="Бэлэн бүтээгдэхүүн" back={{ href: "/dashboard/storefront", label: "Дэлгүүрийн хуудас руу буцах" }} />
+      <PageHeader title="Бэлэн бүтээгдэхүүн" back={{ href: "/dashboard", label: "Самбар руу буцах" }} />
       <p className="mb-5 mt-1 text-[15px] text-muted">
         Тогтмол үнэтэй торт, боов, талх. «Захиалах боломжтой» нь асаалттай бүтээгдэхүүн л нийтэд харагдана. ({products.length}/
         {PRODUCT_LIMITS.products})
