@@ -94,14 +94,24 @@ export async function sendRefunds(refundIds: string[], gateway: PaymentGateway):
   }
 }
 
-async function notify(order: { code: string; customerId: string; bakeryId: string }, purpose: PaymentPurpose, amount: number, outcome: ConfirmOutcome) {
+async function notify(
+  order: { code: string; customerId: string; bakeryId: string; currentQuoteId: string | null },
+  purpose: PaymentPurpose,
+  amount: number,
+  outcome: ConfirmOutcome,
+) {
   const sum = formatMnt(amount);
   if (outcome === "late") {
     await notifyUser(order.customerId, `${order.code}: таны ${sum} төлбөр захиалга хаагдсаны дараа орсон тул буцаана.`, `/orders/${order.code}`);
     return;
   }
   const bakery = await db.bakery.findUniqueOrThrow({ where: { id: order.bakeryId }, select: { name: true } });
-  if (purpose === "deposit") {
+  // Ready-made products are paid in full at once: that is the payment, not a deposit.
+  const quote = order.currentQuoteId ? await db.quote.findUnique({ where: { id: order.currentQuoteId }, select: { deposit: true, total: true } }) : null;
+  if (purpose === "deposit" && quote && quote.deposit === quote.total) {
+    await notifyUser(order.customerId, `${bakery.name}: ${order.code} захиалгын төлбөр ${sum} төлөгдлөө. Тогооч бэлтгэж эхэлнэ.`, `/orders/${order.code}`);
+    await notifyBakeryOwner(order.bakeryId, `${order.code} захиалгын төлбөр ${sum} орлоо. Захиалгыг бэлтгэж эхэлнэ үү.`, `/dashboard/orders/${order.code}`);
+  } else if (purpose === "deposit") {
     await notifyUser(order.customerId, `${bakery.name}: ${order.code} захиалгын урьдчилгаа ${sum} төлөгдлөө. Тогооч хийж эхэлнэ.`, `/orders/${order.code}`);
     await notifyBakeryOwner(order.bakeryId, `${order.code} захиалгын урьдчилгаа ${sum} орлоо. Захиалгыг хийж эхэлнэ үү.`, `/dashboard/orders/${order.code}`);
   } else {

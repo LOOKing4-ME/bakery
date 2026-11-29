@@ -16,7 +16,7 @@ const DUE = new Date("2026-11-23T02:00:00Z");
 const MIN = 60_000;
 
 let seq = 0;
-async function setup(status: "awaiting_deposit" | "awaiting_balance" = "awaiting_deposit") {
+async function setup(status: "awaiting_deposit" | "awaiting_balance" = "awaiting_deposit", full = false) {
   seq += 1;
   const { user: owner } = await createUser();
   const b = await openBakery(owner.id, { name: "Батлах бялуу", slug: `cf-shop-${seq}`, phone: "99110000" });
@@ -34,7 +34,7 @@ async function setup(status: "awaiting_deposit" | "awaiting_balance" = "awaiting
       depositDueAt: DUE,
     },
   });
-  const quote = await db.quote.create({ data: { orderId: order.id, cakePrice: 80000, deliveryFee: 0, total: 80000, depositPercent: 50, deposit: 40000 } });
+  const quote = await db.quote.create({ data: { orderId: order.id, cakePrice: 80000, deliveryFee: 0, total: 80000, depositPercent: full ? 100 : 50, deposit: full ? 80000 : 40000 } });
   await db.order.update({ where: { id: order.id }, data: { currentQuoteId: quote.id } });
   const viewer = { id: customer.id, bakeryId: null, roles: ["customer"] } as Viewer;
   const inv = await openInvoice(viewer, order.code, status === "awaiting_deposit" ? "deposit" : "balance", NOW);
@@ -73,6 +73,15 @@ describe("confirmInvoice", () => {
     expect(await db.ledgerEntry.findFirstOrThrow()).toMatchObject({ bakeryId: s.order.bakeryId, orderId: s.order.id, type: "deposit", amount: 40000 });
     expect((await notices()).map((m) => m.to).sort()).toEqual([s.customer.phone, s.owner.phone].sort());
     expect((await notices()).every((m) => m.text.includes(s.order.code) && m.text.includes("40,000₮"))).toBe(true);
+  });
+
+  it("calls a whole amount paid at once (ready-made products) the payment, not a deposit", async () => {
+    const s = await setup("awaiting_deposit", true);
+    memoryGateway.markPaid(s.invoice.qpayInvoiceId, NOW);
+    expect((await confirmInvoice(s.invoice.id, NOW)).ok).toBe(true);
+    const texts = Object.fromEntries((await notices()).map((m) => [m.to, m.text]));
+    expect(texts[s.customer.phone!]).toBe(`Батлах бялуу: ${s.order.code} захиалгын төлбөр 80,000₮ төлөгдлөө. Тогооч бэлтгэж эхэлнэ.`);
+    expect(texts[s.owner.phone!]).toBe(`${s.order.code} захиалгын төлбөр 80,000₮ орлоо. Захиалгыг бэлтгэж эхэлнэ үү.`);
   });
 
   it("records it once however often the callback and the check button arrive", async () => {
