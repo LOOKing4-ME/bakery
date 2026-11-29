@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ChoiceRow } from "./quote";
-import { defaultDraft, icingOf, restoreDraft, visibleSteps, withSize } from "./steps";
+import { defaultDraft, icingOf, restoreDraft, visibleSteps, withSize, withTier } from "./steps";
 
 const row = (kind: ChoiceRow["kind"], key: string, price = 0, minGrams: number | null = null): ChoiceRow => ({ kind, key, name: null, hex: null, price, minGrams, active: true });
 const essentials = [row("shape", "round"), row("size", "1kg", 45000), row("tier", "1"), row("flavor", "vanilla"), row("color", "white")];
@@ -24,6 +24,14 @@ describe("drafts", () => {
     const big = withSize(rows, { ...d.sel, tiers: "2" }, "3kg");
     expect(big.tiers).toBe("2");
     expect(withSize(rows, big, "1kg").tiers).toBe("1");
+  });
+
+  it("moves up to the smallest size that carries a picked tier, or refuses when none does", () => {
+    const d = defaultDraft(rows).sel; // 1 кг, 1 tier
+    expect(withTier(rows, d, "2")).toMatchObject({ size: "3kg", tiers: "2" });
+    expect(withTier(rows, { ...d, size: "3kg" }, "1")).toMatchObject({ size: "3kg", tiers: "1" });
+    expect(withTier(rows.filter((r) => r.key !== "3kg"), d, "2")).toBeNull();
+    expect(withTier(rows, d, "9")).toBeNull();
   });
 
   it("restores only a draft the bakery can still price", () => {

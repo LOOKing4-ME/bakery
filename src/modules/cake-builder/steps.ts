@@ -88,3 +88,17 @@ export function icingOf(sel: CakeSelection): string {
   if (sel.color === "custom") return /^#[0-9a-f]{6}$/i.test(sel.customColor ?? "") ? sel.customColor! : COLORS.pink.hex;
   return COLORS[sel.color as keyof typeof COLORS]?.hex ?? COLORS.white.hex;
 }
+
+/**
+ * Picking a tier the size cannot carry moves the cake up to the smallest ticked size that can, so the customer is never
+ * stuck on a greyed-out choice. Null when no size is big enough.
+ */
+export function withTier(rows: ChoiceRow[], sel: CakeSelection, tier: string): CakeSelection | null {
+  const row = optionsOf(rows, "tier").find((t) => t.key === tier);
+  if (!row) return null;
+  if (tierFits(row, sel.size)) return { ...sel, tiers: tier };
+  const size = optionsOf(rows, "size")
+    .filter((s) => tierFits(row, s.key))
+    .sort((a, b) => gramsOf(a.key) - gramsOf(b.key))[0];
+  return size ? { ...sel, size: size.key, tiers: tier } : null;
+}

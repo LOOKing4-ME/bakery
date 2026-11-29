@@ -29,12 +29,20 @@ test("a visitor builds a cake step by step; the price follows and the draft surv
   await tab.getByRole("button", { name: "Дараах: Давхар" }).click();
   await tab.getByRole("radio", { name: /2 давхар/ }).check();
   await expect(price).toHaveText("95,000₮");
-  // Back to 1 кг: two tiers no longer fit, so they are off and the cake drops to one.
+  // Back to 1 кг: two tiers no longer fit, so the cake drops to one.
   await tab.getByRole("button", { name: "Буцах" }).click();
   await tab.getByRole("radio", { name: /1 кг/ }).check();
   await tab.getByRole("button", { name: "Дараах: Давхар" }).click();
-  await expect(tab.getByRole("radio", { name: /2 давхар/ })).toBeDisabled();
-  await expect(tab.getByText("2 кг-аас")).toBeVisible();
+  await expect(tab.getByRole("radio", { name: /1 давхар/ })).toBeChecked();
+  await expect(price).toHaveText("45,000₮");
+  // Picking two tiers anyway moves the cake up to 2 кг, and says so; then back to one tier on 1 кг.
+  await expect(tab.getByText("2 кг болно · +15,000₮")).toBeVisible();
+  await tab.getByRole("radio", { name: /2 давхар/ }).check();
+  await expect(price).toHaveText("95,000₮");
+  await tab.getByRole("radio", { name: /1 давхар/ }).check();
+  await tab.getByRole("button", { name: "Буцах" }).click();
+  await tab.getByRole("radio", { name: /1 кг/ }).check();
+  await tab.getByRole("button", { name: "Дараах: Давхар" }).click();
   await expect(price).toHaveText("45,000₮");
 
   await tab.getByRole("button", { name: "Дараах: Амт" }).click();

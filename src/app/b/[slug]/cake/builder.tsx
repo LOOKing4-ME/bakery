@@ -6,7 +6,7 @@ import { buttonClass, inputClass } from "@/components/ui/styles";
 import { formatMnt } from "@/lib/money";
 import { COLORS, type Kind, LIMITS, SIZES } from "@/modules/cake-builder/catalog";
 import { type CakeSelection, type ChoiceRow, gramsOf, innerOf, labelOf, quoteCake } from "@/modules/cake-builder/quote";
-import { type Draft, type StepId, defaultDraft, icingOf, optionsOf, restoreDraft, tierFits, visibleSteps, withSize } from "@/modules/cake-builder/steps";
+import { type Draft, type StepId, defaultDraft, icingOf, optionsOf, restoreDraft, tierFits, visibleSteps, withSize, withTier } from "@/modules/cake-builder/steps";
 import { CakeView } from "./cake-view";
 import { When, type WhenInfo } from "./when";
 
@@ -84,8 +84,11 @@ export function Builder({ slug, rows, signedIn, when }: Props) {
       <div className={`grid gap-2.5 ${cols}`}>
         {optionsOf(rows, kind).map((o) => {
           const value = kind === "tier" ? sel.tiers : (sel[kind as "shape" | "size" | "flavor" | "color"] as string);
-          const fits = kind !== "tier" || tierFits(o, sel.size);
-          const sub = kind === "size" ? formatMnt(o.price) : !fits ? `${(o.minGrams ?? 0) / 1000} кг-аас` : plus(o.price);
+          // A tier too big for the size moves the cake up to a size that fits (withTier); off only when none does.
+          const moved = kind === "tier" && !tierFits(o, sel.size) ? withTier(rows, sel, o.key) : undefined;
+          const fits = moved !== null;
+          const sub =
+            kind === "size" ? formatMnt(o.price) : moved ? `${labelOf({ kind: "size", key: moved.size, name: null })} болно · ${plus(o.price)}` : plus(o.price);
           return (
             <label
               key={o.key}
@@ -97,7 +100,13 @@ export function Builder({ slug, rows, signedIn, when }: Props) {
                 value={o.key}
                 checked={value === o.key}
                 disabled={!fits}
-                onChange={() => (kind === "size" ? setDraft((d) => ({ ...d, sel: withSize(rows, d.sel, o.key) })) : set({ [kind === "tier" ? "tiers" : kind]: o.key }))}
+                onChange={() =>
+                  kind === "size"
+                    ? setDraft((d) => ({ ...d, sel: withSize(rows, d.sel, o.key) }))
+                    : kind === "tier"
+                      ? setDraft((d) => ({ ...d, sel: withTier(rows, d.sel, o.key) ?? d.sel }))
+                      : set({ [kind]: o.key })
+                }
                 className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
               />
               <span className="text-[15px] font-bold">{labelOf(o)}</span>
