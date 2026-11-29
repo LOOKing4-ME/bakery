@@ -30,7 +30,7 @@ Source spec: [SPEC-cake-builder.md](../SPEC-cake-builder.md) · Module map: [CAP
 
 ### Checkpoint 2 — захиалагч тортоо бүтээж илгээнэ, тогооч үнийн санал өгнө
 - [x] C6: Хуучин тооцоолуур, маягтыг хасах; E2E seed шинэ сонголтоор; мэдэгдлийн текст «өөрийн торт» — M
-- [ ] C7: Хуучин хүснэгт устгах migration (асууж байж), бүх тест, хүртээмж — S
+- [x] C7: Хуучин хүснэгт устгах migration (асууж байж), бүх тест, хүртээмж — S
 
 ### Checkpoint 3: Complete — Success Criteria 1–6, хэрэглэгч баталсан
 

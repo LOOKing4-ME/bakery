@@ -63,8 +63,8 @@ test("every page outside the admin has names, labels, one heading and targets a 
   const product = (await guest.getByTestId("product-card").first().getByRole("link").getAttribute("href"))!;
 
   const pages: [Page, string[]][] = [
-    [guest, ["/", "/login", "/register", "/forgot", `/b/${slug}`, product, "/no-such-page"]],
-    [tab, ["/chats", "/orders", "/orders?tab=done", `/orders/${open}`, `/orders/${given}`, "/notifications", "/profile", `/b/${slug}/order`, `/b/${slug}/order/products`, "/dashboard/bakery/new"]],
+    [guest, ["/", "/login", "/register", "/forgot", `/b/${slug}`, `/b/${slug}/cake`, product, "/no-such-page"]],
+    [tab, ["/chats", "/orders", "/orders?tab=done", `/orders/${open}`, `/orders/${given}`, "/notifications", "/profile", `/b/${slug}/cake?step=6`, `/b/${slug}/cake?step=7`, `/b/${slug}/order/products`, "/dashboard/bakery/new"]],
     [
       page,
       [

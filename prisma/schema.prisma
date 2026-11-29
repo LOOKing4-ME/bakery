@@ -106,8 +106,6 @@ model Bakery {
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @updatedAt
   storefront      StorefrontProfile?
-  cakeSizes       CakeSize[]
-  optionGroups    OptionGroup[]
   portfolio       PortfolioItem[]
   products        Product[]
   hiddenImages    HiddenImage[]
@@ -186,43 +184,6 @@ model StorefrontProfile {
   deliveryFee       Int         @default(0) // ₮
   deliveryDistricts District[]
   updatedAt         DateTime    @updatedAt
-}
-
-/// Custom cake size with its base price (module: storefront). 1–12 per bakery.
-model CakeSize {
-  id        String @id @default(cuid())
-  bakeryId  String
-  bakery    Bakery @relation(fields: [bakeryId], references: [id], onDelete: Cascade)
-  name      String // e.g. "2 кг", "2 давхар 3 кг"
-  servings  Int? // how many people it serves
-  basePrice Int // ₮
-  position  Int    @default(0)
-
-  @@index([bakeryId, position])
-}
-
-/// A group of add-ons (flavour, filling, decoration…). `multi` allows several picks.
-model OptionGroup {
-  id       String       @id @default(cuid())
-  bakeryId String
-  bakery   Bakery       @relation(fields: [bakeryId], references: [id], onDelete: Cascade)
-  name     String
-  multi    Boolean      @default(false)
-  position Int          @default(0)
-  options  CakeOption[]
-
-  @@index([bakeryId, position])
-}
-
-model CakeOption {
-  id         String      @id @default(cuid())
-  groupId    String
-  group      OptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  name       String
-  extraPrice Int         @default(0) // ₮ added to the base price
-  position   Int         @default(0)
-
-  @@index([groupId, position])
 }
 
 /// A photo of past work shown on the public page (module: storefront). ≤ 30 per bakery.

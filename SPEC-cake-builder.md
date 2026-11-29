@@ -1,6 +1,6 @@
 # Spec Delta: cake-builder — өөрийн торт бүтээх (3D)
 
-Статус: approved (2026-11-29; 7 алхам 2026-11-27) · Module id: `cake-builder` (шинэ) · Хамаарал: `identity`, `storefront`, `custom-order`, `design-v2`
+Статус: implemented (2026-11-29; approved 2026-11-29, 7 алхам 2026-11-27) · Module id: `cake-builder` (шинэ) · Хамаарал: `identity`, `storefront`, `custom-order`, `design-v2`
 Mockup: https://claude.ai/artifact/HTTzMhCDviJu67A78eyNSH (4 · Өөрийн торт, 4b · жишээ зураг, 4c · огноо, хүргэлт, 13 · Бэйкери нээх, 15 · Торт, сонголт, үнэ)
 
 ## Objective
@@ -68,7 +68,7 @@ reduced-motion үед эргэлт, шилжилт хөдөлгөөнгүй. З�
 - `StorefrontProfile.customCakes Boolean @default(true)`.
 - `CakeChoice { id, bakeryId, kind (shape|size|tier|flavor|color|decoration|writing), key, name?, hex?, price, minGrams?, active, position }`,
   `@@unique([bakeryId, kind, key])`; өөрийн амт `key = "own:<id>"`. CHECK: `price >= 0`.
-- Хуучин `CakeSize`, `OptionGroup`, `CakeOption` — Open Question 2.
+- Хуучин `CakeSize`, `OptionGroup`, `CakeOption` — устгасан (migration `20261129130000_drop_old_cake_pricing`, хэрэглэгч зөвшөөрсөн). Цагийн завсар `estimate.cake.slot`-д.
 
 ## Commands
 `pnpm lint` · `pnpm typecheck` · `pnpm test:coverage` · `pnpm build` · `pnpm test:e2e --workers=1`
