@@ -9,13 +9,13 @@ vi.mock("next/headers", async () => (await import("../../../test/next-mock")).he
 vi.mock("next/navigation", async () => (await import("../../../test/next-mock")).navigationModule);
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
-const { acceptQuoteAction, cancelOrderAction, createCustomOrderAction, createProductOrderAction } = await import("./actions");
+const { acceptQuoteAction, cancelOrderAction, createProductOrderAction } = await import("./actions");
+const { createCakeOrderAction } = await import("../cake-builder/actions");
+const { saveKind, setLeadDays } = await import("../cake-builder/setup");
 const { addProduct } = await import("../storefront/products");
 const { createSession } = await import("../identity/session");
 const { setSessionCookie } = await import("../identity/session-cookie");
 const { openBakery } = await import("../identity/bakery");
-const { addSize, setMinLeadDays } = await import("../storefront/pricing-admin");
-const { getPricingConfig } = await import("../storefront/pricing");
 const { saveFulfillment } = await import("../storefront/fulfillment");
 const { earliestDate } = await import("./rules");
 
@@ -29,51 +29,52 @@ async function shop() {
   const r = await openBakery(user.id, { name: "Сайхан", slug: "act-order", phone: "99112233" });
   if (!r.ok) throw new Error(r.error);
   await db.bakery.update({ where: { id: r.value.id }, data: { status: "approved", address: "БЗД" } });
-  await addSize(r.value.id, { name: "20 см", servings: "", basePrice: "80000" });
-  await setMinLeadDays(r.value.id, 1);
+  const on = (key: string, price = 0) => ({ key, on: true, price, minGrams: null });
+  await saveKind(r.value.id, "shape", [on("round")]);
+  await saveKind(r.value.id, "size", [on("1kg", 80000)]);
+  await saveKind(r.value.id, "tier", [on("1")]);
+  await saveKind(r.value.id, "flavor", [on("vanilla")]);
+  await saveKind(r.value.id, "color", [on("white")]);
+  await setLeadDays(r.value.id, 1);
   await saveFulfillment(r.value.id, { pickupEnabled: true, deliveryEnabled: false, deliveryFee: 0, deliveryDistricts: [] });
-  return (await getPricingConfig(r.value.id)).sizes[0].id;
 }
+
+const cake = JSON.stringify({ shape: "round", size: "1kg", tiers: "1", flavor: "vanilla", color: "white", decorations: [], cakeNote: "" });
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 
-describe("createCustomOrderAction", () => {
+describe("createCakeOrderAction", () => {
   beforeEach(async () => {
     await resetDatabase();
-    resetNext({ "x-pathname": "/b/act-order/order?size=abc" });
+    resetNext({ "x-pathname": "/b/act-order/cake" });
   });
 
-  it("sends anonymous visitors to log in and back to the form", async () => {
-    expect(await redirectOf(() => createCustomOrderAction({}, form({ slug: "act-order" })))).toBe(
-      `/login?next=${encodeURIComponent("/b/act-order/order?size=abc")}`,
-    );
+  it("sends anonymous visitors to log in and back to the builder", async () => {
+    expect(await redirectOf(() => createCakeOrderAction({}, form({ slug: "act-order" })))).toBe(`/login?next=${encodeURIComponent("/b/act-order/cake")}`);
   });
 
-  it("creates the order and opens its page", async () => {
-    const sizeId = await shop();
+  it("creates the order and hands back its code", async () => {
+    await shop();
     const { user } = await createUser();
     await signIn(user.id);
-    const f = form({ slug: "act-order", sizeId, eventDate: ymd(earliestDate(new Date(), 1)), fulfillment: "pickup", eventType: "" });
-    f.append("optionIds", ""); // a single-choice group left at "none"
+    const f = form({ slug: "act-order", cake, eventDate: ymd(earliestDate(new Date(), 1)), slot: "10–12", fulfillment: "pickup" });
     f.append("images", new File([], "empty.png")); // an empty file input
-    const url = await redirectOf(() => createCustomOrderAction({}, f));
+    const state = await createCakeOrderAction({}, f);
     const order = await db.order.findFirstOrThrow();
-    expect(url).toBe(`/orders/${order.code}`);
+    expect(state).toEqual({ code: order.code });
     expect(order).toMatchObject({ customerId: user.id, status: "requested", referenceKeys: [] });
   });
 
-  it("explains refusals in Mongolian and echoes what was typed", async () => {
-    const sizeId = await shop();
+  it("explains refusals in Mongolian", async () => {
+    await shop();
     const { user } = await createUser();
     await signIn(user.id);
-    const values = { slug: "act-order", sizeId, eventDate: ymd(new Date()), fulfillment: "pickup", note: "Ягаан" };
-    const state = await createCustomOrderAction({}, form(values));
-    expect(state.error).toContain("амжихгүй");
-    expect(state.values).toMatchObject({ sizeId, note: "Ягаан", optionIds: [] });
-
+    const values = { slug: "act-order", cake, eventDate: ymd(new Date()), slot: "10–12", fulfillment: "pickup" };
+    expect((await createCakeOrderAction({}, form(values))).error).toContain("амжихгүй");
+    expect((await createCakeOrderAction({}, form({ ...values, cake: "{" }))).error).toContain("Сонголт өөрчлөгдсөн");
     const many = form({ ...values, eventDate: ymd(earliestDate(new Date(), 1)) });
-    for (let i = 0; i < 6; i++) many.append("images", new File([new Uint8Array([1])], `${i}.png`));
-    expect((await createCustomOrderAction({}, many)).error).toContain("5-аас ихгүй");
+    for (let i = 0; i < 4; i++) many.append("images", new File([new Uint8Array([1])], `${i}.png`));
+    expect((await createCakeOrderAction({}, many)).error).toContain("3 хүртэл");
     expect(await db.order.count()).toBe(0);
   });
 });

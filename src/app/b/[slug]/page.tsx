@@ -9,7 +9,6 @@ import {
   DISTRICT_CODES,
   EVENT_TYPES,
   getBakeryForViewer,
-  getPricingConfig,
   getPublicBakery,
   listPortfolio,
   listProducts,
@@ -17,7 +16,6 @@ import {
 } from "@/modules/storefront";
 import { cardClass } from "@/components/ui/styles";
 import { cakeReady } from "@/modules/cake-builder";
-import { Calculator } from "./calculator";
 import { Portfolio } from "./portfolio";
 import { Products } from "./products";
 import { RatingSummary } from "./reviews";
@@ -49,8 +47,7 @@ export default async function BakeryPage({ params, searchParams }: Props) {
   const reviewLimit = Math.min(Math.max(20, Number.parseInt(reviewsParam ?? "20", 10) || 20), 200);
   // hasOwn, not `in`: ?event=toString must not reach the query.
   const activeEvent = event && Object.hasOwn(EVENT_TYPES, event) ? (event as EventType) : null;
-  const [pricing, canBuild, portfolio, portfolioTypes, products, rating, reviews] = await Promise.all([
-    getPricingConfig(bakery.id),
+  const [canBuild, portfolio, portfolioTypes, products, rating, reviews] = await Promise.all([
     cakeReady(bakery.id),
     listPortfolio(bakery.id, activeEvent ?? undefined, { visibleOnly: true }),
     portfolioEventTypes(bakery.id),
@@ -60,7 +57,6 @@ export default async function BakeryPage({ params, searchParams }: Props) {
   ]);
 
   const hasProducts = products.length > 0;
-  const hasCakes = pricing.sizes.length > 0;
   const place = [sf.district && DISTRICTS[sf.district], sf.deliveryEnabled ? "Хүргэлттэй" : "Ирж авна"].filter(Boolean).join(" · ");
 
   return (
@@ -139,8 +135,6 @@ export default async function BakeryPage({ params, searchParams }: Props) {
 
       <div className="px-6">
         {hasProducts && <Products products={products} slug={bakery.slug} />}
-
-        {hasCakes && <Calculator config={pricing} slug={bakery.slug} />}
 
         {portfolioTypes.length > 0 && (
           <Portfolio slug={bakery.slug} items={portfolio} eventTypes={portfolioTypes} active={activeEvent} />

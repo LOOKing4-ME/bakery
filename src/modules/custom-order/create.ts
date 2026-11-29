@@ -6,12 +6,9 @@ import { imageStore } from "@/lib/images/store";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { type Result, err, ok } from "@/lib/result";
 // Plain-module imports (not the barrels): this file also runs in tests, outside Next.
-import { getOwnedBakery } from "@/modules/identity/bakery";
 import { notifyBakeryOwner } from "@/modules/notifications/notify";
 import { getFulfillment } from "@/modules/storefront/fulfillment";
 import { DISTRICT_CODES, EVENT_TYPE_CODES } from "@/modules/storefront/labels";
-import { quoteCustomCake } from "@/modules/storefront/pricing";
-import { getPublicBakery } from "@/modules/storefront/public";
 import { newOrderCode } from "./code";
 import { earliestDate, ubToday } from "./rules";
 
@@ -63,49 +60,10 @@ export const handoverInput = z.object({
 });
 export type HandoverInput = z.infer<typeof handoverInput>;
 
-const requestInput = handoverInput.extend({
-  sizeId: z.string().min(1).max(64),
-  optionIds: z.array(z.string().min(1).max(64)).max(100).default([]),
-});
-
 const DAY_MS = 86_400_000;
 
 /**
- * A customer's custom-cake request to an approved bakery. The price is recomputed here from the
- * bakery's own configuration (client totals are ignored) and kept as a snapshot on the order.
- */
-export async function createCustomOrder(
-  customerId: string,
-  slug: string,
-  input: unknown,
-  images: Uint8Array[] = [],
-  now: Date = new Date(),
-): Promise<Result<{ code: string }, CreateOrderError>> {
-  const parsed = requestInput.safeParse(input);
-  if (!parsed.success) return err("INVALID_INPUT");
-  const req = parsed.data;
-
-  const bakery = await getPublicBakery(slug);
-  if (!bakery) return err("NOT_FOUND"); // missing, pending or suspended: no new orders
-  if ((await getOwnedBakery(customerId))?.id === bakery.id) return err("OWN_BAKERY");
-
-  const quote = await quoteCustomCake(bakery.id, { sizeId: req.sizeId, optionIds: req.optionIds });
-  if (!quote.ok) return err(quote.error === "NO_PRICING" ? "NO_PRICING" : "INVALID_SELECTION");
-
-  const { sizeName, base, lines, total } = quote.value;
-  return placeCustomOrder({
-    customerId,
-    bakeryId: bakery.id,
-    req,
-    minLeadDays: quote.value.minLeadDays,
-    estimate: { sizeId: req.sizeId, optionIds: req.optionIds, sizeName, base, lines, total },
-    images,
-    now,
-  });
-}
-
-/**
- * The rest of a custom request once the cake is priced: date, handover, images and the rate limit are checked, then the
+ * A custom-cake request once the cake is priced (cake-builder/order.ts): date, handover, images and the rate limit are checked, then the
  * order is stored as "requested" with the estimate snapshot and the тогооч is told.
  */
 export async function placeCustomOrder(args: {
@@ -114,6 +72,8 @@ export async function placeCustomOrder(args: {
   req: HandoverInput;
   minLeadDays: number;
   estimate: Prisma.InputJsonValue;
+  /** What the тогооч's notification says the order is, e.g. "өөрийн торт, 2026-11-20 12–14". */
+  what: string;
   images: Uint8Array[];
   now: Date;
 }): Promise<Result<{ code: string }, CreateOrderError>> {
@@ -179,7 +139,7 @@ export async function placeCustomOrder(args: {
   // After commit; a failed notification is logged and never undoes the order.
   await notifyBakeryOwner(
     bakery.id,
-    `Шинэ захиалгын хүсэлт ${code}: custom торт, ${req.eventDate.toISOString().slice(0, 10)}. Самбар → Захиалга хэсгээс үнийн санал илгээнэ үү.`,
+    `Шинэ захиалгын хүсэлт ${code}: ${args.what}. Самбар → Захиалга хэсгээс үнийн санал илгээнэ үү.`,
     `/dashboard/orders/${code}`,
   );
   return ok({ code });

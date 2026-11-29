@@ -1,6 +1,6 @@
 import { seedExamplePricing } from "./db";
 import { expect, newClient, test } from "./fixtures";
-import { approveBakery, completeProfile, openBakery, registerUser } from "./helpers";
+import { approveBakery, completeProfile, openBakery, registerUser, sendCake } from "./helpers";
 
 // SPEC-notifications.md: notices are in the app, not SMS. The тогооч sees the bell count at the top of the home page
 // (SPEC-design-v2.md moved it out of the bottom navigation),
@@ -16,15 +16,7 @@ test("the тогооч gets in-app notifications and opens them from the bell", 
   const client = await newClient(browser);
   const tab = await client.newPage();
   await registerUser(tab, { name: "Сараа" });
-  await tab.goto(`/b/${slug}`);
-  const calc = tab.getByRole("region", { name: "Custom торт — үнийн тооцоолуур" });
-  await calc.getByRole("radio", { name: /2 кг/ }).check();
-  await calc.getByTestId("order-link").click();
-  const form = tab.getByTestId("order-form");
-  await form.getByLabel("Огноо").fill((await form.getByLabel("Огноо").getAttribute("min"))!);
-  await form.getByRole("button", { name: "Хүсэлт илгээх" }).click();
-  await expect(tab).toHaveURL(/\/orders\/[2-9A-Z]{4}-[2-9A-Z]{4}$/);
-  const code = tab.url().split("/").at(-1)!;
+  const code = await sendCake(tab, slug);
 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");

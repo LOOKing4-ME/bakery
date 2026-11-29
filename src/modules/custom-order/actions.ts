@@ -3,52 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/modules/identity";
-import { ORDER_LIMITS, createCustomOrder } from "./create";
+import { ORDER_LIMITS } from "./create";
 import { MESSAGES } from "./messages";
 import { type CustomerOrderError, acceptQuote, cancelOrder } from "./customer";
 import { type CreateProductOrderError, PRODUCT_ORDER_LIMITS, createProductOrder } from "./products";
-
-export type OrderFormValues = {
-  sizeId: string;
-  optionIds: string[];
-  eventDate: string;
-  eventType: string;
-  fulfillment: string;
-  district: string;
-  address: string;
-  note: string;
-};
-
-export type OrderFormState = { error?: string; values?: OrderFormValues; at?: number };
-
 
 const text = (form: FormData, name: string) => {
   const v = form.get(name);
   return typeof v === "string" ? v : "";
 };
-
-/** Sends a custom-cake request; on success the customer lands on the order page. */
-export async function createCustomOrderAction(_prev: OrderFormState, form: FormData): Promise<OrderFormState> {
-  const user = await requireUser();
-  const values: OrderFormValues = {
-    sizeId: text(form, "sizeId"),
-    // Single-choice selects post "" for "none".
-    optionIds: form.getAll("optionIds").filter((v): v is string => typeof v === "string" && v !== ""),
-    eventDate: text(form, "eventDate"),
-    eventType: text(form, "eventType"),
-    fulfillment: text(form, "fulfillment"),
-    district: text(form, "district"),
-    address: text(form, "address"),
-    note: text(form, "note"),
-  };
-  const files = form.getAll("images").filter((f): f is File => f instanceof File && f.size > 0);
-  if (files.length > ORDER_LIMITS.images) return { error: MESSAGES.TOO_MANY_IMAGES, values, at: Date.now() };
-  const images = await Promise.all(files.map(async (f) => new Uint8Array(await f.arrayBuffer())));
-
-  const result = await createCustomOrder(user.id, text(form, "slug"), values, images);
-  if (!result.ok) return { error: MESSAGES[result.error], values, at: Date.now() };
-  redirect(`/orders/${result.value.code}`);
-}
 
 export type OrderActionState = { error?: string; at?: number };
 

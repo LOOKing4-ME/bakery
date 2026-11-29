@@ -7,9 +7,9 @@ import { resetDatabase } from "../../../test/db";
 import { createUser } from "../../../test/factories";
 import { openBakery } from "../identity/bakery";
 import { saveFulfillment } from "../storefront/fulfillment";
-import { getPricingConfig } from "../storefront/pricing";
-import { addGroup, addOption, addSize, setMinLeadDays } from "../storefront/pricing-admin";
-import { ORDER_LIMITS, createCustomOrder } from "./create";
+import { createCakeOrder } from "../cake-builder/order";
+import { saveKind, setLeadDays } from "../cake-builder/setup";
+import { ORDER_LIMITS } from "./create";
 import { isOrderCode } from "./code";
 
 // 10:00 on 18 Nov in Ulaanbaatar. With minLeadDays = 2 the earliest event day is 20 Nov.
@@ -24,31 +24,33 @@ async function shop(opts: { status?: "approved" | "pending" | "suspended"; prici
   if (!r.ok) throw new Error(r.error);
   const bakeryId = r.value.id;
   await db.bakery.update({ where: { id: bakeryId }, data: { status: opts.status ?? "approved", address: "БЗД, 26-р хороо" } });
-  if (opts.pricing !== false) {
-    await addSize(bakeryId, { name: "20 см", servings: "10", basePrice: "80000" });
-    await addGroup(bakeryId, { name: "Чимэглэл", multi: "on" });
-    const config = await getPricingConfig(bakeryId);
-    await addOption(bakeryId, config.groups[0].id, { name: "Цэцэг", extraPrice: "15000" });
-    await addOption(bakeryId, config.groups[0].id, { name: "Бичиг", extraPrice: "5000" });
-  }
-  await setMinLeadDays(bakeryId, 2);
+  const on = (key: string, price = 0) => ({ key, on: true, price, minGrams: null });
+  await saveKind(bakeryId, "shape", [on("round")]);
+  if (opts.pricing !== false) await saveKind(bakeryId, "size", [on("1kg", 80000)]);
+  await saveKind(bakeryId, "tier", [on("1")]);
+  await saveKind(bakeryId, "flavor", [on("vanilla")]);
+  await saveKind(bakeryId, "color", [on("white")]);
+  await saveKind(bakeryId, "decoration", [on("flower", 15000)]);
+  await saveKind(bakeryId, "writing", [on("text", 5000)]);
+  await setLeadDays(bakeryId, 2);
   await saveFulfillment(bakeryId, { pickupEnabled: true, deliveryEnabled: true, deliveryFee: 10000, deliveryDistricts: ["bayanzurkh"] });
-  const config = await getPricingConfig(bakeryId);
-  return {
-    owner,
-    bakeryId,
-    sizeId: config.sizes[0]?.id ?? "none",
-    optionIds: config.groups[0]?.options.map((o) => o.id) ?? [],
-  };
+  return { owner, bakeryId };
 }
 
 async function customer() {
   return (await createUser()).user;
 }
 
-const request = (s: { sizeId: string; optionIds: string[] }, extra: Record<string, unknown> = {}) => ({
-  sizeId: s.sizeId,
-  optionIds: s.optionIds,
+// The cake part is checked in cake-builder/order.test.ts; here the date, hand-over, photos and limits.
+const request = (_s: unknown, extra: Record<string, unknown> = {}) => ({
+  shape: "round",
+  size: "1kg",
+  tiers: "1",
+  flavor: "vanilla",
+  color: "white",
+  decorations: ["flower"],
+  text: "Мэнд",
+  slot: "12–14",
   eventDate: "2026-11-20",
   eventType: "birthday",
   fulfillment: "delivery",
@@ -58,7 +60,7 @@ const request = (s: { sizeId: string; optionIds: string[] }, extra: Record<strin
   ...extra,
 });
 
-describe("createCustomOrder", () => {
+describe("a custom request (placeCustomOrder, through createCakeOrder)", () => {
   beforeEach(async () => {
     await resetDatabase();
     await clearNotices();
@@ -67,7 +69,7 @@ describe("createCustomOrder", () => {
   it("stores a request with the server's price, never the client's, and tells the тогооч", async () => {
     const s = await shop();
     const c = await customer();
-    const r = await createCustomOrder(c.id, "CO-SHOP", request(s, { total: 1, deliveryFee: 0 }), [await photo()], NOW);
+    const r = await createCakeOrder(c.id, "CO-SHOP", request(s, { total: 1, deliveryFee: 0 }), [await photo()], NOW);
     if (!r.ok) throw new Error(r.error);
     expect(isOrderCode(r.value.code)).toBe(true);
 
@@ -86,14 +88,12 @@ describe("createCustomOrder", () => {
       note: "Ягаан өнгөтэй, «Төрсөн өдрийн мэнд» гэж бичнэ.",
     });
     expect(order.estimate).toMatchObject({
-      sizeId: s.sizeId,
-      optionIds: s.optionIds,
-      sizeName: "20 см",
+      sizeName: "1 кг",
       base: 80000,
       total: 100000,
       lines: [
         { group: "Чимэглэл", label: "Цэцэг", amount: 15000 },
-        { group: "Чимэглэл", label: "Бичиг", amount: 5000 },
+        { group: "Бичиг", label: "Тортон дээрх бичиг", amount: 5000 },
       ],
     });
     expect(order.events).toEqual([expect.objectContaining({ from: null, to: "requested", actorId: c.id })]);
@@ -103,16 +103,16 @@ describe("createCustomOrder", () => {
     expect(await imageStore("private").read(order.referenceKeys[0])).not.toBeNull();
     expect(await imageStore("public").read(order.referenceKeys[0])).toBeNull();
 
-    expect((await notices())).toEqual([{ to: "+97699110000", text: expect.stringContaining(r.value.code), href: expect.stringMatching(/^\/dashboard\/orders\/[2-9A-Z]{4}-[2-9A-Z]{4}$/) }]);
+    expect((await notices())).toEqual([{ to: "+97699110000", text: `Шинэ захиалгын хүсэлт ${r.value.code}: өөрийн торт, 2026-11-20 12–14. Самбар → Захиалга хэсгээс үнийн санал илгээнэ үү.`, href: expect.stringMatching(/^\/dashboard\/orders\/[2-9A-Z]{4}-[2-9A-Z]{4}$/) }]);
   });
 
   it("keeps no address or fee for pickup and allows an empty event type and note", async () => {
     const s = await shop();
     const c = await customer();
-    const r = await createCustomOrder(
+    const r = await createCakeOrder(
       c.id,
       "co-shop",
-      request(s, { fulfillment: "pickup", district: "bayanzurkh", address: "ignored", eventType: "", note: "", optionIds: [] }),
+      request(s, { fulfillment: "pickup", district: "bayanzurkh", address: "ignored", eventType: "", note: "", decorations: [], text: "" }),
       [],
       NOW,
     );
@@ -125,18 +125,18 @@ describe("createCustomOrder", () => {
   it("uses the Ulaanbaatar day for the earliest event date", async () => {
     const s = await shop();
     const c = await customer();
-    expect(await createCustomOrder(c.id, "co-shop", request(s, { eventDate: "2026-11-19" }), [], NOW)).toEqual({
+    expect(await createCakeOrder(c.id, "co-shop", request(s, { eventDate: "2026-11-19" }), [], NOW)).toEqual({
       ok: false,
       error: "DATE_TOO_EARLY",
     });
     // 23:59 on the 18th in UB: the 20th is still allowed.
-    expect((await createCustomOrder(c.id, "co-shop", request(s), [], new Date("2026-11-18T15:59:00Z"))).ok).toBe(true);
+    expect((await createCakeOrder(c.id, "co-shop", request(s), [], new Date("2026-11-18T15:59:00Z"))).ok).toBe(true);
     // 00:00 on the 19th in UB: now the 21st is the earliest.
-    expect(await createCustomOrder(c.id, "co-shop", request(s), [], new Date("2026-11-18T16:00:00Z"))).toEqual({
+    expect(await createCakeOrder(c.id, "co-shop", request(s), [], new Date("2026-11-18T16:00:00Z"))).toEqual({
       ok: false,
       error: "DATE_TOO_EARLY",
     });
-    expect(await createCustomOrder(c.id, "co-shop", request(s, { eventDate: "2027-12-01" }), [], NOW)).toEqual({
+    expect(await createCakeOrder(c.id, "co-shop", request(s, { eventDate: "2027-12-01" }), [], NOW)).toEqual({
       ok: false,
       error: "DATE_TOO_LATE",
     });
@@ -144,27 +144,26 @@ describe("createCustomOrder", () => {
 
   it("refuses bakeries that cannot take the order", async () => {
     const c = await customer();
-    expect(await createCustomOrder(c.id, "missing", request({ sizeId: "x", optionIds: [] }), [], NOW)).toEqual({
+    expect(await createCakeOrder(c.id, "missing", request(null), [], NOW)).toEqual({
       ok: false,
       error: "NOT_FOUND",
     });
     const s = await shop({ status: "suspended" });
-    expect(await createCustomOrder(c.id, "co-shop", request(s), [], NOW)).toEqual({ ok: false, error: "NOT_FOUND" });
+    expect(await createCakeOrder(c.id, "co-shop", request(s), [], NOW)).toEqual({ ok: false, error: "NOT_FOUND" });
     await db.bakery.update({ where: { id: s.bakeryId }, data: { status: "approved" } });
-    expect(await createCustomOrder(s.owner.id, "co-shop", request(s), [], NOW)).toEqual({ ok: false, error: "OWN_BAKERY" });
+    expect(await createCakeOrder(s.owner.id, "co-shop", request(s), [], NOW)).toEqual({ ok: false, error: "OWN_BAKERY" });
   });
 
   it("refuses a bakery without pricing and selections it does not offer", async () => {
     const c = await customer();
     const s = await shop({ pricing: false });
-    expect(await createCustomOrder(c.id, "co-shop", request(s), [], NOW)).toEqual({ ok: false, error: "NO_PRICING" });
-    await addSize(s.bakeryId, { name: "16 см", servings: "", basePrice: "60000" });
-    const sizeId = (await getPricingConfig(s.bakeryId)).sizes[0].id;
-    expect(await createCustomOrder(c.id, "co-shop", request({ sizeId: "other", optionIds: [] }), [], NOW)).toEqual({
+    expect(await createCakeOrder(c.id, "co-shop", request(s), [], NOW)).toEqual({ ok: false, error: "NO_PRICING" });
+    await saveKind(s.bakeryId, "size", [{ key: "1kg", on: true, price: 60000, minGrams: null }]);
+    expect(await createCakeOrder(c.id, "co-shop", request(s, { size: "2kg" }), [], NOW)).toEqual({
       ok: false,
       error: "INVALID_SELECTION",
     });
-    expect(await createCustomOrder(c.id, "co-shop", request({ sizeId, optionIds: ["foreign"] }), [], NOW)).toEqual({
+    expect(await createCakeOrder(c.id, "co-shop", request(s, { decorations: ["foreign"] }), [], NOW)).toEqual({
       ok: false,
       error: "INVALID_SELECTION",
     });
@@ -173,7 +172,7 @@ describe("createCustomOrder", () => {
   it("checks the hand-over rules of the bakery", async () => {
     const s = await shop();
     const c = await customer();
-    const order = (extra: Record<string, unknown>) => createCustomOrder(c.id, "co-shop", request(s, extra), [], NOW);
+    const order = (extra: Record<string, unknown>) => createCakeOrder(c.id, "co-shop", request(s, extra), [], NOW);
     expect(await order({ district: "khan_uul" })).toEqual({ ok: false, error: "DISTRICT_NOT_SERVED" });
     expect(await order({ district: "" })).toEqual({ ok: false, error: "DISTRICT_NOT_SERVED" });
     expect(await order({ address: "  " })).toEqual({ ok: false, error: "ADDRESS_REQUIRED" });
@@ -188,7 +187,7 @@ describe("createCustomOrder", () => {
     const s = await shop();
     const c = await customer();
     const order = (extra: Record<string, unknown>, images: Uint8Array[] = []) =>
-      createCustomOrder(c.id, "co-shop", request(s, extra), images, NOW);
+      createCakeOrder(c.id, "co-shop", request(s, extra), images, NOW);
     expect(await order({ note: "а".repeat(ORDER_LIMITS.note + 1) })).toEqual({ ok: false, error: "INVALID_INPUT" });
     expect(await order({ eventDate: "2026-02-30" })).toEqual({ ok: false, error: "INVALID_INPUT" });
     expect(await order({ eventDate: "20.11.2026" })).toEqual({ ok: false, error: "INVALID_INPUT" });
@@ -209,10 +208,10 @@ describe("createCustomOrder", () => {
   it("allows five requests an hour per customer", async () => {
     const s = await shop();
     const c = await customer();
-    for (let i = 0; i < ORDER_LIMITS.perHour; i++) expect((await createCustomOrder(c.id, "co-shop", request(s), [], NOW)).ok).toBe(true);
-    expect(await createCustomOrder(c.id, "co-shop", request(s), [], NOW)).toEqual({ ok: false, error: "RATE_LIMITED" });
+    for (let i = 0; i < ORDER_LIMITS.perHour; i++) expect((await createCakeOrder(c.id, "co-shop", request(s), [], NOW)).ok).toBe(true);
+    expect(await createCakeOrder(c.id, "co-shop", request(s), [], NOW)).toEqual({ ok: false, error: "RATE_LIMITED" });
     const other = await customer();
-    expect((await createCustomOrder(other.id, "co-shop", request(s), [], NOW)).ok).toBe(true);
+    expect((await createCakeOrder(other.id, "co-shop", request(s), [], NOW)).ok).toBe(true);
   });
 
   it("keeps the order when the notification cannot be written", async () => {
@@ -220,7 +219,7 @@ describe("createCustomOrder", () => {
     const c = await customer();
     const spy = vi.spyOn(db.notification, "create").mockRejectedValueOnce(new Error("db down"));
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    const r = await createCustomOrder(c.id, "co-shop", request(s), [], NOW);
+    const r = await createCakeOrder(c.id, "co-shop", request(s), [], NOW);
     expect(r.ok).toBe(true);
     expect(await db.order.count()).toBe(1);
     expect(error).toHaveBeenCalled();

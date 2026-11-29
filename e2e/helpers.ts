@@ -83,3 +83,27 @@ export function approveBakery(slug: string): string {
     encoding: "utf8",
   });
 }
+
+/**
+ * Builds a cake on /b/<slug>/cake (seedExamplePricing's choices: 2 кг, optionally Цэцэг and a photo) and sends it from
+ * the first day and window. The tab must be signed in. Returns the order code.
+ */
+export async function sendCake(tab: Page, slug: string, opts: { flower?: boolean; photo?: Buffer; note?: string } = {}) {
+  await tab.goto(`/b/${slug}/cake`);
+  await tab.getByRole("radio", { name: /2 кг/ }).check();
+  const heading = tab.getByRole("heading", { level: 1 });
+  while ((await heading.textContent()) !== "Хэзээ, хаанаас авах вэ?") {
+    const title = await heading.textContent();
+    if (opts.flower && title === "Чимэглэлээ сонго") await tab.getByRole("checkbox", { name: /Цэцэг/ }).check();
+    if (opts.photo && title === "Жишээ зураг нэмэх") {
+      await tab.locator("input[type=file]").setInputFiles({ name: "idea.jpg", mimeType: "image/jpeg", buffer: opts.photo });
+      await expect(tab.getByRole("img", { name: "Жишээ зураг 1" })).toBeVisible();
+    }
+    await tab.getByRole("button", { name: /^Дараах:/ }).click();
+    await expect(heading).not.toHaveText(title!);
+  }
+  if (opts.note) await tab.getByLabel("Тогоочид хэлэх зүйл").fill(opts.note);
+  await tab.getByRole("button", { name: "Хүсэлт илгээх" }).click();
+  await expect(tab).toHaveURL(/\/orders\/[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/);
+  return tab.url().split("/").at(-1)!;
+}

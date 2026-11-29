@@ -1,15 +1,15 @@
 import sharp from "sharp";
 import { seedExamplePricing, seedProducts } from "./db";
 import { expect, newClient, test } from "./fixtures";
-import { approveBakery, completeProfile, openBakery, registerUser } from "./helpers";
+import { approveBakery, completeProfile, openBakery, registerUser, sendCake } from "./helpers";
 import { lastNotification } from "./notices";
 
 const photo = () => sharp({ create: { width: 240, height: 240, channels: 3, background: "#264653" } }).jpeg().toBuffer();
 
-// SPEC-custom-order.md, the whole module in one go (O9): calculator → request with a photo → the тогооч's SMS and
+// SPEC-custom-order.md, the whole module in one go (O9): cake builder → request with a photo → the тогооч's SMS and
 // inbox → chat both ways → a quote at another price → accept → both wait for the deposit; then a product order the
 // тогооч takes; strangers get 404; phone width.
-test("custom-order journey: from the calculator to awaiting deposit, and a product order", async ({ page, browser }) => {
+test("custom-order journey: from the cake builder to awaiting deposit, and a product order", async ({ page, browser }) => {
   test.setTimeout(180_000);
   const baker = await registerUser(page);
   const slug = await openBakery(page, "Аяллын Бялуу");
@@ -22,20 +22,9 @@ test("custom-order journey: from the calculator to awaiting deposit, and a produ
   const tab = await client.newPage();
   const customer = await registerUser(tab, { name: "Сараа" });
 
-  // 1. Calculator → request with a photo.
-  await tab.goto(`/b/${slug}`);
-  const calc = tab.getByRole("region", { name: "Custom торт — үнийн тооцоолуур" });
-  await calc.getByRole("radio", { name: /2 кг/ }).check();
-  await calc.getByRole("checkbox", { name: /Цэцэг/ }).check();
-  await calc.getByTestId("order-link").click();
-  const form = tab.getByTestId("order-form");
-  await expect(form.getByTestId("quote-total")).toHaveText("95,000₮");
-  await form.getByLabel("Огноо").fill((await form.getByLabel("Огноо").getAttribute("min"))!);
-  await form.getByLabel(/Загварын зураг/).setInputFiles({ name: "idea.jpg", mimeType: "image/jpeg", buffer: await photo() });
-  await form.getByLabel("Тайлбар").fill("Цагаан, алтан чимэглэлтэй");
-  await form.getByRole("button", { name: "Хүсэлт илгээх" }).click();
-  await expect(tab).toHaveURL(/\/orders\/[2-9A-Z]{4}-[2-9A-Z]{4}$/);
-  const code = tab.url().split("/").at(-1)!;
+  // 1. «Өөрийн торт бүтээх» → request with a photo.
+  const code = await sendCake(tab, slug, { flower: true, photo: await photo(), note: "Цагаан, алтан чимэглэлтэй" });
+  await expect(tab.getByTestId("estimate")).toContainText("95,000₮");
   await expect(tab.getByTestId("order-status")).toHaveText("Үнийн санал хүлээж байна");
 
   // 2. The тогооч: SMS, dashboard, inbox.

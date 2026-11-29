@@ -36,7 +36,6 @@ test("the тогооч's pages fit a phone", async ({ page, browser }, info) => 
     "/dashboard/reviews",
     "/dashboard/bakery/profile",
     "/dashboard/storefront",
-    "/dashboard/storefront/pricing",
     "/dashboard/storefront/cake",
     "/dashboard/storefront/products",
     "/dashboard/storefront/portfolio",

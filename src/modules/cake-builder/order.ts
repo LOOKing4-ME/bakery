@@ -96,5 +96,5 @@ export async function createCakeOrder(
   };
 
   const { minLeadDays } = await getStorefrontProfile(bakery.id);
-  return placeCustomOrder({ customerId, bakeryId: bakery.id, req, minLeadDays, estimate: { ...quote.value, cake }, images, now });
+  return placeCustomOrder({ customerId, bakeryId: bakery.id, req, minLeadDays, estimate: { ...quote.value, cake }, what: `өөрийн торт, ${req.eventDate.toISOString().slice(0, 10)} ${req.slot}`, images, now });
 }

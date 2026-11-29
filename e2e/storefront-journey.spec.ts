@@ -1,4 +1,3 @@
-import { type Page } from "@playwright/test";
 import sharp from "sharp";
 import { expect, newClient, test } from "./fixtures";
 import { approveBakery, completeProfile, openBakery, registerUser } from "./helpers";
@@ -6,13 +5,6 @@ import { seedCakeChoices } from "./db";
 
 const photo = (color: string) =>
   sharp({ create: { width: 400, height: 400, channels: 3, background: color } }).jpeg().toBuffer();
-
-async function pricingForm(page: Page, label: string, fields: Record<string, string>, button: string, check?: string) {
-  const f = page.getByRole("form", { name: label });
-  for (const [l, v] of Object.entries(fields)) await f.getByLabel(l).fill(v);
-  if (check) await f.getByLabel(check).check();
-  await f.getByRole("button", { name: button }).click();
-}
 
 /** SPEC-storefront end to end, through the UI: set up a shop, get approved, get found, get a price. */
 test("an owner sets up the whole storefront; a customer finds it and prices a cake", async ({ page, browser }, info) => {
@@ -29,16 +21,6 @@ test("an owner sets up the whole storefront; a customer finds it and prices a ca
   await page.getByLabel("Хурим").check();
   await page.getByRole("button", { name: "Хадгалах" }).click();
   await expect(page.getByTestId("intro-saved")).toBeVisible();
-
-  // Pricing: 2 кг 80,000 · Амт (single) Шоколад +5,000 · Чимэглэл (multi) Цэцэг +15,000.
-  await page.goto("/dashboard/storefront/pricing");
-  await pricingForm(page, "Хэмжээ нэмэх", { "Шинэ хэмжээний нэр": "2 кг", "Шинэ хэмжээний үнэ": "80000" }, "Хэмжээ нэмэх");
-  await expect(page.getByTestId("size-row")).toHaveCount(1);
-  await pricingForm(page, "Бүлэг нэмэх", { "Шинэ бүлгийн нэр": "Амт" }, "Бүлэг нэмэх");
-  await pricingForm(page, "Амт-д сонголт нэмэх", { "Шинэ сонголтын нэр": "Шоколад", "Шинэ сонголтын үнэ": "5000" }, "Сонголт нэмэх");
-  await pricingForm(page, "Бүлэг нэмэх", { "Шинэ бүлгийн нэр": "Чимэглэл" }, "Бүлэг нэмэх", "Олон сонголт");
-  await pricingForm(page, "Чимэглэл-д сонголт нэмэх", { "Шинэ сонголтын нэр": "Цэцэг", "Шинэ сонголтын үнэ": "15000" }, "Сонголт нэмэх");
-  await expect(page.getByTestId("option-row")).toHaveCount(2);
 
   // Portfolio and a product.
   await page.goto("/dashboard/storefront/portfolio");
@@ -70,7 +52,8 @@ test("an owner sets up the whole storefront; a customer finds it and prices a ca
   expect((await tab.goto(`/b/${slug}`))?.status()).toBe(404);
 
   approveBakery(slug);
-  seedCakeChoices(slug); // «Өөрийн торт бүтээх» needs the new cake choices (the calculator above still reads the old list)
+  // «Өөрийн торт бүтээх»: 2 кг 80,000 · Шоколад +5,000 · Цэцэг +15,000 and the rest (cake-setup.spec.ts ticks them by hand).
+  seedCakeChoices(slug);
 
   // Found on the home page with Хан-Уул + Хурим (criterion 3).
   await tab.goto("/?district=khan_uul&event=wedding");
@@ -86,11 +69,14 @@ test("an owner sets up the whole storefront; a customer finds it and prices a ca
   await expect(tab.getByRole("region", { name: "Бэлэн бүтээгдэхүүн" })).toContainText("24,000₮");
   await expect(tab.getByTestId("delivery-info")).toHaveText("5,000₮ · Хан-Уул");
 
-  // Calculator: 80,000 + 5,000 + 15,000 = 100,000₮ (criterion 2).
-  const calc = tab.getByRole("region", { name: "Custom торт — үнийн тооцоолуур" });
-  await calc.getByLabel("Амт").selectOption({ label: "Шоколад (+5,000₮)" });
-  await calc.getByRole("checkbox", { name: /Цэцэг/ }).check();
-  await expect(calc.getByTestId("quote-total")).toHaveText("100,000₮");
+  // The builder: 80,000 + 5,000 + 15,000 = 100,000₮ (criterion 2).
+  await tab.goto(`/b/${slug}/cake`);
+  await tab.getByRole("radio", { name: /2 кг/ }).check();
+  for (const next of ["Давхар", "Амт"]) await tab.getByRole("button", { name: `Дараах: ${next}` }).click();
+  await tab.getByRole("radio", { name: /Шоколад/ }).check();
+  await tab.getByRole("button", { name: "Дараах: Чимэглэл" }).click();
+  await tab.getByRole("checkbox", { name: /Цэцэг/ }).check();
+  await expect(tab.getByTestId("cake-price")).toHaveText("100,000₮");
 
   // SPEC-design-v2.md: no cover; the "Өөрийн торт бүтээх" card leads to the cake; products in rows; nothing sideways.
   await tab.setViewportSize({ width: 375, height: 812 });

@@ -52,7 +52,7 @@ export function QuoteForm(p: QuoteProps) {
             Захиалагч {p.depositPercent}% урьдчилгаа буюу {formatMnt(deposit)} төлнө.
           </span>
         )}
-        {p.estimate !== null && <span className="text-xs text-muted">Тооцоолуурын дүн: {formatMnt(p.estimate)}</span>}
+        {p.estimate !== null && <span className="text-xs text-muted">Жишээ үнэ: {formatMnt(p.estimate)}</span>}
       </div>
       <label className="block text-[15px]">
         <span className="mb-1.5 block font-extrabold">Тайлбар {differs ? "(заавал — үнэ өөр байна)" : "(заавал биш)"}</span>

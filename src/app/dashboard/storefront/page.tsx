@@ -28,11 +28,11 @@ export default async function StorefrontSettingsPage() {
 
       <section className="mb-3.5 flex items-center justify-between gap-3 rounded-3xl bg-surface p-4 shadow-card">
         <div>
-          <h2 className="text-lg font-extrabold">Custom тортын үнэ</h2>
-          <p className="mt-1 text-sm text-muted">Хэмжээ, нэмэлт, захиалгын хугацаа</p>
+          <h2 className="text-lg font-extrabold">Өөрийн торт бүтээх</h2>
+          <p className="mt-1 text-sm text-muted">Хэлбэр, хэмжээ, амт, үнэ, захиалгын хугацаа</p>
         </div>
         <Link
-          href="/dashboard/storefront/pricing"
+          href="/dashboard/storefront/cake"
           className="inline-flex min-h-11 items-center justify-center rounded-full bg-tint px-4 py-2 text-center font-bold text-brand"
         >
           Үнэ тохируулах

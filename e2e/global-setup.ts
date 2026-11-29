@@ -30,9 +30,9 @@ export default async function globalSetup() {
 // tests and push random steps past their timeouts, so compile every page once before the first test.
 // A dummy session cookie gets past the middleware gate; the page then compiles and redirects to /login.
 const ROUTES = [
-  "/", "/login", "/register", "/forgot", "/b/warm-up", "/b/warm-up/order", "/b/warm-up/order/products",
+  "/", "/login", "/register", "/forgot", "/b/warm-up", "/b/warm-up/cake", "/b/warm-up/order/products",
   "/dashboard", "/dashboard/bakery/new", "/dashboard/bakery/profile", "/dashboard/storefront",
-  "/dashboard/storefront/fulfillment", "/dashboard/storefront/portfolio", "/dashboard/storefront/pricing",
+  "/dashboard/storefront/fulfillment", "/dashboard/storefront/portfolio", "/dashboard/storefront/cake",
   "/dashboard/storefront/products", "/admin", "/admin/bakeries/warm-up",
   "/orders", "/orders/AAAA-2222", "/orders/media/AAAAAAAAAAAAAAAAAAAAAA.webp",
   "/dashboard/orders", "/dashboard/orders/AAAA-2222",
