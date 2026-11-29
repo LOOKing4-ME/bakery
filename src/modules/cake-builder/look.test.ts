@@ -30,6 +30,11 @@ describe("cakeLook", () => {
     const cut = cakeLook({ ...base, cut: true }).tiers[0];
     expect(cut.faces?.layers).toContain(base.inner);
     expect(cut.rightW).toBeGreaterThan(0);
+    // A heart is cut at its point, the walls start where the cut meets the outline.
+    const heart = cakeLook({ ...base, shape: "heart", cut: true }).tiers[0];
+    expect(heart.faces?.layers).toContain(base.inner);
+    expect(heart.clip).toContain(`${(heart.w / 2).toFixed(1)}px ${(heart.eh / 2).toFixed(1)}px`);
+    expect(cakeLook({ ...base, shape: "heart" }).tiers[0].clip).not.toContain(`${(heart.w / 2).toFixed(1)}px ${(heart.eh / 2).toFixed(1)}px`);
   });
 
   it("draws every decoration chosen, and the writing in a colour that reads on the icing", () => {

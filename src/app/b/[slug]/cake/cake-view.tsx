@@ -76,11 +76,12 @@ export function CakeView({ look, still = false, hint }: { look: Omit<LookInput, 
               />
               {t.faces && (
                 <>
-                  <div className="absolute" style={{ left: t.left, top: t.topTop, width: t.w, height: t.faces.h, background: t.faces.layers, clipPath: t.faces.clipL }} />
+                  {/* A notch: its left wall turns away from the light, its right wall toward it. */}
                   <div
                     className="absolute"
-                    style={{ left: t.left, top: t.topTop, width: t.w, height: t.faces.h, background: `linear-gradient(rgb(0 0 0/0.1), rgb(0 0 0/0.1)), ${t.faces.layers}`, clipPath: t.faces.clipR }}
+                    style={{ left: t.left, top: t.topTop, width: t.w, height: t.faces.h, background: `linear-gradient(rgb(0 0 0/0.22), rgb(0 0 0/0.22)), ${t.faces.layers}`, clipPath: t.faces.clipL }}
                   />
+                  <div className="absolute" style={{ left: t.left, top: t.topTop, width: t.w, height: t.faces.h, background: t.faces.layers, clipPath: t.faces.clipR }} />
                 </>
               )}
             </div>

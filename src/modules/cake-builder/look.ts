@@ -53,7 +53,9 @@ export const STAGE = { w: 342, h: 220 };
 export const CREAM = "#fff8ee";
 const CX = 171;
 const BASE = 176;
-const C = Math.SQRT1_2;
+// The slice cut out on the flavour step: 60° wide, facing the viewer. S and K are the sine and cosine of its half.
+const S = 0.5;
+const K = Math.sqrt(3) / 2;
 
 /** A hex colour mixed toward black (k < 0) or white (k > 0). */
 export function shade(hex: string, k: number): string {
@@ -79,7 +81,34 @@ export function heartPoints(w: number, h: number, n = 32): [number, number][] {
   });
 }
 
-const heartClip = (w: number, h: number) => `polygon(${heartPoints(w, h).map(([x, y]) => `${px(x)} ${px(y)}`).join(", ")})`;
+const polygon = (pts: [number, number][]) => `polygon(${pts.map(([x, y]) => `${px(x)} ${px(y)}`).join(", ")})`;
+
+/** Whether a point of a w×h top view lies in the slice cut toward the viewer. */
+const inSlice = (x: number, y: number, rx: number, ry: number) => y > ry && Math.abs(x - rx) / rx < ((y - ry) / ry) * (S / K);
+
+/**
+ * The heart's outline with the slice cut out: the run of points inside it becomes the centre. Also gives the two points
+ * where the cut meets the outline (left and right), where the cut faces start.
+ */
+function heartCut(w: number, h: number): { outline: [number, number][]; left: [number, number]; right: [number, number] } {
+  const rx = w / 2;
+  const ry = h / 2;
+  const pts = heartPoints(w, h, 64);
+  const outline: [number, number][] = [];
+  let right = pts[0];
+  let left = pts[0];
+  pts.forEach((p, i) => {
+    const inside = inSlice(p[0], p[1], rx, ry);
+    const before = inSlice(...pts[(i + pts.length - 1) % pts.length], rx, ry);
+    if (inside && !before) {
+      right = pts[i - 1];
+      outline.push([rx, ry]);
+    }
+    if (!inside && before) left = p;
+    if (!inside) outline.push(p);
+  });
+  return { outline, left, right };
+}
 
 export function cakeLook(input: LookInput): CakeLook {
   const count = Math.max(1, Math.min(5, Math.round(input.tiers)));
@@ -91,7 +120,7 @@ export function cakeLook(input: LookInput): CakeLook {
   const top = shade(icing, 0.18);
   const radius = input.shape === "square" ? "18px" : "50%";
   const sponge = input.inner;
-  const filling = shade(input.inner, 0.65);
+  const filling = shade(input.inner, 0.8);
 
   const tiers: TierLook[] = [];
   let bottom = BASE;
@@ -104,14 +133,17 @@ export function cakeLook(input: LookInput): CakeLook {
     const ry = Math.round(w * (heart ? 0.17 : 0.11));
     const bodyTop = bottom - tierH;
     const cut = input.cut;
-    const clip =
-      input.shape === "heart"
-        ? heartClip(w, ry * 2)
-        : cut
-          ? `polygon(0px 0px, ${px(w)} 0px, ${px(w)} ${px(2 * ry)}, ${px(rx + 3 * rx * C)} ${px(ry + 3 * ry * C)}, ${px(rx)} ${px(ry)}, ${px(rx - 3 * rx * C)} ${px(ry + 3 * ry * C)}, 0px ${px(2 * ry)})`
+    const hc = heart && cut ? heartCut(w, ry * 2) : null;
+    const clip = heart
+      ? polygon(hc ? hc.outline : heartPoints(w, ry * 2))
+      : cut
+          ? `polygon(0px 0px, ${px(w)} 0px, ${px(w)} ${px(2 * ry)}, ${px(rx + 3 * rx * S)} ${px(ry + 3 * ry * K)}, ${px(rx)} ${px(ry)}, ${px(rx - 3 * rx * S)} ${px(ry + 3 * ry * K)}, 0px ${px(2 * ry)})`
           : "none";
-    const face = (sgn: number) =>
-      `polygon(${px(rx)} ${px(ry)}, ${px(rx + sgn * rx * C)} ${px(ry + ry * C)}, ${px(rx + sgn * rx * C)} ${px(ry + tierH + ry * C)}, ${px(rx)} ${px(ry + tierH)})`;
+    const face = (sgn: number) => {
+      // Where this wall of the cut meets the outline.
+      const [ex, ey] = hc ? (sgn < 0 ? hc.left : hc.right) : [rx + sgn * rx * S, ry + ry * K];
+      return polygon([[rx, ry], [ex, ey], [ex, ey + tierH], [rx, ry + tierH]]);
+    };
     const L = (tierH - 6) / 5;
     const band = (a: number, b: number, col: string) => `${col} ${px(a)}, ${col} ${px(b)}`;
     const layers = `linear-gradient(180deg, ${[
@@ -125,13 +157,13 @@ export function cakeLook(input: LookInput): CakeLook {
     const piping: TierLook["piping"] = [];
     const beads = Math.round(w / 12);
     // The heart does not turn (it is not round); its beads follow the front of the outline.
-    if (heart) for (const [x, y] of heartPoints(w, ry * 2, beads * 2)) if (y > ry * 0.9) piping.push({ x: CX - rx + x - 6, y: bottom - ry + y - 7, s: 12 });
+    if (heart) for (const [x, y] of heartPoints(w, ry * 2, beads * 2)) if (y > ry * 0.9 && !(cut && inSlice(x, y, rx, ry))) piping.push({ x: CX - rx + x - 6, y: bottom - ry + y - 7, s: 12 });
     for (let i = 0; i < (heart ? 0 : beads); i++) {
       const a = input.rot + (i * Math.PI * 2) / beads;
-      if (Math.sin(a) < 0.05 || (cut && Math.sin(a) > C)) continue;
+      if (Math.sin(a) < 0.05 || (cut && Math.sin(a) > K)) continue;
       piping.push({ x: CX + Math.cos(a) * (rx - 4) - 6, y: bottom + Math.sin(a) * ry - 7, s: 12 });
     }
-    const slice = cut && input.shape !== "heart";
+    const slice = cut;
     tiers.push({
       left: CX - rx,
       w,
@@ -144,10 +176,10 @@ export function cakeLook(input: LookInput): CakeLook {
       clip,
       side,
       top,
-      leftW: slice ? rx - rx * C : w,
-      rightX: CX + rx * C,
-      rightW: slice ? rx - rx * C : 0,
-      rightPos: -(rx + rx * C),
+      leftW: slice && !heart ? rx - rx * S : w,
+      rightX: CX + rx * S,
+      rightW: slice && !heart ? rx - rx * S : 0,
+      rightPos: -(rx + rx * S),
       faces: slice ? { h: tierH + 2 * ry, layers, clipL: face(-1), clipR: face(1) } : null,
       piping,
       extrude: heart ? Math.ceil(tierH / 2) : 0,
@@ -165,7 +197,7 @@ export function cakeLook(input: LookInput): CakeLook {
     for (let i = 0; i < n; i++) {
       const a = input.rot + (i * Math.PI * 2) / n;
       const depth = Math.sin(a);
-      if (input.cut && depth > C) continue;
+      if (input.cut && depth > K) continue;
       add(CX + Math.cos(a) * trx * r, topCy + depth * tryy * r, depth, i);
     }
   };
