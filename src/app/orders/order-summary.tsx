@@ -34,10 +34,15 @@ export function QuoteSummary({ quote, title, kind = "custom" }: { quote: NonNull
         <Row label="Нийт" strong>
           <span data-testid="quote-total">{formatMnt(quote.total)}</span>
         </Row>
-        <Row label={`Урьдчилгаа (${quote.depositPercent}%)`}>
-          <span data-testid="quote-deposit">{formatMnt(quote.deposit)}</span>
-        </Row>
-        <Row label="Үлдэгдэл (бэлэн болоход)">{formatMnt(quote.total - quote.deposit)}</Row>
+        {/* Ready-made products are paid in full at once: no deposit or balance to show. */}
+        {quote.deposit < quote.total && (
+          <>
+            <Row label={`Урьдчилгаа (${quote.depositPercent}%)`}>
+              <span data-testid="quote-deposit">{formatMnt(quote.deposit)}</span>
+            </Row>
+            <Row label="Үлдэгдэл (бэлэн болоход)">{formatMnt(quote.total - quote.deposit)}</Row>
+          </>
+        )}
       </dl>
       {quote.note && (
         <p className="mt-2 whitespace-pre-line text-sm text-ink" data-testid="quote-note">
@@ -179,14 +184,27 @@ export function OrderHistory({ events, kind = "custom" }: { events: OrderDetail[
 }
 
 /** "Урьдчилгаа хүлээж байна": when the 24-hour window ends and how long is left (as of this render). */
-export function DepositDue({ dueAt, deposit, audience, now = new Date() }: { dueAt: Date; deposit: number; audience: "customer" | "baker"; now?: Date }) {
+export function DepositDue({
+  dueAt,
+  deposit,
+  audience,
+  full = false,
+  now = new Date(),
+}: {
+  dueAt: Date;
+  deposit: number;
+  audience: "customer" | "baker";
+  /** The whole amount is due at once (ready-made products). */
+  full?: boolean;
+  now?: Date;
+}) {
   const left = Math.max(0, dueAt.getTime() - now.getTime());
   const hours = Math.floor(left / 3_600_000);
   const minutes = Math.floor((left % 3_600_000) / 60_000);
   return (
     <section className="mt-6 rounded-3xl bg-warn-soft p-4 text-[15px] text-warn" data-testid="deposit-due">
       <p className="font-extrabold">
-        Урьдчилгаа {formatMnt(deposit)} — {ubMonthDayTime(dueAt)} хүртэл
+        {full ? "Төлбөр" : "Урьдчилгаа"} {formatMnt(deposit)} — {ubMonthDayTime(dueAt)} хүртэл
       </p>
       <p className="mt-1">
         Үлдсэн хугацаа: <span data-testid="deposit-left">{hours} цаг {minutes} мин</span>. Хугацаандаа төлөгдөхгүй бол захиалга автоматаар хаагдана.
@@ -199,14 +217,14 @@ export function DepositDue({ dueAt, deposit, audience, now = new Date() }: { due
 }
 
 /** What was paid on the order (both sides). Late payments show as refunded or being refunded. */
-export function PaymentHistory({ payments }: { payments: PaymentLine[] }) {
+export function PaymentHistory({ payments, full = false }: { payments: PaymentLine[]; full?: boolean }) {
   if (payments.length === 0) return null;
   return (
     <section className="mt-4 rounded-3xl bg-surface p-4 text-[15px] shadow-card" data-testid="payment-history">
       <h2 className="mb-2 text-lg font-extrabold">Төлбөр</h2>
       <dl className="space-y-1">
         {payments.map((p, i) => (
-          <Row key={i} label={`${p.purpose === "deposit" ? "Урьдчилгаа" : "Үлдэгдэл"} · ${ubMonthDayTime(p.paidAt)}`}>
+          <Row key={i} label={`${p.purpose === "deposit" ? (full ? "Төлбөр" : "Урьдчилгаа") : "Үлдэгдэл"} · ${ubMonthDayTime(p.paidAt)}`}>
             {formatMnt(p.amount)}
             {(p.late || p.refunded) && <span className="ml-1 text-xs text-muted">({p.refunded ? "буцаасан" : "буцаагдана"})</span>}
           </Row>

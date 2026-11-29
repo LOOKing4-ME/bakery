@@ -16,6 +16,7 @@ import {
 } from "@/modules/storefront";
 import { cardClass } from "@/components/ui/styles";
 import { cakeReady } from "@/modules/cake-builder";
+import { CartBar } from "./cart-bar";
 import { Portfolio } from "./portfolio";
 import { Products } from "./products";
 import { RatingSummary } from "./reviews";
@@ -176,7 +177,7 @@ export default async function BakeryPage({ params, searchParams }: Props) {
           </dl>
         </section>
       </div>
-
+      {hasProducts && <CartBar slug={bakery.slug} />}
     </main>
   );
 }

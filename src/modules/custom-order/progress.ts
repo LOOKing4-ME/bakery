@@ -5,7 +5,8 @@ import { CLOSED_STATUSES } from "./state";
 // what is allowed is decided by state.ts and the actions.
 
 const CUSTOM_STEPS = ["Хүсэлт", "Үнэ", "Урьдчилгаа", "Хийж байна", "Бэлэн", "Авсан"] as const;
-const PRODUCT_STEPS = ["Захиалга", "Урьдчилгаа", "Хийж байна", "Бэлэн", "Авсан"] as const;
+// Ready-made products are paid in full at once, so their second step is the payment, not a deposit.
+const PRODUCT_STEPS = ["Захиалга", "Төлбөр", "Хийж байна", "Бэлэн", "Авсан"] as const;
 
 const CUSTOM_AT: Partial<Record<OrderStatus, number>> = {
   requested: 0,

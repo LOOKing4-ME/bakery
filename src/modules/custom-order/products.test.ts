@@ -60,23 +60,36 @@ async function placed(s: Shop, extra: Record<string, unknown> = {}) {
   return r.value.code;
 }
 
+/** An order from before direct payment: still a request waiting for the тогооч (acceptProducts). */
+async function legacy(s: Shop, extra: Record<string, unknown> = {}) {
+  const code = await placed(s, extra);
+  await db.order.update({ where: { code }, data: { status: "requested", depositDueAt: null, currentQuoteId: null } });
+  await db.quote.deleteMany({ where: { order: { code } } });
+  await db.orderEvent.updateMany({ where: { order: { code } }, data: { to: "requested" } });
+  return code;
+}
+
 beforeEach(async () => {
   await resetDatabase();
   await clearNotices();
 });
 
 describe("createProductOrder", () => {
-  it("stores a snapshot of each line at the bakery's prices and notifies the тогооч", async () => {
+  it("stores a snapshot of each line and waits for the whole amount at once, telling no one yet", async () => {
     const s = await shop();
     const code = await placed(s, { fulfillment: "delivery", district: "bayanzurkh", address: "13-р хороолол" });
-    const saved = await db.order.findUniqueOrThrow({ where: { code }, include: { items: { orderBy: { unitPrice: "asc" } }, events: true } });
-    expect(saved).toMatchObject({ kind: "products", status: "requested", customerId: s.customer.id, deliveryFee: 10000, estimate: null });
+    const saved = await db.order.findUniqueOrThrow({ where: { code }, include: { items: { orderBy: { unitPrice: "asc" } }, events: true, currentQuote: true } });
+    expect(saved).toMatchObject({ kind: "products", status: "awaiting_deposit", customerId: s.customer.id, deliveryFee: 10000, estimate: null });
+    expect(saved.depositDueAt).toEqual(new Date(NOW.getTime() + 24 * HOUR));
+    // 6 × 4,000 + 35,000 = 59,000; + 10,000 delivery = 69,000, all of it paid now.
+    expect(saved.currentQuote).toMatchObject({ cakePrice: 59000, deliveryFee: 10000, total: 69000, depositPercent: 100, deposit: 69000 });
     expect(saved.items).toMatchObject([
       { productId: s.eclair.id, name: "Эклер", unitPrice: 4000, qty: 6 },
       { productId: s.pie.id, name: "Алимны бялуу", unitPrice: 35000, qty: 1 },
     ]);
-    expect(saved.events).toMatchObject([{ from: null, to: "requested", actorId: s.customer.id }]);
-    expect((await notices())).toEqual([{ to: s.owner.phone, text: expect.stringContaining(`${code}: бэлэн бүтээгдэхүүн 7 ш`), href: expect.stringMatching(/^\/dashboard\/orders\/[2-9A-Z]{4}-[2-9A-Z]{4}$/) }]);
+    expect(saved.events).toMatchObject([{ from: null, to: "awaiting_deposit", actorId: s.customer.id }]);
+    // The тогооч is told once it is paid (payments/confirm.ts), not before.
+    expect(await notices()).toEqual([]);
 
     // Later price changes do not touch the order.
     await updateProduct(s.bakeryId, s.eclair.id, { name: "Эклер (шинэ)", price: 6000, leadDays: 0 });
@@ -136,10 +149,10 @@ describe("createProductOrder", () => {
   });
 });
 
-describe("acceptProducts", () => {
+describe("acceptProducts (orders placed before direct payment)", () => {
   it("goes straight to awaiting deposit with the amounts kept as a quote; a notification to both", async () => {
     const s = await shop();
-    const code = await placed(s, { fulfillment: "delivery", district: "bayanzurkh", address: "13-р хороолол" });
+    const code = await legacy(s, { fulfillment: "delivery", district: "bayanzurkh", address: "13-р хороолол" });
     await clearNotices();
 
     const r = await acceptProducts(s.baker, code, NOW);
@@ -155,7 +168,7 @@ describe("acceptProducts", () => {
 
   it("is NOT_FOUND for the customer and strangers, and only works once on a requested order", async () => {
     const s = await shop();
-    const code = await placed(s);
+    const code = await legacy(s);
     const { user: stranger } = await createUser();
     for (const v of [s.viewer, { id: stranger.id, bakeryId: null, roles: ["customer"] } as Viewer]) {
       expect(await acceptProducts(v, code, NOW)).toEqual({ ok: false, error: "NOT_FOUND" });
@@ -166,12 +179,12 @@ describe("acceptProducts", () => {
 
   it("has no quote round, but can be declined, or cancelled by the customer", async () => {
     const s = await shop();
-    const declined = await placed(s);
+    const declined = await legacy(s);
     expect(await sendQuote(s.baker, declined, { cakePrice: "50000", note: "x" }, NOW)).toEqual({ ok: false, error: "INVALID_TRANSITION" });
     expect((await declineOrder(s.baker, declined, { reason: "Тэр өдөр амралттай" }, NOW)).ok).toBe(true);
     expect(await acceptProducts(s.baker, declined, NOW)).toEqual({ ok: false, error: "INVALID_TRANSITION" });
 
-    const cancelled = await placed(s);
+    const cancelled = await legacy(s);
     expect((await acceptProducts(s.baker, cancelled, NOW)).ok).toBe(true);
     expect((await cancelOrder(s.viewer, cancelled, new Date(NOW.getTime() + HOUR))).ok).toBe(true);
   });
@@ -180,7 +193,7 @@ describe("acceptProducts", () => {
     for (let round = 0; round < 5; round++) {
       await resetDatabase();
       const s = await shop();
-      const code = await placed(s);
+      const code = await legacy(s);
       const [accept, cancel] = await Promise.all([acceptProducts(s.baker, code, NOW), cancelOrder(s.viewer, code, NOW)]);
       expect([accept.ok, cancel.ok].filter(Boolean)).toHaveLength(1);
       const saved = await db.order.findUniqueOrThrow({ where: { code } });

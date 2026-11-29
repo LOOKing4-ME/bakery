@@ -3,36 +3,23 @@
 import { useState } from "react";
 import { formatMnt } from "@/lib/money";
 import { inputClass } from "@/components/ui/styles";
-import { EVENT_TYPES } from "@/modules/storefront/labels";
 
-// Form sections shared by the custom-cake request and the ready-made product order.
+// Form sections of the ready-made product checkout.
 
 export type Pickup = { address: string | null } | null;
 export type Delivery = { fee: number; districts: { code: string; label: string }[] } | null;
-type Values = { eventDate: string; eventType: string; fulfillment: string; district: string; address: string };
+type Values = { eventDate: string; fulfillment: string; district: string; address: string };
 
-/** Event day (between `earliest` and `latest`) and an optional event type. */
-export function EventSection({ earliest, latest, values }: { earliest: string; latest: string; values: Values }) {
+/** The day to pick up or receive the order, between `earliest` and `latest`. */
+export function DaySection({ earliest, latest, values }: { earliest: string; latest: string; values: Values }) {
   return (
     <section className="space-y-3 rounded-3xl bg-surface shadow-card p-4">
-      <h2 className="text-lg font-extrabold">Арга хэмжээ</h2>
       <label className="block text-[15px]">
-        <span className="mb-1.5 block font-extrabold">Огноо</span>
-        <input name="eventDate" type="date" required min={earliest} max={latest} defaultValue={values.eventDate} className={inputClass} />
+        <span className="mb-1.5 block text-lg font-extrabold">Хэзээ авах вэ?</span>
+        <input name="eventDate" type="date" required min={earliest} max={latest} defaultValue={values.eventDate} aria-label="Огноо" className={inputClass} />
         <span className="mt-1 block text-sm text-muted" data-testid="earliest-date">
           Хамгийн эрт: {earliest}
         </span>
-      </label>
-      <label className="block text-[15px]">
-        <span className="mb-1.5 block font-extrabold">Төрөл (заавал биш)</span>
-        <select name="eventType" defaultValue={values.eventType} className={inputClass}>
-          <option value="">Сонгоогүй</option>
-          {Object.entries(EVENT_TYPES).map(([code, label]) => (
-            <option key={code} value={code}>
-              {label}
-            </option>
-          ))}
-        </select>
       </label>
     </section>
   );

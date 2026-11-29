@@ -15,7 +15,7 @@ import { getPublicBakery } from "@/modules/storefront/public";
 import { type Viewer, loadOrderFor } from "./access";
 import { type CreateOrderError, ORDER_LIMITS, calendarDay, insertWithFreshCode, optional } from "./create";
 import { PRODUCT_ORDER_LIMITS } from "./limits";
-import { depositFor, earliestDate, ubToday } from "./rules";
+import { DEPOSIT_WINDOW_HOURS, depositFor, earliestDate, ubToday } from "./rules";
 import { transition } from "./state";
 
 export { PRODUCT_ORDER_LIMITS };
@@ -40,7 +40,9 @@ const DAY_MS = 86_400_000;
 /**
  * A customer's order of ready-made products from one approved bakery. Only products the bakery
  * still offers; names and prices are taken from the database and kept on the order as `OrderItem`s.
- * The event day must leave the slowest chosen product its lead days.
+ * The day must leave the slowest chosen product its lead days. Prices are fixed, so there is no request
+ * or acceptance: the order waits for the whole amount (items + delivery) to be paid at once, kept as a
+ * 100% `Quote` so payments read it like any deposit. The тогооч hears of it once it is paid.
  */
 export async function createProductOrder(
   customerId: string,
@@ -83,6 +85,11 @@ export async function createProductOrder(
   const limit = await consumeRateLimit(`order:create:${customerId}`, ORDER_LIMITS.perHour, 3600, now);
   if (!limit.allowed) return err("RATE_LIMITED");
 
+  const subtotal = lines.reduce((s, l) => s + l.product.price * l.qty, 0);
+  const deliveryFee = delivery ? handover.delivery.fee : 0;
+  const total = subtotal + deliveryFee;
+  const depositDueAt = new Date(now.getTime() + DEPOSIT_WINDOW_HOURS * 3_600_000);
+
   const code = await insertWithFreshCode((code) =>
     db.$transaction(async (tx) => {
       const order = await tx.order.create({
@@ -91,27 +98,26 @@ export async function createProductOrder(
           bakeryId: bakery.id,
           customerId,
           kind: "products",
+          status: "awaiting_deposit",
+          depositDueAt,
           eventDate: req.eventDate,
           eventType: req.eventType,
           fulfillment: req.fulfillment,
           district: delivery ? req.district : null,
           address: delivery ? req.address : null,
-          deliveryFee: delivery ? handover.delivery.fee : 0,
+          deliveryFee,
           note: req.note,
           items: {
             create: lines.map(({ product, qty }) => ({ productId: product.id, name: product.name, unitPrice: product.price, qty })),
           },
         },
       });
-      await tx.orderEvent.create({ data: { orderId: order.id, from: null, to: "requested", actorId: customerId, at: now } });
+      const quote = await tx.quote.create({
+        data: { orderId: order.id, cakePrice: subtotal, deliveryFee, total, depositPercent: 100, deposit: total, createdAt: now },
+      });
+      await tx.order.update({ where: { id: order.id }, data: { currentQuoteId: quote.id } });
+      await tx.orderEvent.create({ data: { orderId: order.id, from: null, to: "awaiting_deposit", actorId: customerId, at: now } });
     }),
-  );
-
-  const pieces = lines.reduce((s, l) => s + l.qty, 0);
-  await notifyBakeryOwner(
-    bakery.id,
-    `Шинэ захиалга ${code}: бэлэн бүтээгдэхүүн ${pieces} ш, ${req.eventDate.toISOString().slice(0, 10)}. Самбар → Захиалга хэсгээс хүлээж авна уу.`,
-    `/dashboard/orders/${code}`,
   );
   return ok({ code });
 }

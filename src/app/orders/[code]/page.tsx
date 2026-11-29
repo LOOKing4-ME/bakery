@@ -15,6 +15,7 @@ import { disputeFor, disputeWindowOpen } from "@/modules/platform-admin";
 import { reviewFor } from "@/modules/reviews";
 import { PaymentFlow } from "./payment-flow";
 import { InvoiceContents } from "./payment-panel";
+import { ClearCart } from "./clear-cart";
 import { DepositDue, OrderHistory, OrderSummary, PaymentHistory, QuoteSummary } from "../order-summary";
 import { OrderChat } from "../order-chat";
 import { OrderProgress } from "../order-progress";
@@ -43,6 +44,7 @@ export default async function OrderDetailPage({ params }: Props) {
 
   return (
     <article data-testid="order-detail" className={action === "accept" || due ? "pb-32" : ""}>
+      {order.kind === "products" && order.status === "awaiting_deposit" && <ClearCart slug={order.bakery.slug} />}
       {due && quote ? (
         <PayHero
           code={order.code}
@@ -87,7 +89,7 @@ export default async function OrderDetailPage({ params }: Props) {
         </p>
       )}
       {order.status === "awaiting_deposit" && order.depositDueAt && order.currentQuote && (
-        <DepositDue dueAt={order.depositDueAt} deposit={order.currentQuote.deposit} audience="customer" />
+        <DepositDue dueAt={order.depositDueAt} deposit={order.currentQuote.deposit} audience="customer" full={order.currentQuote.deposit === order.currentQuote.total} />
       )}
       {dispute && <DisputeStatus dispute={dispute} audience="customer" />}
       {order.status === "handed_over" && <ReviewForm code={order.code} existing={review} />}
@@ -95,7 +97,7 @@ export default async function OrderDetailPage({ params }: Props) {
         <QuoteSummary quote={order.currentQuote} title={order.kind === "products" ? "Захиалгын дүн" : "Тогоочийн үнийн санал"} kind={order.kind} />
       )}
       <OrderSummary order={order} audience="customer" />
-      <PaymentHistory payments={payments} />
+      <PaymentHistory payments={payments} full={order.currentQuote !== null && order.currentQuote.deposit === order.currentQuote.total} />
       <OrderHistory events={order.events} kind={order.kind} />
       <OrderChat code={order.code} messages={messages} open={chatOpen(order, new Date())} />
       {isOpen(order.status) && (
@@ -124,6 +126,7 @@ export default async function OrderDetailPage({ params }: Props) {
         due={due}
         invoice={due && invoice ? <InvoiceContents code={order.code} purpose={due.purpose} invoice={invoice} /> : null}
         paid={payments.filter((p) => !p.late).map((p) => ({ purpose: p.purpose, amount: p.amount }))}
+        full={quote !== null && quote.deposit === quote.total}
       />
     </article>
   );
@@ -146,6 +149,8 @@ function PayHero(p: {
 }) {
   const deposit = p.purpose === "deposit";
   const share = Math.round((p.deposit / p.total) * 100);
+  // Ready-made products are paid in full at once (custom-order/products.ts).
+  const full = deposit && p.deposit === p.total;
   return (
     <div className="flex flex-col gap-8 px-2 pt-3">
       <div className="flex items-center gap-4">
@@ -188,17 +193,17 @@ function PayHero(p: {
           >
             <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
-          {deposit ? "Үнэ тохирлоо" : "Тань бэлэн боллоо"}
+          {full ? "Сагс бэлэн" : deposit ? "Үнэ тохирлоо" : "Тань бэлэн боллоо"}
         </p>
         <h1 className="text-[28px] font-extrabold leading-tight tracking-tight">
-          {deposit ? "Урьдчилгаагаа төлөөд захиалгаа баталгаажуул" : "Үлдэгдлээ төлөөд захиалгаа аваарай"}
+          {full ? "Төлбөрөө төлөөд захиалгаа баталгаажуул" : deposit ? "Урьдчилгаагаа төлөөд захиалгаа баталгаажуул" : "Үлдэгдлээ төлөөд захиалгаа аваарай"}
         </h1>
         <p className="text-[15px] leading-relaxed text-muted">
-          {deposit ? "Төлмөгц тогооч тортыг тань хийж эхэлнэ." : "Төлсний дараа тогооч хүлээлгэж өгнө."}
+          {full ? "Төлмөгц тогооч бэлтгэж эхэлнэ." : deposit ? "Төлмөгц тогооч тортыг тань хийж эхэлнэ." : "Төлсний дараа тогооч хүлээлгэж өгнө."}
         </p>
       </div>
       <div className="flex flex-col gap-1">
-        <span className="text-sm text-muted">{deposit ? `Урьдчилгаа (${share}%)` : "Үлдэгдэл"}</span>
+        <span className="text-sm text-muted">{full ? "Төлөх дүн" : deposit ? `Урьдчилгаа (${share}%)` : "Үлдэгдэл"}</span>
         <span className="text-5xl font-extrabold leading-tight tracking-tight">{formatMnt(p.amount)}</span>
       </div>
       <div className="flex flex-col gap-3.5 rounded-3xl bg-surface px-6 py-5">
@@ -215,7 +220,7 @@ function PayHero(p: {
           <span className="text-muted">Нийт үнэ</span>
           <span className="font-semibold">{formatMnt(p.total)}</span>
         </p>
-        {deposit && (
+        {deposit && !full && (
           <p className="flex justify-between gap-3 text-sm">
             <span className="text-muted">Үлдэгдэл (авахдаа)</span>
             <span className="font-semibold">{formatMnt(p.total - p.deposit)}</span>

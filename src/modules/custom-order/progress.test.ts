@@ -14,7 +14,7 @@ describe("orderProgress", () => {
     expect(at("ready", "custom")).toBe("Бэлэн 5/6");
     expect(at("handed_over", "custom")).toBe("Авсан 6/6");
     expect(at("requested", "products")).toBe("Захиалга 1/5");
-    expect(at("awaiting_deposit", "products")).toBe("Урьдчилгаа 2/5");
+    expect(at("awaiting_deposit", "products")).toBe("Төлбөр 2/5");
     expect(at("in_progress", "products")).toBe("Хийж байна 3/5");
     expect(at("handed_over", "products")).toBe("Авсан 5/5");
   });

@@ -9,8 +9,9 @@ const ubDay = (n: number) =>
     .toISOString()
     .slice(0, 10);
 
-// SPEC-custom-order.md, O7: ready-made products at fixed prices; the тогооч takes the order → awaiting deposit.
-test("a customer orders ready-made products and the тогооч takes the order", async ({ page, browser }) => {
+// Ready-made products at fixed prices: a cart of one bakery, then the whole amount is paid at once; no request, no
+// waiting for the тогооч, who hears of it once it is paid. No event type is asked.
+test("a customer fills a cart, pays in full, and the тогооч gets a paid order", async ({ page, browser }, info) => {
   test.setTimeout(120_000);
   const baker = await registerUser(page);
   const slug = await openBakery(page, "Бэлэн Бялуу");
@@ -22,7 +23,7 @@ test("a customer orders ready-made products and the тогооч takes the order
   const tab = await client.newPage();
   const customer = await registerUser(tab, { name: "Сараа" });
 
-  // SPEC-design-v2.md: a product row opens the product; "Сагсанд нэмэх" goes on to the order form with it chosen.
+  // «Сагсанд нэмэх» keeps the customer on the product; the cart button shows what is in it.
   await tab.goto(`/b/${slug}`);
   await tab.getByTestId("product-card").filter({ hasText: "Эклер" }).click();
   await expect(tab.getByTestId("product-title")).toHaveText("Эклер");
@@ -30,50 +31,61 @@ test("a customer orders ready-made products and the тогооч takes the order
   await expect(tab.getByRole("button", { name: "Сагсанд нэмэх · 8,000₮" })).toBeVisible();
   await tab.getByLabel("Эклер: тоо ширхэг").fill("6");
   await tab.getByRole("button", { name: "Сагсанд нэмэх · 24,000₮" }).click();
-  // More products are added on the order form. Retried: a change made before React hydrates the form is not seen by it.
-  await expect(async () => {
-    await tab.getByLabel("Алимны бялуу: тоо ширхэг").selectOption("1");
-    await expect(tab.getByTestId("products-subtotal")).toHaveText("59,000₮", { timeout: 1000 });
-  }).toPass();
-  // The pie needs two days, so the earliest day moves when it is dropped.
+  await expect(tab.getByText("Сагсанд нэмэгдлээ")).toBeVisible();
+  await expect(tab).toHaveURL(/\/b\/[^/]+\/p\//);
+  await expect(tab.getByTestId("cart-link")).toHaveText("Сагс · 6");
+
+  // Another product from the bakery page; the cart follows there too.
+  await tab.goto(`/b/${slug}`);
+  await expect(tab.getByTestId("cart-link")).toHaveText("Сагс · 6 бүтээгдэхүүн");
+  await tab.getByTestId("product-card").filter({ hasText: "Алимны бялуу" }).click();
+  await tab.getByRole("button", { name: /Сагсанд нэмэх/ }).click();
+  await tab.getByTestId("cart-link").click();
+
+  await expect(tab).toHaveURL(new RegExp(`/b/${slug}/order/products\\?`));
+  await expect(tab.getByTestId("products-subtotal")).toHaveText("59,000₮");
+  await expect(tab.getByLabel("Төрөл (заавал биш)")).toHaveCount(0); // no event type for ready-made products
+  // The pie needs two days, so the earliest day moves when it is dropped; the cart follows the change.
   await expect(tab.getByTestId("earliest-date")).toContainText(ubDay(2));
-  // Retried: a change made before React hydrates the form is not seen by it.
   await expect(async () => {
     await tab.getByLabel("Алимны бялуу: тоо ширхэг").selectOption("0");
     await expect(tab.getByTestId("products-subtotal")).toHaveText("24,000₮", { timeout: 1000 });
   }).toPass();
   await expect(tab.getByTestId("earliest-date")).toContainText(ubDay(0));
   await tab.getByLabel("Алимны бялуу: тоо ширхэг").selectOption("1");
+  await tab.setViewportSize({ width: 375, height: 812 });
+  expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await tab.screenshot({ path: info.outputPath("cart.png"), fullPage: true });
 
   await tab.getByLabel("Огноо").fill(ubDay(5));
-  await tab.getByRole("button", { name: "Захиалга илгээх" }).click();
+  await tab.getByRole("button", { name: "Төлбөр төлөх" }).click();
   await expect(tab).toHaveURL(/\/orders\/[2-9A-Z]{4}-[2-9A-Z]{4}$/);
   const code = tab.url().split("/").pop()!;
-  await expect(tab.getByTestId("order-status")).toHaveText("Тогооч хүлээж авахыг хүлээж байна");
-  await expect(tab.getByTestId("items-total")).toHaveText("59,000₮");
-  expect((await lastNotification(baker.e164)).text).toContain(`${code}: бэлэн бүтээгдэхүүн 7 ш`);
+  // Straight to paying the whole amount; the тогооч has not been told yet.
+  const pay = tab.getByTestId("main-action").getByRole("button");
+  await expect(pay).toHaveText("Төлбөр төлөх · 59,000₮");
+  await expect(tab.getByText("Урьдчилгаа (100%)")).toHaveCount(0);
+  await tab.screenshot({ path: info.outputPath("pay.png") });
+  expect((await lastNotification(baker.e164).catch(() => ({ text: "" }))).text).not.toContain(code);
 
-  await page.goto("/dashboard/orders");
-  await expect(page.getByTestId("order-row")).toContainText(code);
+  await pay.click();
+  await tab.getByTestId("payment-panel").getByRole("button", { name: /Төлсөн гэж дуурайх/ }).click();
+  await expect(tab.getByTestId("paid-screen")).toContainText("59,000₮");
+  expect((await lastNotification(baker.e164)).text).toContain(code);
+
   await page.goto(`/dashboard/orders/${code}`);
-  await expect(page.getByTestId("quote-form")).toHaveCount(0);
-  await page.getByRole("button", { name: "Захиалгыг хүлээж авах" }).click();
-  await expect(page.getByTestId("order-status")).toHaveText("Урьдчилгаа хүлээж буй");
-  await expect(page.getByTestId("deposit-due")).toContainText("29,500₮");
+  await expect(page.getByTestId("order-status")).toHaveText("Хийж байна");
   await expect(page.getByTestId("accept-products-form")).toHaveCount(0);
-  expect((await lastNotification(customer.e164)).text).toContain(`${code} захиалгыг хүлээж авлаа. Урьдчилгаа 29,500₮`);
 
-  await tab.reload();
-  await expect(tab.getByTestId("order-status")).toHaveText("Урьдчилгаа хүлээж байна");
-  await expect(tab.getByTestId("current-quote")).toContainText("Захиалгын дүн");
-
-  await tab.setViewportSize({ width: 375, height: 812 });
-  await tab.goto(`/b/${slug}/order/products`);
-  expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  // The cart is empty again.
+  await tab.goto(`/b/${slug}`);
+  await expect(tab.getByTestId("product-card").first()).toBeVisible();
+  await expect(tab.getByTestId("cart-link")).toHaveCount(0);
+  void customer;
   await client.close();
 });
 
-test("a guest's chosen products survive the login", async ({ page }) => {
+test("a guest's cart survives the login", async ({ page }) => {
   await registerUser(page);
   const slug = await openBakery(page, "Зочин Бялуу");
   await completeProfile(page);
@@ -85,6 +97,7 @@ test("a guest's chosen products survive the login", async ({ page }) => {
   await page.getByTestId("product-card").filter({ hasText: "Эклер" }).click();
   await page.getByLabel("Эклер: тоо ширхэг").fill("3");
   await page.getByRole("button", { name: /Сагсанд нэмэх/ }).click();
+  await page.getByTestId("cart-link").click();
   await expect(page).toHaveURL(/\/login\?next=/);
   const next = new URL(page.url()).searchParams.get("next")!;
   expect(next.startsWith(`/b/${slug}/order/products?qty.`)).toBe(true);

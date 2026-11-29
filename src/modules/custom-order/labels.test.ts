@@ -5,7 +5,8 @@ describe("labels", () => {
   it("say what a product order waits for: the тогооч taking it, not a quote", () => {
     expect(customerStatus("requested")).toBe(CUSTOMER_STATUS.requested);
     expect(customerStatus("requested", "products")).toBe("Тогооч хүлээж авахыг хүлээж байна");
-    expect(customerStatus("awaiting_deposit", "products")).toBe(CUSTOMER_STATUS.awaiting_deposit);
+    expect(customerStatus("awaiting_deposit", "products")).toBe("Төлбөр хүлээж байна"); // paid in full at once
+    expect(customerStatus("ready", "products")).toBe(CUSTOMER_STATUS.ready);
   });
 
   it("name each history event, by order kind", () => {
@@ -15,6 +16,8 @@ describe("labels", () => {
     expect(eventLabel({ from: "quoted", to: "quoted" })).toBe("Үнийн санал шинэчилсэн");
     expect(eventLabel({ from: "quoted", to: "awaiting_deposit" })).toBe("Зөвшөөрсөн — урьдчилгаа хүлээж байна");
     expect(eventLabel({ from: "requested", to: "awaiting_deposit" }, "products")).toBe("Тогооч хүлээж авсан — урьдчилгаа хүлээж байна");
+    expect(eventLabel({ from: null, to: "awaiting_deposit" }, "products")).toBe("Захиалга үүсгэсэн — төлбөр хүлээж байна");
+    expect(eventLabel({ from: "awaiting_deposit", to: "in_progress" }, "products")).toBe("Төлбөр төлөгдсөн");
     expect(eventLabel({ from: "requested", to: "cancelled" }, "products")).toBe("Цуцалсан");
   });
 

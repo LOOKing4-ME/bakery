@@ -101,7 +101,7 @@ export default async function BakerOrderPage({ params }: Props) {
       )}
 
       {order.status === "awaiting_deposit" && order.depositDueAt && order.currentQuote && (
-        <DepositDue dueAt={order.depositDueAt} deposit={order.currentQuote.deposit} audience="baker" />
+        <DepositDue dueAt={order.depositDueAt} deposit={order.currentQuote.deposit} audience="baker" full={order.currentQuote.deposit === order.currentQuote.total} />
       )}
       {order.currentQuote && (
         <QuoteSummary quote={order.currentQuote} title={order.kind === "products" ? "Захиалгын дүн" : "Илгээсэн санал"} kind={order.kind} />
@@ -146,7 +146,7 @@ export default async function BakerOrderPage({ params }: Props) {
         </section>
       )}
       {dispute && <DisputeStatus dispute={dispute} audience="baker" />}
-      <PaymentHistory payments={payments} />
+      <PaymentHistory payments={payments} full={order.currentQuote !== null && order.currentQuote.deposit === order.currentQuote.total} />
       {canDecline && (
         <section className="mt-4 rounded-3xl bg-surface shadow-card p-4">
           <h2 className="mb-3 text-lg font-extrabold">Татгалзах</h2>

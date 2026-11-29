@@ -70,21 +70,19 @@ test("custom-order journey: from the cake builder to awaiting deposit, and a pro
   await page.reload();
   await expect(page.getByTestId("order-status")).toHaveText("Урьдчилгаа хүлээж буй");
 
-  // 6. A product order the тогооч takes.
+  // 6. A product order: into the cart, then the whole amount is due at once.
   await tab.goto(`/b/${slug}`);
   await tab.getByTestId("product-card").filter({ hasText: "Эклер" }).click();
   await tab.getByLabel("Эклер: тоо ширхэг").fill("10");
   await tab.getByRole("button", { name: /Сагсанд нэмэх/ }).click();
+  await tab.getByTestId("cart-link").click();
   await expect(tab.getByTestId("products-subtotal")).toHaveText("40,000₮");
   await tab.getByLabel("Огноо").fill((await tab.getByLabel("Огноо").getAttribute("min"))!);
-  await tab.getByRole("button", { name: "Захиалга илгээх" }).click();
-  await expect(tab.getByTestId("order-status")).toHaveText("Тогооч хүлээж авахыг хүлээж байна");
+  await tab.getByRole("button", { name: "Төлбөр төлөх" }).click();
+  await expect(tab.getByTestId("main-action").getByRole("button")).toHaveText("Төлбөр төлөх · 40,000₮");
   const productCode = tab.url().split("/").at(-1)!;
   await page.goto(`/dashboard/orders/${productCode}`);
-  await page.getByRole("button", { name: "Захиалгыг хүлээж авах" }).click();
   await expect(page.getByTestId("order-status")).toHaveText("Урьдчилгаа хүлээж буй");
-  await tab.reload();
-  await expect(tab.getByTestId("deposit-due")).toContainText("20,000₮");
 
   // 7. Strangers see nothing.
   const other = await newClient(browser);

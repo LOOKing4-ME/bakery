@@ -61,7 +61,7 @@ test("a sheet closes when its handle is pulled down, and stays when pulled a lit
   const sheet = page.getByRole("dialog", { name: "Бэйкери нэмэх" });
   await expect(sheet).toBeVisible();
   const pull = async (by: number) => {
-    const handle = page.getByTestId("sheet-handle");
+    const handle = sheet.getByTestId("sheet-handle"); // the logout sheets are on the page too, closed
     // Settled, so the handle is where the mouse will be.
     await expect.poll(async () => (await sheet.evaluate((el) => getComputedStyle(el).transform))).toBe("none");
     const box = (await handle.boundingBox())!;

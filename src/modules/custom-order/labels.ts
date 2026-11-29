@@ -43,13 +43,19 @@ export const BAKER_STATUS: Record<OrderStatus, string> = {
 };
 
 /** A history line; a re-quote is a quoted → quoted event. */
-/** A product order has no quote round: the тогооч takes it. */
+/** A product order has no quote round and is paid in full at once (older ones waited for the тогооч to take them). */
+const PRODUCTS_STATUS: Partial<Record<OrderStatus, string>> = {
+  requested: "Тогооч хүлээж авахыг хүлээж байна",
+  awaiting_deposit: "Төлбөр хүлээж байна",
+  in_progress: "Төлөгдсөн — бэлтгэж байна",
+};
 export const customerStatus = (status: OrderStatus, kind: OrderKind = "custom") =>
-  kind === "products" && status === "requested" ? "Тогооч хүлээж авахыг хүлээж байна" : CUSTOMER_STATUS[status];
+  (kind === "products" && PRODUCTS_STATUS[status]) || CUSTOMER_STATUS[status];
 
 export const eventLabel = (e: { from: OrderStatus | null; to: OrderStatus }, kind: OrderKind = "custom") => {
   if (e.from === "quoted" && e.to === "quoted") return "Үнийн санал шинэчилсэн";
-  if (kind === "products" && e.to === "awaiting_deposit") return "Тогооч хүлээж авсан — урьдчилгаа хүлээж байна";
+  if (kind === "products" && e.to === "awaiting_deposit") return e.from === null ? "Захиалга үүсгэсэн — төлбөр хүлээж байна" : "Тогооч хүлээж авсан — урьдчилгаа хүлээж байна";
+  if (kind === "products" && e.to === "in_progress") return "Төлбөр төлөгдсөн";
   if (kind === "products" && e.to === "requested") return "Захиалга илгээсэн";
   // No balance left (100% deposit): the тогооч's "ready" goes straight to ready.
   if (e.from === "in_progress" && e.to === "ready") return "Тогооч бэлэн болгосон";

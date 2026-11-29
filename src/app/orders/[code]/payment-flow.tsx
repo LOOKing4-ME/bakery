@@ -18,6 +18,8 @@ type Props = {
   invoice: ReactNode | null;
   /** Payments the server has recorded (late ones excluded). */
   paid: { purpose: Purpose; amount: number }[];
+  /** The whole amount is paid at once (ready-made products): it is not a deposit. */
+  full?: boolean;
 };
 
 export const PURPOSE_LABEL: Record<Purpose, string> = { deposit: "Урьдчилгаа", balance: "Үлдэгдэл" };
@@ -36,7 +38,7 @@ const formFor = (code: string, purpose: Purpose) => {
  * the server's own record shows the payment the customer had the sheet open for, however it got there (their
  * check, QPay's callback, coming back from the bank app).
  */
-export function PaymentFlow({ code, due, invoice, paid }: Props) {
+export function PaymentFlow({ code, due, invoice, paid, full = false }: Props) {
   const [open, setOpen] = useState(false);
   const [waitingFor, setWaitingFor] = useState<Purpose | null>(null);
   const [state, ask, asking] = useActionState<PaymentActionState, FormData>(openInvoiceAction, {});
@@ -81,7 +83,7 @@ export function PaymentFlow({ code, due, invoice, paid }: Props) {
   }
   if (!due) return null;
 
-  const what = PURPOSE_LABEL[due.purpose];
+  const what = full ? "Төлбөр" : PURPOSE_LABEL[due.purpose];
   return (
     <>
       <ActionBar data-testid="main-action">

@@ -6,7 +6,8 @@ import { type ProductOrderFormState, createProductOrderAction } from "@/modules/
 import { inputClass } from "@/components/ui/styles";
 import { FormError, SubmitButton } from "@/app/(public)/auth-ui";
 import { PRODUCT_ORDER_LIMITS } from "@/modules/custom-order/limits";
-import { type Delivery, EventSection, HandoverSection, type Pickup } from "../fields";
+import { type Delivery, DaySection, HandoverSection, type Pickup } from "../fields";
+import { readCart, writeCart } from "../../cart";
 
 type Line = { id: string; name: string; price: number; leadDays: number };
 
@@ -60,7 +61,12 @@ export function ProductOrderForm(p: Props) {
               <select
                 name={`qty.${x.id}`}
                 value={qty[x.id] ?? 0}
-                onChange={(e) => setQty({ ...qty, [x.id]: Number(e.target.value) })}
+                onChange={(e) => {
+                  const next = { ...qty, [x.id]: Number(e.target.value) };
+                  setQty(next);
+                  // The cart follows what is changed here.
+                  if (readCart()?.slug === p.slug) writeCart({ slug: p.slug, items: Object.fromEntries(Object.entries(next).filter(([, n]) => n > 0)) });
+                }}
                 aria-label={`${x.name}: тоо ширхэг`}
                 className="min-h-12 w-20 shrink-0 rounded-2xl bg-field px-3 text-base font-bold"
               >
@@ -82,7 +88,7 @@ export function ProductOrderForm(p: Props) {
         )}
       </section>
 
-      <EventSection earliest={earliest} latest={p.latest} values={blank(p)} />
+      <DaySection earliest={earliest} latest={p.latest} values={blank(p)} />
       <HandoverSection pickup={p.pickup} delivery={p.delivery} values={blank(p)} />
 
       <section className="rounded-3xl bg-surface shadow-card p-4">
@@ -93,9 +99,9 @@ export function ProductOrderForm(p: Props) {
       </section>
 
       <FormError message={state.error} />
-      <SubmitButton pending={pending}>{pending ? "Илгээж байна…" : "Захиалга илгээх"}</SubmitButton>
+      <SubmitButton pending={pending}>{pending ? "Түр хүлээнэ үү…" : "Төлбөр төлөх"}</SubmitButton>
     </form>
   );
 }
 
-const blank = (p: Props) => ({ eventDate: "", eventType: "", fulfillment: p.pickup ? "pickup" : "delivery", district: "", address: "" });
+const blank = (p: Props) => ({ eventDate: "", fulfillment: p.pickup ? "pickup" : "delivery", district: "", address: "" });

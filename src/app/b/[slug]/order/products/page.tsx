@@ -10,7 +10,7 @@ import { ProductOrderForm } from "./product-order-form";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export const metadata: Metadata = { title: "Бүтээгдэхүүн захиалах" };
+export const metadata: Metadata = { title: "Сагс" };
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -43,9 +43,9 @@ export default async function ProductOrderPage({ params, searchParams }: Props) 
 
   return (
     <main className="mx-auto max-w-md px-4 pb-8 pt-3">
-      <PageHeader title="Бэлэн бүтээгдэхүүн захиалах" back={{ href: `/b/${bakery.slug}`, label: `${bakery.name} руу буцах` }} />
+      <PageHeader title="Сагс" back={{ href: `/b/${bakery.slug}`, label: `${bakery.name} руу буцах` }} />
       <p className="mb-5 mt-1 text-[15px] text-muted">
-        Тогооч захиалгыг хүлээж авмагц урьдчилгаа ({handover.depositPercent}%) 24 цагийн дотор төлнө.
+        Бүтэн үнээ одоо төлнө. Тогооч төлбөр орсны дараа бэлтгэнэ; хийж чадахгүй бол мөнгийг тань буцаана.
       </p>
 
       {user.bakeryId === bakery.id ? (
