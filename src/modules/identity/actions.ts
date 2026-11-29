@@ -1,6 +1,8 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { removeAvatar, setAvatar } from "./avatar";
 import { openBakery } from "./bakery";
 import { saveBakeryProfile } from "./bakery-profile";
 import { requireRole, requireUser } from "./guards";
@@ -127,6 +129,31 @@ export async function logoutAction(): Promise<void> {
   if (token) await invalidateSession(token);
   await deleteSessionCookie();
   redirect("/");
+}
+
+// ---------- Profile photo ----------
+
+export type AvatarState = { error?: string; at?: number };
+
+const AVATAR_MESSAGES = {
+  EMPTY: "Зураг сонгоно уу.",
+  TOO_LARGE: "Зураг 5 MB-аас ихгүй байх ёстой.",
+  NOT_AN_IMAGE: "Зөвхөн JPG, PNG эсвэл WebP зураг оруулна уу.",
+  UNREADABLE: "Зургийг уншиж чадсангүй. Өөр файл оролдоно уу.",
+} as const;
+
+export async function setAvatarAction(_prev: AvatarState, form: FormData): Promise<AvatarState> {
+  const user = await requireUser();
+  const file = form.get("image");
+  const r = await setAvatar(user.id, file instanceof File ? new Uint8Array(await file.arrayBuffer()) : new Uint8Array());
+  revalidatePath("/profile");
+  return r.ok ? {} : { error: AVATAR_MESSAGES[r.error], at: Date.now() };
+}
+
+export async function removeAvatarAction(): Promise<void> {
+  const user = await requireUser();
+  await removeAvatar(user.id);
+  revalidatePath("/profile");
 }
 
 // ---------- Open a bakery (step 1) ----------

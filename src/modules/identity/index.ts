@@ -4,6 +4,7 @@
 export { getCurrentUser, type Role, type SessionUser } from "./current-user";
 export { requireBakeryOwner, requireRole, requireUser } from "./guards";
 export { getOwnedBakery } from "./bakery";
+export { getAvatarKey } from "./avatar";
 export { isProfileComplete } from "./bakery-profile";
 /** Spec boundary: only the payments module may call this. */
 export { getBakeryPayoutAccount, type PayoutAccount } from "./payout-account";

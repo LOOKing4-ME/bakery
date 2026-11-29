@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { cardClass } from "@/components/ui/styles";
-import { maskPhone, requireUser } from "@/modules/identity";
+import { imageUrl } from "@/lib/images/store";
+import { getAvatarKey, maskPhone, requireUser } from "@/modules/identity";
+import { AvatarForm } from "./avatar-form";
 import { THEME_COOKIE, readTheme } from "@/app/theme";
 import { LogoutButton } from "./logout-button";
 import { ThemeSwitch } from "./theme-switch";
@@ -12,6 +14,7 @@ export const metadata: Metadata = { title: "Профайл" };
 export default async function ProfilePage() {
   const user = await requireUser();
   const saved = readTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const avatar = await getAvatarKey(user.id);
   const links = [
     { href: "/orders", label: "Захиалгууд" },
     { href: "/forgot", label: "Нууц үг солих" },
@@ -21,9 +24,7 @@ export default async function ProfilePage() {
   return (
     <main className="mx-auto max-w-md px-4 pb-8 pt-12">
       <div className="flex items-center gap-[18px]">
-        <span aria-hidden className="flex size-[72px] shrink-0 items-center justify-center rounded-full bg-surface text-[28px] font-extrabold">
-          {user.name.slice(0, 1)}
-        </span>
+        <AvatarForm name={user.name} url={avatar ? imageUrl(avatar) : null} />
         <div className="min-w-0">
           <h1 className="text-[26px] font-extrabold tracking-tight [overflow-wrap:anywhere]" data-testid="profile-name">
             {user.name}

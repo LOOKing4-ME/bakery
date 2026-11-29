@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { Suspense } from "react";
+import { LogoutButton } from "@/app/profile/logout-button";
 import { ThemeSwitch } from "@/app/profile/theme-switch";
 import { THEME_COOKIE, readTheme } from "@/app/theme";
 import { requireRole } from "@/modules/identity";
@@ -21,12 +22,18 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Suspense>
           <AdminMenu />
         </Suspense>
-        <div className="mt-auto px-3">
+        <div className="mt-auto flex flex-col gap-2 px-3">
           <ThemeSwitch saved={saved} />
+          <LogoutButton />
         </div>
       </aside>
       <div className="min-w-0 flex-1 px-4 py-12 lg:px-12 lg:py-10">
         <div className="mx-auto max-w-5xl">{children}</div>
+        {/* On a phone the admin has no side menu or profile tab: dark mode and logging out sit under every page. */}
+        <div className="mx-auto mt-10 flex max-w-md flex-col gap-2 border-t border-line pb-28 pt-4 lg:hidden">
+          <ThemeSwitch saved={saved} />
+          <LogoutButton />
+        </div>
       </div>
     </div>
   );

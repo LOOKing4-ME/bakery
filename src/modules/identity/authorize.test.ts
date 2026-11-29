@@ -7,6 +7,7 @@ const baseUser: User = {
   email: "a@example.mn",
   phone: null,
   passwordHash: "x",
+  avatarKey: null,
   name: "A",
   isAdmin: false,
   createdAt: new Date(),
