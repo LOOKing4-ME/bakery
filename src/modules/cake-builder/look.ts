@@ -41,6 +41,10 @@ export type TierLook = {
   /** The two cut faces, or null. */
   faces: { h: number; layers: string; clipL: string; clipR: string } | null;
   piping: { x: number; y: number; s: number }[];
+  /** Heart: the side is drawn as this many copies of the outline, 2px apart, from the bottom up (0 otherwise). */
+  extrude: number;
+  /** Heart: a darker copy of the outline under the top, so the top reads against the side. */
+  rim: string;
 };
 export type CakeLook = { tiers: TierLook[]; decos: Box[]; text: { top: number; size: number; color: string } | null };
 
@@ -65,17 +69,17 @@ const luminance = (hex: string) => {
 
 const px = (n: number) => `${n.toFixed(1)}px`;
 
-/** A heart seen from above at an angle, as a polygon in a w×h box. */
-function heartClip(w: number, h: number): string {
-  const pts: string[] = [];
-  for (let i = 0; i < 32; i++) {
-    const t = (i / 32) * Math.PI * 2;
+/** A heart seen from above at an angle: n points of its outline in a w×h box, the point toward the viewer. */
+export function heartPoints(w: number, h: number, n = 32): [number, number][] {
+  return Array.from({ length: n }, (_, i) => {
+    const t = (i / n) * Math.PI * 2;
     const x = 16 * Math.sin(t) ** 3;
     const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-    pts.push(`${px(w / 2 + (x / 17) * (w / 2))} ${px(h / 2 - ((y + 2) / 15) * (h / 2))}`);
-  }
-  return `polygon(${pts.join(", ")})`;
+    return [w / 2 + (x / 17) * (w / 2), h / 2 - ((y + 2) / 15) * (h / 2)];
+  });
 }
+
+const heartClip = (w: number, h: number) => `polygon(${heartPoints(w, h).map(([x, y]) => `${px(x)} ${px(y)}`).join(", ")})`;
 
 export function cakeLook(input: LookInput): CakeLook {
   const count = Math.max(1, Math.min(5, Math.round(input.tiers)));
@@ -95,7 +99,9 @@ export function cakeLook(input: LookInput): CakeLook {
   for (let k = 0; k < count; k++) {
     w = w0 * 0.8 ** k;
     const rx = w / 2;
-    const ry = Math.round(w * 0.11);
+    const heart = input.shape === "heart";
+    // A heart needs a deeper top view than a round cake to read as one.
+    const ry = Math.round(w * (heart ? 0.17 : 0.11));
     const bodyTop = bottom - tierH;
     const cut = input.cut;
     const clip =
@@ -118,7 +124,9 @@ export function cakeLook(input: LookInput): CakeLook {
     ].join(", ")})`;
     const piping: TierLook["piping"] = [];
     const beads = Math.round(w / 12);
-    for (let i = 0; i < beads; i++) {
+    // The heart does not turn (it is not round); its beads follow the front of the outline.
+    if (heart) for (const [x, y] of heartPoints(w, ry * 2, beads * 2)) if (y > ry * 0.9) piping.push({ x: CX - rx + x - 6, y: bottom - ry + y - 7, s: 12 });
+    for (let i = 0; i < (heart ? 0 : beads); i++) {
       const a = input.rot + (i * Math.PI * 2) / beads;
       if (Math.sin(a) < 0.05 || (cut && Math.sin(a) > C)) continue;
       piping.push({ x: CX + Math.cos(a) * (rx - 4) - 6, y: bottom + Math.sin(a) * ry - 7, s: 12 });
@@ -142,13 +150,15 @@ export function cakeLook(input: LookInput): CakeLook {
       rightPos: -(rx + rx * C),
       faces: slice ? { h: tierH + 2 * ry, layers, clipL: face(-1), clipR: face(1) } : null,
       piping,
+      extrude: heart ? Math.ceil(tierH / 2) : 0,
+      rim: shade(icing, -0.22),
     });
     bottom = bodyTop;
   }
 
   // Decorations sit on the top tier, nearest last so they cover the ones behind.
   const trx = w / 2;
-  const tryy = Math.round(w * 0.11);
+  const tryy = Math.round(w * (input.shape === "heart" ? 0.17 : 0.11));
   const topCy = bottom;
   const decos: (Box & { z: number })[] = [];
   const ring = (n: number, r: number, add: (x: number, y: number, depth: number, i: number) => void) => {

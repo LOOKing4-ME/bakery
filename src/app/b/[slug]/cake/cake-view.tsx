@@ -49,8 +49,17 @@ export function CakeView({ look, still = false, hint }: { look: Omit<LookInput, 
           <div className="absolute rounded-[50%] bg-line" style={{ left: 41, top: 152, width: 260, height: 48 }} />
           {tiers.map((t, i) => (
             <div key={i}>
-              <div className={`absolute ${ease}`} style={{ left: t.left, top: t.bottomTop, width: t.w, height: t.eh, borderRadius: t.radius, background: t.side, clipPath: t.clip }} />
-              <div className={`absolute ${ease}`} style={{ left: t.left, top: t.bodyTop, width: t.leftW, height: t.bodyH, background: t.side, backgroundSize: `${t.w}px 100%` }} />
+              {t.extrude > 0 ? (
+                // A heart's side: its outline stacked up, so the side follows the shape.
+                Array.from({ length: t.extrude }, (_, j) => (
+                  <div key={j} className="absolute" style={{ left: t.left, top: t.bottomTop - j * 2, width: t.w, height: t.eh, background: t.side, clipPath: t.clip }} />
+                ))
+              ) : (
+                <>
+                  <div className={`absolute ${ease}`} style={{ left: t.left, top: t.bottomTop, width: t.w, height: t.eh, borderRadius: t.radius, background: t.side, clipPath: t.clip }} />
+                  <div className={`absolute ${ease}`} style={{ left: t.left, top: t.bodyTop, width: t.leftW, height: t.bodyH, background: t.side, backgroundSize: `${t.w}px 100%` }} />
+                </>
+              )}
               {t.rightW > 0 && (
                 <div
                   className={`absolute ${ease}`}
@@ -60,6 +69,7 @@ export function CakeView({ look, still = false, hint }: { look: Omit<LookInput, 
               {t.piping.map((p, j) => (
                 <div key={j} className="absolute rounded-full shadow-[inset_-2px_-2px_0_rgb(0_0_0/0.08)]" style={{ left: p.x, top: p.y, width: p.s, height: p.s, background: CREAM }} />
               ))}
+              {t.extrude > 0 && <div className="absolute" style={{ left: t.left, top: t.topTop + 2, width: t.w, height: t.eh, background: t.rim, clipPath: t.clip }} />}
               <div
                 className={`absolute shadow-[inset_0_-3px_0_rgb(0_0_0/0.06)] ${ease}`}
                 style={{ left: t.left, top: t.topTop, width: t.w, height: t.eh, borderRadius: t.radius, background: t.top, clipPath: t.clip }}

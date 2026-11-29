@@ -44,6 +44,18 @@ describe("cakeLook", () => {
     expect(cakeLook({ ...base, text: "  " }).text).toBeNull();
   });
 
+  it("draws a heart's side in its outline, with beads along its front and inside its box", () => {
+    const t = cakeLook({ ...base, shape: "heart" }).tiers[0];
+    expect(t.extrude).toBe(Math.ceil(t.bodyH / 2));
+    expect(t.piping.length).toBeGreaterThan(3);
+    for (const p of t.piping) {
+      expect(p.x + 6).toBeGreaterThanOrEqual(t.left);
+      expect(p.x + 6).toBeLessThanOrEqual(t.left + t.w);
+      expect(p.y + 7).toBeGreaterThan(t.bottomTop + t.eh / 2 - 1); // the front half only
+    }
+    expect(cakeLook(base).tiers[0].extrude).toBe(0);
+  });
+
   it("gives the shapes their own outline", () => {
     expect(cakeLook({ ...base, shape: "heart" }).tiers[0].clip).toMatch(/^polygon/);
     expect(cakeLook({ ...base, shape: "square" }).tiers[0].radius).toBe("18px");
