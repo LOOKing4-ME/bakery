@@ -11,9 +11,9 @@ import { CardPhotos } from "./card-photos";
 import { FadeOnScroll } from "./fade-on-scroll";
 import { type FeaturedCard, FeaturedCarousel } from "./featured-carousel";
 import { HomeHeader, type Shortcut } from "./home-header";
+import { NotificationBell } from "./notification-bell";
 
 type FilterLink = { label: string; href: string; active: boolean };
-import { NotificationBell } from "./notification-bell";
 
 type Props = { searchParams: Promise<Record<"q" | "district" | "event" | "delivery" | "custom" | "page", string | string[] | undefined>> };
 

@@ -27,10 +27,12 @@ export function HomeHeader({ bell, q, keep, shortcuts, chosen }: Props) {
   const [hidden, setHidden] = useState(false);
   const [solid, setSolid] = useState(false);
   const [text, setText] = useState(q);
-  const [found, setFound] = useState<Suggestion[]>([]);
+  // Kept with the text they answer, so an older answer never shows for newer typing.
+  const [answer, setAnswer] = useState<{ for: string; items: Suggestion[] }>({ for: "", items: [] });
   // Safari does not focus a tapped link, so with JavaScript the panel stays open by state, not only by the focus.
   const [open, setOpen] = useState(false);
   const typing = text.trim() !== "" && text.trim() !== q;
+  const found = answer.for === text.trim() ? answer.items : [];
   // The header is fixed (so it can come back from anywhere on the page); this keeps its room in the flow.
   const [height, setHeight] = useState<number | null>(null);
 
@@ -87,17 +89,14 @@ export function HomeHeader({ bell, q, keep, shortcuts, chosen }: Props) {
 
   useEffect(() => {
     const t = text.trim();
-    if (!t || t === q) {
-      setFound([]);
-      return;
-    }
+    if (!t || t === q) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       fetch(`/api/suggest?q=${encodeURIComponent(t)}`, {
         signal: controller.signal,
       })
         .then((r) => (r.ok ? r.json() : []))
-        .then(setFound)
+        .then((items: Suggestion[]) => setAnswer({ for: t, items }))
         .catch(() => {});
     }, 200);
     return () => {
