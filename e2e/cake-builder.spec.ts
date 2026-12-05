@@ -92,6 +92,7 @@ test("a signed-in customer sends the cake; both sides see it on the order", asyn
   await customer.getByRole("button", { name: "Дараах: Давхар" }).click();
   await customer.getByRole("radio", { name: /2 давхар/ }).check();
   await customer.getByRole("button", { name: "Дараах: Амт" }).click();
+  await customer.getByLabel("Амтны тайлбар").fill("Бага чихэртэй");
   await customer.getByRole("button", { name: "Дараах: Чимэглэл" }).click();
   await customer.getByRole("checkbox", { name: /Цэцэг/ }).check();
   await customer.getByRole("button", { name: "Дараах: Тайлбар" }).click();
@@ -113,6 +114,7 @@ test("a signed-in customer sends the cake; both sides see it on the order", asyn
   await expect(cake).toContainText("2 давхар");
   await expect(cake).toContainText("Цэцэг");
   await expect(cake).toContainText("Самартай");
+  await expect(cake).toContainText("Амт: Бага чихэртэй"); // each step's note under its name
   await expect(customer.getByTestId("estimate")).toContainText("110,000₮"); // 80,000 + 15,000 + 15,000
   await expect(customer.getByText(/14–16/)).toBeVisible();
   await cake.screenshot({ path: info.outputPath("order-cake.png") });

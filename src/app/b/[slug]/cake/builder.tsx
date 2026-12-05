@@ -6,7 +6,7 @@ import { buttonClass, inputClass } from "@/components/ui/styles";
 import { formatMnt } from "@/lib/money";
 import { COLORS, type Kind, LIMITS, SIZES } from "@/modules/cake-builder/catalog";
 import { type CakeSelection, type ChoiceRow, gramsOf, innerOf, labelOf, quoteCake } from "@/modules/cake-builder/quote";
-import { type Draft, type StepId, defaultDraft, icingOf, optionsOf, restoreDraft, tierFits, visibleSteps, withSize, withTier } from "@/modules/cake-builder/steps";
+import { type Draft, type NoteStep, type StepId, defaultDraft, icingOf, optionsOf, restoreDraft, tierFits, visibleSteps, withSize, withTier } from "@/modules/cake-builder/steps";
 import { CakeView } from "./cake-view";
 import { When, type WhenInfo } from "./when";
 
@@ -118,6 +118,21 @@ export function Builder({ slug, rows, signedIn, when }: Props) {
     </fieldset>
   );
 
+  // A short note under the step's choices, kept with the draft and sent under the step's name.
+  const note = (step: NoteStep, label: string, placeholder: string) => (
+    <label className="flex flex-col gap-2 text-sm font-bold">
+      {label}
+      <textarea
+        rows={2}
+        value={draft.notes[step] ?? ""}
+        maxLength={LIMITS.note}
+        onChange={(e) => setDraft((d) => ({ ...d, notes: { ...d.notes, [step]: e.target.value } }))}
+        placeholder={placeholder}
+        className={`${inputClass} py-3`}
+      />
+    </label>
+  );
+
   const body: Record<StepId, React.ReactNode> = {
     shape: (
       <div className="flex flex-col gap-5">
@@ -127,7 +142,12 @@ export function Builder({ slug, rows, signedIn, when }: Props) {
       </div>
     ),
     tier: radios("tier", "Давхар", "grid-cols-3"),
-    flavor: radios("flavor", "Амт", "grid-cols-2"),
+    flavor: (
+      <div className="flex flex-col gap-4">
+        {radios("flavor", "Амт", "grid-cols-2")}
+        {note("flavor", "Амтны тайлбар", "Заавал биш: бага чихэртэй, самаргүй гэх мэт")}
+      </div>
+    ),
     color: (
       <div className="flex flex-col gap-4">
         {radios("color", "Өнгө", "grid-cols-3")}
@@ -138,6 +158,7 @@ export function Builder({ slug, rows, signedIn, when }: Props) {
             <span className="font-normal text-muted">Тогооч баталгаажуулна</span>
           </label>
         )}
+        {note("color", "Өнгөний тайлбар", "Заавал биш: цайвар, хоёр өнгө холих гэх мэт")}
       </div>
     ),
     decoration: (
@@ -160,6 +181,7 @@ export function Builder({ slug, rows, signedIn, when }: Props) {
             </label>
           ))}
         </div>
+        <div className="mt-2">{note("decoration", "Чимэглэлийн тайлбар", "Заавал биш: хаана, ямар өнгөөр гэх мэт")}</div>
       </fieldset>
     ),
     writing: (
@@ -170,17 +192,7 @@ export function Builder({ slug, rows, signedIn, when }: Props) {
             <input value={sel.text ?? ""} maxLength={LIMITS.writing} onChange={(e) => set({ text: e.target.value })} placeholder="Жишээ нь: Төрсөн өдрийн мэнд!" className={inputClass} />
           </label>
         )}
-        <label className="flex flex-col gap-2 text-sm font-bold">
-          Нэмэлт тайлбар
-          <textarea
-            rows={3}
-            value={draft.note}
-            maxLength={LIMITS.note}
-            onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))}
-            placeholder="Амт, өнгө, чимэглэлийн талаар хэлэх зүйл"
-            className={`${inputClass} py-3`}
-          />
-        </label>
+        {note("writing", "Нэмэлт тайлбар", "Тортны талаар хэлэх бусад зүйл")}
       </div>
     ),
     photos: signedIn ? (

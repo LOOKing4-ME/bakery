@@ -5,7 +5,18 @@ import { type CakeSelection, type ChoiceRow, gramsOf, quoteCake } from "./quote"
 
 export type StepId = "shape" | "tier" | "flavor" | "color" | "decoration" | "writing" | "photos";
 export type Step = { id: StepId; name: string; title: string };
-export type Draft = { sel: CakeSelection; note: string };
+/** Steps with a short note of their own (SPEC: Амт, Өнгө, Чимэглэл; Бичиг keeps the general one). */
+export const NOTE_STEPS = { flavor: "Амт", color: "Өнгө", decoration: "Чимэглэл", writing: "" } as const;
+export type NoteStep = keyof typeof NOTE_STEPS;
+export type Draft = { sel: CakeSelection; notes: Partial<Record<NoteStep, string>> };
+
+/** The notes as one text for the тогооч, each under its step's name. */
+export const notesText = (notes: Draft["notes"]) =>
+  (Object.keys(NOTE_STEPS) as NoteStep[])
+    .map((k) => [NOTE_STEPS[k], (notes[k] ?? "").trim()] as const)
+    .filter(([, t]) => t)
+    .map(([label, t]) => (label ? `${label}: ${t}` : t))
+    .join("\n");
 
 const ALL: Step[] = [
   { id: "shape", name: "Хэлбэр", title: "Хэлбэр, хэмжээгээ сонго" },
@@ -51,7 +62,7 @@ export function defaultDraft(rows: ChoiceRow[]): Draft {
       decorations: [],
       text: "",
     },
-    note: "",
+    notes: {},
   };
 }
 
@@ -80,7 +91,13 @@ export function restoreDraft(rows: ChoiceRow[], saved: unknown): Draft {
     ...(sel.color === "custom" ? { customColor: String(sel.customColor ?? "") } : {}),
   };
   if (!quoteCake(rows, clean).ok) return fallback;
-  return { sel: clean, note: String(d.note ?? "").slice(0, LIMITS.note) };
+  const kept: Record<string, unknown> = d.notes && typeof d.notes === "object" ? d.notes : {};
+  const notes: Draft["notes"] = {};
+  for (const k of Object.keys(NOTE_STEPS) as NoteStep[]) {
+    const t = kept[k];
+    if (typeof t === "string" && t) notes[k] = t.slice(0, LIMITS.note);
+  }
+  return { sel: clean, notes };
 }
 
 /** The icing colour to draw: the catalog's, or the one the customer picked. */

@@ -8,7 +8,7 @@ import { getPublicBakery } from "@/modules/storefront/public";
 import { LIMITS } from "./catalog";
 import { gramsOf, innerOf, labelOf, quoteCake } from "./quote";
 import { cakeReady, listChoices } from "./setup";
-import { icingOf } from "./steps";
+import { NOTE_STEPS, type NoteStep, icingOf, notesText } from "./steps";
 
 /** The four hand-over windows of «Огноо, хүргэлт». */
 export const SLOTS = ["10–12", "12–14", "14–16", "16–18"] as const;
@@ -41,7 +41,11 @@ const cakeInput = handoverInput.extend({
   customColor: z.string().max(7).optional(),
   decorations: z.array(z.string().max(60)).max(10).default([]),
   text: z.string().max(80).default(""),
-  cakeNote: z.string().trim().max(LIMITS.note).default(""),
+  // One short note per step that has one (steps.ts NOTE_STEPS).
+  cakeNotes: z
+    .object(Object.fromEntries(Object.keys(NOTE_STEPS).map((k) => [k, z.string().trim().max(LIMITS.note).optional()])) as Record<NoteStep, z.ZodOptional<z.ZodString>>)
+    .strict()
+    .default({}),
   slot: z.enum(SLOTS),
 });
 
@@ -92,7 +96,7 @@ export async function createCakeOrder(
     inner: innerOf(flavor),
     icing: icingOf(sel),
     slot: req.slot,
-    note: req.cakeNote,
+    note: notesText(req.cakeNotes),
   };
 
   const { minLeadDays } = await getStorefrontProfile(bakery.id);

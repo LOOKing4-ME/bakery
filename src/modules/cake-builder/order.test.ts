@@ -43,7 +43,7 @@ const cake = (extra: Record<string, unknown> = {}) => ({
   color: "white",
   decorations: ["flower"],
   text: "Мэнд",
-  cakeNote: "Самартай",
+  cakeNotes: { flavor: "Бага чихэртэй", writing: "Самартай" },
   slot: "12–14",
   eventDate: "2026-11-20",
   fulfillment: "pickup",
@@ -61,7 +61,7 @@ describe("createCakeOrder", () => {
     const estimate = order.estimate as Record<string, unknown> & { cake: Record<string, unknown> };
     expect(estimate.total).toBe(80000 + 15000 + 5000 + 15000 + 3000);
     expect(estimate.sizeName).toBe("2 кг");
-    expect(estimate.cake).toMatchObject({ slot: "12–14", note: "Самартай", text: "Мэнд", grams: 2000, decorations: ["flower"] });
+    expect(estimate.cake).toMatchObject({ slot: "12–14", note: "Амт: Бага чихэртэй\nСамартай", text: "Мэнд", grams: 2000, decorations: ["flower"] });
     expect(order.events.map((e) => e.to)).toEqual(["requested"]);
     expect((await notices()).map((n) => n.href)).toContain(`/dashboard/orders/${r.ok ? r.value.code : ""}`);
   });

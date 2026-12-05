@@ -57,7 +57,7 @@ export function When({ slug, rows, draft, photos, info, signedIn, backTo, onEdit
         e.preventDefault();
         const data = new FormData(e.currentTarget);
         data.set("slug", slug);
-        data.set("cake", JSON.stringify({ ...sel, cakeNote: draft.note }));
+        data.set("cake", JSON.stringify({ ...sel, cakeNotes: draft.notes }));
         for (const p of photos) data.append("images", p);
         startTransition(() => action(data));
       }}

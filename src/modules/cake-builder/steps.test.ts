@@ -36,7 +36,7 @@ describe("drafts", () => {
 
   it("restores only a draft the bakery can still price", () => {
     const sel = { ...defaultDraft(rows).sel, size: "3kg", tiers: "2", text: "Мэнд" };
-    expect(restoreDraft(rows, { sel, note: "Самартай" })).toEqual({ sel, note: "Самартай" });
+    expect(restoreDraft(rows, { sel, notes: { flavor: "Бага чихэртэй", writing: "Самартай", other: "x" } })).toEqual({ sel, notes: { flavor: "Бага чихэртэй", writing: "Самартай" } });
     expect(restoreDraft(rows, { sel: { ...sel, flavor: "oreo" } })).toEqual(defaultDraft(rows));
     expect(restoreDraft(rows, { sel: { ...sel, size: "1kg" } })).toEqual(defaultDraft(rows)); // tier too big
     expect(restoreDraft(rows, "junk")).toEqual(defaultDraft(rows));

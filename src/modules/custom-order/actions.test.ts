@@ -39,7 +39,7 @@ async function shop() {
   await saveFulfillment(r.value.id, { pickupEnabled: true, deliveryEnabled: false, deliveryFee: 0, deliveryDistricts: [] });
 }
 
-const cake = JSON.stringify({ shape: "round", size: "1kg", tiers: "1", flavor: "vanilla", color: "white", decorations: [], cakeNote: "" });
+const cake = JSON.stringify({ shape: "round", size: "1kg", tiers: "1", flavor: "vanilla", color: "white", decorations: [], cakeNotes: {} });
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 
