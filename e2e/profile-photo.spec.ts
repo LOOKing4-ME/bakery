@@ -1,6 +1,7 @@
 import sharp from "sharp";
 import { expect, newClient, test } from "./fixtures";
-import { login, registerUser } from "./helpers";
+import { seedCustomOrder } from "./db";
+import { login, openBakery, registerUser } from "./helpers";
 
 const photo = () => sharp({ create: { width: 300, height: 300, channels: 3, background: "#2a9d8f" } }).jpeg().toBuffer();
 
@@ -44,4 +45,22 @@ test("the admin can log out, on a phone and on a computer", async ({ browser }, 
     await expect(admin).toHaveURL(/\/login/);
     await client.close();
   }
+});
+
+test("the тогооч sees the customer's photo in the chats and on the order", async ({ page, browser }) => {
+  await registerUser(page);
+  const slug = await openBakery(page);
+  const client = await newClient(browser);
+  const tab = await client.newPage();
+  const customer = await registerUser(tab, { name: "Сараа" });
+  await tab.goto("/profile");
+  await tab.getByLabel("Профайлын зураг солих").setInputFiles({ name: "me.jpg", mimeType: "image/jpeg", buffer: await photo() });
+  await expect(tab.getByTestId("avatar-image")).toBeVisible();
+  const code = seedCustomOrder(slug, customer.e164, "AVTR-2345");
+
+  await page.goto("/chats");
+  await expect(page.getByTestId("chat-row").filter({ hasText: "Сараа" }).getByTestId("chat-avatar")).toHaveJSProperty("complete", true);
+  await page.goto(`/dashboard/orders/${code}`);
+  await expect(page.getByTestId("customer-avatar")).toBeVisible();
+  await client.close();
 });

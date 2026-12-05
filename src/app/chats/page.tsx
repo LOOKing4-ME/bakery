@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonClass } from "@/components/ui/styles";
 import { type BakerOrderRow, type CustomerOrderRow, type InboxTab, activeFirst, isDone, listBakeryOrders, listCustomerOrders } from "@/modules/custom-order";
+import { imageUrl } from "@/lib/images/store";
 import { requireUser } from "@/modules/identity";
 
 export const metadata: Metadata = { title: "Чат" };
@@ -33,15 +34,15 @@ export default async function Chats() {
         </div>
       ) : (
         <>
-          {bakery.length > 0 && <Section title="Миний бэйкерийн захиалга" rows={bakery.map((o) => ({ code: o.code, who: o.customerName, unread: o.unread, href: `/dashboard/orders/${o.code}#chat` }))} />}
-          {mine.length > 0 && <Section title={bakery.length > 0 ? "Миний захиалга" : null} rows={mine.map((o) => ({ code: o.code, who: o.bakeryName, unread: o.unread, href: `/orders/${o.code}#chat` }))} />}
+          {bakery.length > 0 && <Section title="Миний бэйкерийн захиалга" rows={bakery.map((o) => ({ code: o.code, who: o.customerName, photo: o.customerAvatar, unread: o.unread, href: `/dashboard/orders/${o.code}#chat` }))} />}
+          {mine.length > 0 && <Section title={bakery.length > 0 ? "Миний захиалга" : null} rows={mine.map((o) => ({ code: o.code, who: o.bakeryName, photo: null, unread: o.unread, href: `/orders/${o.code}#chat` }))} />}
         </>
       )}
     </main>
   );
 }
 
-type Row = { code: string; who: string; unread: number; href: string };
+type Row = { code: string; who: string; photo: string | null; unread: number; href: string };
 
 function Section({ title, rows }: { title: string | null; rows: Row[] }) {
   return (
@@ -51,8 +52,13 @@ function Section({ title, rows }: { title: string | null; rows: Row[] }) {
         {rows.map((r) => (
           <li key={r.code} className="border-b border-line last:border-b-0">
             <Link href={r.href} className="press flex items-center gap-4 py-[18px]" data-testid="chat-row">
-              <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-surface text-lg font-extrabold">
-                {r.who.slice(0, 1)}
+              <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface text-lg font-extrabold">
+                {r.photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- a small public image
+                  <img src={imageUrl(r.photo)} alt="" className="size-full object-cover" data-testid="chat-avatar" />
+                ) : (
+                  r.who.slice(0, 1)
+                )}
               </span>
               <span className="min-w-0 flex-1">
                 <span className={`block text-base [overflow-wrap:anywhere] ${r.unread > 0 ? "font-extrabold" : "font-bold"}`}>{r.who}</span>

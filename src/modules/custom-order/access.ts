@@ -10,7 +10,7 @@ export type OrderRole = "customer" | "baker";
 
 const detail = {
   bakery: { select: { name: true, slug: true, address: true } },
-  customer: { select: { name: true } },
+  customer: { select: { name: true, avatarKey: true } },
   currentQuote: true,
   items: true,
   events: { orderBy: { at: "asc" } },

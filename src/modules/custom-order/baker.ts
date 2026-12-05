@@ -33,6 +33,8 @@ export type BakerOrderRow = {
   status: OrderStatus;
   eventDate: Date;
   customerName: string;
+  /** The customer's profile photo (public image store), if they set one. */
+  customerAvatar: string | null;
   total: number;
   /** Chat messages from the customer the viewing тогооч has not read. */
   unread: number;
@@ -55,7 +57,7 @@ export async function listBakeryOrders(bakeryId: string, tab: InboxTab, now: Dat
       status: true,
       eventDate: true,
       estimate: true,
-      customer: { select: { name: true } },
+      customer: { select: { name: true, avatarKey: true } },
       currentQuote: { select: { total: true } },
       items: { select: { unitPrice: true, qty: true } },
     },
@@ -68,6 +70,7 @@ export async function listBakeryOrders(bakeryId: string, tab: InboxTab, now: Dat
     status: o.status,
     eventDate: o.eventDate,
     customerName: o.customer.name,
+    customerAvatar: o.customer.avatarKey,
     total: o.currentQuote?.total ?? estimateTotal(o.estimate) ?? o.items.reduce((s, i) => s + i.unitPrice * i.qty, 0),
   }));
 }

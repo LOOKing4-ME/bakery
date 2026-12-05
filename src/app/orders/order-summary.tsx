@@ -1,3 +1,4 @@
+import { imageUrl } from "@/lib/images/store";
 import { formatMnt } from "@/lib/money";
 import { ubMonthDayTime } from "@/lib/ub-time";
 import { type OrderDetail, eventLabel, isOpen } from "@/modules/custom-order";
@@ -60,7 +61,17 @@ export function OrderSummary({ order, audience }: { order: OrderDetail; audience
       <section className="mt-6 space-y-1 rounded-3xl bg-surface p-4 text-[15px] shadow-card">
         <h2 className="mb-2 text-lg font-extrabold">Дэлгэрэнгүй</h2>
         <dl className="space-y-1">
-          {audience === "baker" && <Row label="Захиалагч">{order.customer.name}</Row>}
+          {audience === "baker" && (
+            <Row label="Захиалагч">
+              <span className="inline-flex items-center gap-2">
+                {order.customer.avatarKey && (
+                  // eslint-disable-next-line @next/next/no-img-element -- a small public image
+                  <img src={imageUrl(order.customer.avatarKey)} alt="" className="size-7 rounded-full object-cover" data-testid="customer-avatar" />
+                )}
+                {order.customer.name}
+              </span>
+            </Row>
+          )}
           <Row label="Огноо">
             {ymd(order.eventDate)}
             {estimate.cake && `, ${estimate.cake.slot}`}
