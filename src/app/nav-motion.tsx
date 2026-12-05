@@ -20,8 +20,11 @@ const SHARED = ["cover", "logo", "name"] as const;
 export function NavMotion() {
   const pathname = usePathname();
   const arrived = useRef<(() => void) | null>(null);
+  // The page before this one in the app, to send a back button there when it lies inside the button's section.
+  const pages = useRef<{ now: string | null; before: string | null }>({ now: null, before: null });
 
   useLayoutEffect(() => {
+    if (pages.current.now !== pathname) pages.current = { now: pathname, before: pages.current.now };
     arrived.current?.();
     arrived.current = null;
     delete document.documentElement.dataset.pending;
@@ -64,8 +67,37 @@ export function NavMotion() {
       transition.finished.then(clear, clear);
     };
 
+    // A back button goes back where the customer came from when that page is inside the section it points to
+    // (the products page, opened from the storefront settings, goes back there, not to the dashboard). Anything else,
+    // or a page opened directly, follows the link: history never takes anyone back to a form already sent.
+    const onBack = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !(e.target instanceof Element)) return;
+      const link = e.target.closest<HTMLAnchorElement>("a[data-back]");
+      const before = pages.current.before;
+      if (!link || link.origin !== location.origin || !before || before === location.pathname) return;
+      // The home page holds every page, so it only counts when it is the page itself.
+      if (before !== link.pathname && (link.pathname === "/" || !before.startsWith(`${link.pathname}/`))) return;
+      e.preventDefault();
+      e.stopPropagation(); // next/link must not navigate as well
+      if (!document.startViewTransition) return history.back();
+      root.dataset.nav = "back"; // the same slide as any back button
+      const transition = document.startViewTransition(
+        () =>
+          new Promise<void>((resolve) => {
+            arrived.current = resolve;
+            history.back();
+            setTimeout(resolve, WAIT_MS);
+          }),
+      );
+      const clear = () => delete root.dataset.nav;
+      transition.ready.catch(() => {});
+      transition.finished.then(clear, clear);
+    };
+
+    document.addEventListener("click", onBack, true);
     document.addEventListener("click", onClick);
     return () => {
+      document.removeEventListener("click", onBack, true);
       document.removeEventListener("click", onClick);
       clearTimeout(pendingTimer);
     };

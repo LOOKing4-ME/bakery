@@ -55,3 +55,24 @@ test("the тогооч's pages fit a phone", async ({ page, browser }, info) => 
   }
   await client.close();
 });
+
+test("a back button returns to the page the тогооч came from inside its section", async ({ page }) => {
+  await registerUser(page);
+  await openBakery(page);
+  // From the dashboard: back to the dashboard.
+  await page.goto("/dashboard");
+  await page.getByRole("link", { name: "Бүтээгдэхүүн", exact: true }).click();
+  await expect(page).toHaveURL("/dashboard/storefront/products");
+  await page.getByRole("link", { name: "Самбар руу буцах" }).click();
+  await expect(page).toHaveURL("/dashboard");
+  // From the storefront settings: back there, not to the dashboard.
+  await page.goto("/dashboard/storefront");
+  await page.locator('a[href="/dashboard/storefront/products"]').first().click();
+  await expect(page).toHaveURL("/dashboard/storefront/products");
+  await page.getByRole("link", { name: "Самбар руу буцах" }).click();
+  await expect(page).toHaveURL("/dashboard/storefront");
+  // Opened directly: the link's own page.
+  await page.goto("/dashboard/storefront/products");
+  await page.getByRole("link", { name: "Самбар руу буцах" }).click();
+  await expect(page).toHaveURL("/dashboard");
+});
