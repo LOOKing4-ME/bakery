@@ -1,4 +1,5 @@
 import { env } from "./env";
+import { appendOutbox } from "./outbox";
 
 export interface SmsSender {
   send(to: string, text: string): Promise<void>;
@@ -6,7 +7,7 @@ export interface SmsSender {
 
 export type SentSms = { to: string; text: string };
 
-/** Keeps messages in memory; used by tests and E2E. */
+/** Keeps messages in memory; used by unit and integration tests. */
 export class MemorySmsSender implements SmsSender {
   readonly sent: SentSms[] = [];
   async send(to: string, text: string) {
@@ -24,8 +25,18 @@ export class ConsoleSmsSender implements SmsSender {
   }
 }
 
+/** Writes to a JSON-lines file that Playwright reads (OUTBOX_DIR). */
+export class FileSmsSender implements SmsSender {
+  constructor(private readonly dir: string) {}
+  async send(to: string, text: string) {
+    await appendOutbox(this.dir, "sms", { to, text });
+  }
+}
+
 export const memorySms = new MemorySmsSender();
 
 export function smsSender(): SmsSender {
-  return env().SMS_DRIVER === "memory" ? memorySms : new ConsoleSmsSender();
+  const e = env();
+  if (e.OUTBOX_DIR) return new FileSmsSender(e.OUTBOX_DIR);
+  return e.SMS_DRIVER === "memory" ? memorySms : new ConsoleSmsSender();
 }

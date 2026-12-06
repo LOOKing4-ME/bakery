@@ -13,6 +13,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "pnpm db:test:prepare && vitest run",
+    "test:coverage": "pnpm db:test:prepare && vitest run --coverage",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "db:test:prepare": "dotenv run -q -f .env.test --override -- prisma migrate deploy",
@@ -25,6 +26,8 @@
     "next": "15.5.29",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.5",
     "zod": "^4"
   },
   "devDependencies": {

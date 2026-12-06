@@ -1,26 +1,340 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Design tokens (SPEC-design-v2.md). Pages use these names, never hex values; tokens.test.ts checks their contrast
+   in both modes. The dark values live in html.dark below and again in the prefers-color-scheme block (kept identical by the test). */
+@theme {
+  --color-page: #f7dce5;
+  --color-surface: #ffffff;
+  --color-tint: #f0d2dc;
+  --color-field: #fffafb;
+  --color-line: #e6c3cf;
+  --color-brand: #8e1b2c;
+  --color-brand-deep: #5e0f1c;
+  --color-on-brand: #ffffff;
+  --color-caramel: #f2b04e;
+  --color-on-caramel: #421414;
+  --color-ink: #1a1715;
+  --color-muted: #4a403d;
+  --color-danger: #b42318;
+  --color-danger-soft: #fde4e1;
+  --color-success: #1d5a31;
+  --color-success-soft: #e3f1e6;
+  --color-warn: #7a4300;
+  --color-warn-soft: #fdebc8;
+
+  /* From the bottom of the screen to the top of the floating navigation: its 64px plus the gap under it. */
+  --spacing-nav: calc(64px + max(1.5rem, env(safe-area-inset-bottom)));
+
+  --shadow-card: 0 6px 22px rgb(90 30 50 / 0.08);
+  --shadow-bar: 0 10px 30px rgb(0 0 0 / 0.22);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-manrope), system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+/* The blush page behind everything: the canvas's own soft photo (public/blush.jpg, 12 KB). */
+:root {
+  color-scheme: light;
+  --app-bg: url("/blush.jpg") center / cover no-repeat, #f7dce5;
+}
+
+html.dark {
+  color-scheme: dark;
+  --color-page: #170f13;
+  --color-surface: #2a2226;
+  --color-tint: #3a2e34;
+  --color-field: #201a1d;
+  --color-line: #3d3237;
+  --color-brand: #e8909e;
+  --color-brand-deep: #f4b9c2;
+  --color-on-brand: #1a1715;
+  --color-caramel: #f2b04e;
+  --color-on-caramel: #421414;
+  --color-ink: #f4f1ec;
+  --color-muted: #bdb4ad;
+  --color-danger: #ff8f85;
+  --color-danger-soft: #3d1e1e;
+  --color-success: #8fd3a0;
+  --color-success-soft: #1d3326;
+  --color-warn: #f4c46e;
+  --color-warn-soft: #3a2d15;
+  --shadow-card: 0 6px 22px rgb(0 0 0 / 0.3);
+  --app-bg:
+    radial-gradient(60% 40% at 85% 18%, rgb(196 70 112 / 0.38), transparent 70%),
+    radial-gradient(70% 45% at 8% 72%, rgb(170 48 90 / 0.32), transparent 70%),
+    radial-gradient(50% 30% at 70% 62%, rgb(214 160 90 / 0.14), transparent 70%), #170f13;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  html:not(.light) {
+    color-scheme: dark;
+    --color-page: #170f13;
+    --color-surface: #2a2226;
+    --color-tint: #3a2e34;
+    --color-field: #201a1d;
+    --color-line: #3d3237;
+    --color-brand: #e8909e;
+    --color-brand-deep: #f4b9c2;
+    --color-on-brand: #1a1715;
+    --color-caramel: #f2b04e;
+    --color-on-caramel: #421414;
+    --color-ink: #f4f1ec;
+    --color-muted: #bdb4ad;
+    --color-danger: #ff8f85;
+    --color-danger-soft: #3d1e1e;
+    --color-success: #8fd3a0;
+    --color-success-soft: #1d3326;
+    --color-warn: #f4c46e;
+    --color-warn-soft: #3a2d15;
+    --shadow-card: 0 6px 22px rgb(0 0 0 / 0.3);
+    --app-bg:
+      radial-gradient(60% 40% at 85% 18%, rgb(196 70 112 / 0.38), transparent 70%),
+      radial-gradient(70% 45% at 8% 72%, rgb(170 48 90 / 0.32), transparent 70%),
+      radial-gradient(50% 30% at 70% 62%, rgb(214 160 90 / 0.14), transparent 70%), #170f13;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  body {
+    background: var(--app-bg);
+    background-color: var(--color-page);
+    background-attachment: fixed;
+  }
+  button,
+  a,
+  summary,
+  input,
+  select,
+  textarea {
+    outline-color: var(--color-brand);
+  }
+  ::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+}
+
+/* ---------- Motion (SPEC-site-design.md): transform and opacity only, never in the way of a tap ---------- */
+
+@layer components {
+  /* The floating navigation: dark glass in both modes, so its white icons always read. */
+  .glass-bar {
+    background: rgb(32 30 29 / 0.62);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    box-shadow: var(--shadow-bar);
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  }
+  /* The admin on a computer has its side menu instead (src/app/admin/layout.tsx). */
+  @media (width >= 64rem) {
+    body:has([data-admin-shell]) .glass-bar {
+      display: none;
+    }
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .glass-bar {
+      background: rgb(32 30 29 / 0.94);
+    }
+  }
+
+  .press {
+    transition: transform 100ms ease-out;
+  }
+  .press:active {
+    transform: scale(0.97);
+  }
+
+  .sheet,
+  .sheet::backdrop {
+    transition:
+      transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 300ms ease,
+      overlay 300ms allow-discrete,
+      display 300ms allow-discrete;
+  }
+  .sheet {
+    transform: translateY(100%);
+  }
+  .sheet::backdrop {
+    background: rgb(66 20 20 / 0.6);
+    opacity: 0;
+  }
+  .sheet[open] {
+    transform: none;
+  }
+  .sheet[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .sheet[open] {
+      transform: translateY(100%);
+    }
+    .sheet[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* The "paid" screen: the mark pops, the tick is drawn, a handful of sprinkles fly once. */
+  .paid-mark {
+    animation: paid-pop 450ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  .paid-tick {
+    stroke-dasharray: 62;
+    animation: paid-draw 400ms 300ms ease-out both;
+  }
+  .sprinkle {
+    animation: sprinkle 900ms 250ms cubic-bezier(0.15, 0.7, 0.4, 1) both;
+  }
+}
+
+@keyframes paid-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+@keyframes paid-draw {
+  from {
+    stroke-dashoffset: 62;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sprinkle {
+  from {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--x), var(--y)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+@keyframes nav-pending {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+/* A slow page is on its way. */
+html[data-pending] body::before {
+  content: "";
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 50;
+  width: 40%;
+  height: 3px;
+  background: var(--color-caramel);
+  animation: nav-pending 900ms linear infinite;
+}
+
+/* Page transitions. The pictures of the pages never take a tap meant for the page. */
+::view-transition {
+  pointer-events: none;
+}
+[data-nav-tabs] {
+  view-transition-name: bottom-nav;
+}
+[data-nav-pill] {
+  view-transition-name: nav-pill;
+}
+[data-share-target="cover"] {
+  view-transition-name: shop-cover;
+}
+[data-share-target="logo"] {
+  view-transition-name: shop-logo;
+}
+[data-share-target="name"] {
+  view-transition-name: shop-name;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 250ms;
+}
+::view-transition-group(*) {
+  animation-duration: 350ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-group(nav-pill) {
+  animation-duration: 250ms;
+}
+
+@keyframes page-in {
+  from {
+    transform: translateX(var(--from));
+    opacity: 0;
+  }
+}
+@keyframes page-out {
+  to {
+    transform: translateX(var(--to));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-nav="forward"],
+  html[data-nav="back"] {
+    --from: 28%;
+    --to: -14%;
+  }
+  html[data-nav="back"] {
+    --from: -28%;
+    --to: 14%;
+  }
+  html[data-nav="forward"]::view-transition-old(root),
+  html[data-nav="back"]::view-transition-old(root) {
+    animation: page-out 280ms cubic-bezier(0.3, 0, 0.6, 1) both;
+  }
+  html[data-nav="forward"]::view-transition-new(root),
+  html[data-nav="back"]::view-transition-new(root) {
+    animation: page-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 120ms !important;
+  }
+  ::view-transition-group(*) {
+    animation: none !important; /* nothing travels; the pages only fade */
+  }
+  .press,
+  .press:active {
+    transform: none;
+    transition: none;
+  }
+  .sheet,
+  .sheet[open] {
+    transform: none;
+    transition-duration: 120ms;
+  }
+  .sheet:not([open]) {
+    opacity: 0;
+  }
+  .paid-mark,
+  .paid-tick,
+  .sprinkle {
+    animation: none;
+  }
+  .sprinkle {
+    display: none;
+  }
+  html[data-pending] body::before {
+    width: 100%;
+    animation: none;
+  }
+}
+
+/* Full-screen flows (the cake builder) have their own bar at the bottom. */
+body:has([data-no-nav]) .glass-bar {
+  display: none;
 }

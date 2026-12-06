@@ -1,114 +1,50 @@
-# Tasks: identity (V1)
+# Tasks: cake-builder
 
-Spec: [SPEC-identity.md](../SPEC-identity.md) · Plan: [plan.md](plan.md)
-Бүх task-д: эхлээд тест (TDD), дуусахад `pnpm lint && pnpm typecheck && pnpm test` ногоон.
+Spec: [SPEC-cake-builder.md](../SPEC-cake-builder.md) · Plan: [plan.md](plan.md)
+Бүх task-д: логикт эхлээд тест; дуусахад `pnpm lint && pnpm typecheck && pnpm test` ногоон, холбогдох E2E ногоон (`--workers=1`),
+375px-д хэвтээ scroll-гүй, шинэ дэлгэцийн зургийг хэрэглэгчид үзүүлнэ. Commit зөвхөн хэрэглэгч хэлэхэд.
 
----
+## C1: Каталог, хүснэгт, үнэ — M
+- Acceptance: `catalog.ts` (хэлбэр 3, хэмжээ 8, давхар 1–5, амт 8, өнгө 8 + дурын, чимэглэл 6, бичиг); migration `CakeChoice`,
+  `StorefrontProfile.customCakes`; `quoteCake` — суурь + хэлбэр + давхар + амт + өнгө + Σ чимэглэл + бичиг; доод жин, давхардал, танихгүй түлхүүр татгалзана.
+- Verify: unit (бүх төрөл, хил, алдаа бүр); `cake-builder` coverage ≥ 90%.
+- Files: `prisma/schema.prisma`, migration, `src/modules/cake-builder/{catalog,quote}.ts` (+test).
 
-## Phase 1: Foundation
+## C2: Тогоочийн «Торт, сонголт, үнэ» — M
+- Acceptance: `/dashboard/storefront/cake`: ангилал бүр таб; checkbox, нэмэлт үнэ, хэмжээнд суурь үнэ, давхарт доод жин; «Бүгдийг сонгох»;
+  өөрийн амт (≤ 10); захиалгын хугацаа; хадгалахад сервер шалгана; «бэлэн биш» бол юу дутууг хэлнэ; «Захиалагчийн нүдээр харах».
+- Verify: unit (setup хадгалах, ready шалтгаан); E2E тогооч тэмдэглэж хадгална.
+- Files: `src/modules/cake-builder/{setup,ready,actions}.ts`, `src/app/dashboard/storefront/cake/*`.
 
-- [x] **T1: Төслийн суурь** — M
-  - Acceptance:
-    - `git init`, `corepack enable pnpm`; Next.js 15 + TS strict + Tailwind + ESLint
-    - `docker-compose.yml` (Postgres 16, `bakery_dev` + `bakery_test`), Prisma init, `src/lib/db.ts`
-    - `src/lib/env.ts` zod-оор env шалгана (`DATABASE_URL`, `DATA_ENCRYPTION_KEY`, ...); `.env.example`, `.gitignore`-д `.env`
-    - Vitest (unit + integration config, test DB rollback helper), Playwright тохиргоо; scripts: dev, build, lint, typecheck, test, test:e2e, db:seed, cli
-  - Verify: `docker compose up -d db && pnpm prisma migrate dev && pnpm test && pnpm build` ногоон; нэг smoke тест
-  - Files: `package.json`, `docker-compose.yml`, `prisma/schema.prisma`, `src/lib/{db,env}.ts`, `vitest.config.ts`, `playwright.config.ts`
-  - Deps: —
+## C3: Бэйкери нээх ба шүүлтүүр — S
+- Acceptance: нээх 2-р алхамд «Захиалгат торт хийдэг үү?» Тийм/Үгүй (заавал); самбарт солих; нүүрний шүүлтүүр, шошго = `customCakes` ба бэлэн.
+- Verify: unit discovery; E2E bakery.spec шинэчлэгдсэн.
+- Files: identity bakery open, `open-bakery-form.tsx`, `discovery.ts`.
 
-- [x] **T2: Нийтлэг primitives** — M
-  - Acceptance:
-    - `Result` (`ok`/`err`); argon2id `hashSecret`/`verifySecret`
-    - AES-256-GCM `encrypt`/`decrypt` (`v1:` формат), буруу түлхүүр/эвдэрсэн өгөгдөлд алдаа
-    - Postgres rate limiter `consume(key, limit, windowSec)` (`RateLimit` хүснэгт)
-    - `SmsSender`/`EmailSender` интерфэйс + console + in-memory fake
-  - Verify: unit (hash, crypto round-trip) + integration (rate limit window) тест
-  - Files: `src/lib/{result,hash,crypto,rate-limit,sms,email}.ts` + тестүүд, `prisma/schema.prisma`
-  - Deps: T1
+## Checkpoint 1
 
-### Checkpoint A
-- [x] Бүх тест, build ногоон · argon2 Windows дээр ажилласан · хүнээр хянуулах
+## C4: Захиалагчийн 7 алхам ба 3D — L
+- Acceptance: `/b/<slug>/cake` (зөвхөн бэлэн бэйкерид): Хэлбэр+хэмжээ, Давхар, Амт, Өнгө, Чимэглэл (олон), Бичиг+тайлбар, Жишээ зураг;
+  ганц сонголттой алхам нуугдана; доод жин зөрчсөн давхар идэвхгүй, шалтгаантай; доор «Буцах» / «Дараах» + үнэ; CSS 3D торт хуруугаар эргэнэ;
+  сонголт `sessionStorage`-д.
+- Verify: unit `cakeLook`; E2E алхмуудаар явна, үнэ зөв, нуугдах алхам, 375px.
+- Files: `src/app/b/[slug]/cake/*`, `src/modules/cake-builder/look.ts`.
 
----
+## C5: Огноо, хүргэлт ба илгээх — M
+- Acceptance: canvas «4c»: товч мэдээлэл + Засах, 14 өдөр, 4 цаг, очиж авах/хүргүүлэх, тайлбар, «Хүсэлт илгээх»; нэвтрээгүй бол нэвтэрч буцна;
+  сервер дахин тооцож `requested` захиалга; захиалгын хоёр талд сонголтын жагсаалт + хөдөлгөөнгүй торт.
+- Verify: unit `createCakeOrder` (бүх татгалзал); E2E бүтээж илгээх → тогооч үнийн санал.
+- Files: `src/modules/cake-builder/order.ts`, `src/app/b/[slug]/cake/when/*`, захиалгын дэлгэрэнгүй.
 
-## Phase 2: Нэвтрэлт
+## Checkpoint 2
 
-- [ ] **T3: Имэйлээр бүртгүүлэх / нэвтрэх / гарах** — M
-  - Acceptance:
-    - `User`, `Session` схем; бүртгэл (давхар имэйл case-insensitive татгалзана), login (1 IP 15 минутад >10 бол хаана), logout
-    - Session: 32 байт токен, DB-д hash, `httpOnly/Secure/SameSite=Lax`, login бүрт шинэ токен, 30 хоног
-    - `/register`, `/login` хуудас (Монгол UI)
-  - Verify: integration тест (register/login/logout, rate limit, хугацаа дууссан session); гараар браузерт бүртгүүлж нэвтрэх
-  - Files: `src/modules/identity/{session,register,login}.ts` + тест, `src/app/(public)/{register,login}/page.tsx`, `prisma/schema.prisma`
-  - Deps: T2
+## C6: Хуучин урсгалыг хасах — M
+- Acceptance: тооцоолуур, `/b/<slug>/order`, хуучин үнийн хуудас хасагдана; `e2e/db.ts` seed шинэ сонголтоор; бүх E2E шинэ урсгалаар;
+  мэдэгдэл «өөрийн торт» (текстийг commit-оос өмнө хэрэглэгчид харуулна).
+- Verify: бүх unit, E2E ногоон.
 
-- [ ] **T4: Эрхийн guard-ууд + admin seed** — S
-  - Acceptance:
-    - `getCurrentUser`, `requireUser`, `requireRole` — role-ийг тооцоолно; `/dashboard/*`, `/admin/*` хамгаалагдсан
-    - `pnpm db:seed` admin үүсгэнэ (env-ээс имэйл/нууц үг); вэбээр admin болох зам байхгүй
-    - `src/modules/identity/index.ts` нийтийн интерфэйс
-  - Verify: integration тест (эрхгүй → 403/redirect); seed дахин ажиллуулахад давхардахгүй
-  - Files: `src/modules/identity/{guards,index}.ts` + тест, `src/middleware.ts`, `scripts/seed.ts`
-  - Deps: T3
+## C7: Хуучин хүснэгт ба эцсийн шалгалт — S
+- Acceptance: `CakeSize`/`OptionGroup`/`CakeOption` устгах migration (**хэрэглэгчээс асууж байж**); хүртээмжийн тестэд шинэ хуудсууд; SPEC → implemented.
+- Verify: бүх команд, бүх E2E ногоон.
 
-- [ ] **T5: Нууц үг сэргээх** — S
-  - Acceptance:
-    - Токен нэг удаагийн, 30 минут, DB-д hash; ашигласны дараа тухайн хэрэглэгчийн бүх session устна
-    - Бүртгэлгүй имэйлд ч ижил хариу (задруулахгүй); rate limit
-  - Verify: integration тест (хугацаа дууссан, дахин ашигласан токен, session хүчингүй); fake email-ээс линк авч гараар шалгах
-  - Files: `src/modules/identity/password-reset.ts` + тест, `src/app/(public)/{forgot,reset}/page.tsx`, `prisma/schema.prisma`
-  - Deps: T4
-
-- [ ] **T6: Утас + SMS OTP** — M
-  - Acceptance:
-    - `normalizePhone`: `88112233`, `8811 2233`, `+97688112233` → `+97688112233`; буруу дугаар татгалзана
-    - `OtpChallenge`: 6 орон, hash, 5 минут, 5 оролдлого, 60 сек завсар, дугаарт цагт ≤5; шинэ дугаар бол нэр асууж бүртгэнэ
-    - Бүртгэл байгаа эсэхийг хариугаар задруулахгүй
-  - Verify: unit (normalize) + integration (бүх хязгаар, fake clock); fake SMS-ээр гараар нэвтрэх
-  - Files: `src/modules/identity/{phone,otp}.ts` + тест, `src/app/(public)/login/phone/page.tsx`, `prisma/schema.prisma`
-  - Deps: T4
-
-### Checkpoint B
-- [ ] Имэйл ба утсаар бүртгүүлж/нэвтэрч/гарах, нууц үг сэргээх ажилладаг · хүнээр хянуулах
-
----
-
-## Phase 3: Бэйкер
-
-- [ ] **T7: Бэйкер нээх (алхам 1)** — S
-  - Acceptance:
-    - `Bakery` схем (`draft|pending|approved|suspended`); нэр, slug, утас → `draft`, хэрэглэгч baker болно
-    - Slug `^[a-z0-9-]{3,40}$`, давхардал + хориглосон үг (admin, api, dashboard, b, login, ...) татгалзана; нэг хэрэглэгч ≤1
-    - `requireBakeryOwner`; `/dashboard/bakery/new` хуудас
-  - Verify: unit (slug) + integration (давхар, 2 дахь бэйкер, өөр эзэн 403)
-  - Files: `src/modules/identity/{bakery,slug}.ts` + тест, `src/app/dashboard/bakery/new/page.tsx`, `prisma/schema.prisma`
-  - Deps: T4
-
-- [ ] **T8: Бэйкерийн профайл + данс (алхам 2)** — M
-  - Acceptance:
-    - Хаяг, хуулийн төрөл, регистр (хувь хүн: 2 кирилл + 8 цифр; ХХК: 7 цифр), банк, данс (IBAN mod-97 эсвэл дотоод), эзэмшигч
-    - Дансыг шифрлэж + `accountLast4`; UI-д `•••• 1234`; бүгд бөглөгдвөл `draft → pending`
-    - Данс солиход `bankVerified=false`
-  - Verify: unit (регистр, IBAN) + integration (DB-д ил данс байхгүйг шалгах, төлөвийн шилжилт)
-  - Files: `src/modules/identity/{bakery-profile,register-no,iban}.ts` + тест, `src/app/dashboard/bakery/profile/page.tsx`
-  - Deps: T7
-
-- [ ] **T9: `bakery:approve` CLI + `getBakeryPayoutAccount`** — S
-  - Acceptance:
-    - `pnpm cli bakery:approve <slug>`: профайл дутуу/`draft` бол татгалзана; данс эзэмшигч, регистрийг харуулж баталгаажуулалт асуугаад `approved` + `bankVerified=true`
-    - `getBakeryPayoutAccount` тайлсан данс буцаана (зөвхөн `index.ts`-ээр, payments-д зориулсан)
-  - Verify: integration тест; CLI-г гараар ажиллуулах
-  - Files: `scripts/cli.ts`, `src/modules/identity/{approve,payout-account}.ts` + тест, `index.ts`
-  - Deps: T8
-
-- [ ] **T10: E2E + coverage gate** — S
-  - Acceptance:
-    - Playwright: имэйл бүртгэл → бэйкер нээх → профайл → `pending`; OTP нэвтрэлт (fake SMS); эрхгүй хандалт 403
-    - Vitest coverage threshold `src/modules/identity` ≥ 85%
-  - Verify: `pnpm test:e2e && pnpm test -- --coverage && pnpm build`
-  - Files: `e2e/identity.spec.ts`, `vitest.config.ts`
-  - Deps: T5, T6, T9
-
-### Checkpoint C: Complete
-- [ ] SPEC-identity.md Success Criteria 1–8 бүгд хангагдсан · бүх команд ногоон · хүнээр хянуулах
+## Checkpoint 3: Complete

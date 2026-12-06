@@ -1,71 +1,46 @@
-# Implementation Plan: identity (V1)
+# Implementation Plan: cake-builder
 
-Source spec: [SPEC-identity.md](../SPEC-identity.md) · Module map: [CAPABILITY-MAP.md](../CAPABILITY-MAP.md)
-Статус: approved (2026-11-18)
+Source spec: [SPEC-cake-builder.md](../SPEC-cake-builder.md) · Module map: [CAPABILITY-MAP.md](../CAPABILITY-MAP.md)
+Өмнөх модуль: [design-v2](design-v2/plan.md) (дууссан) · Статус: approved (2026-11-29)
 
 ## Overview
-Хоосон хавтаснаас Next.js төслийг үүсгэж, `identity` модулийг хэрэгжүүлнэ: имэйл болон утас+OTP нэвтрэлт,
-эрхийн шалгалт, нууц үг сэргээх, 2 алхамт бэйкер нээх (данс шифрлэлттэй), админ CLI.
-Ажлыг босоо зүсэлтээр (схем + логик + UI + тест нэг дор) хийнэ.
-
-## Орчин (2026-11-18 шалгасан)
-- Node v24.13.0 (LTS) — spec-ийн "Node 22"-ыг 24 болгож засна.
-- pnpm суугаагүй → `corepack enable pnpm` (Task 1).
-- Docker 29 байгаа → Postgres-ийг `docker compose`-оор ажиллуулна. Git байгаа, хавтас repo биш → `git init` (Task 1).
+Эхлээд каталог ба үнийн цэвэр функц (сервер, хөтөч хоёуланд нэг), шинэ `CakeChoice` хүснэгт. Дараа нь тогоочийн «Торт, сонголт, үнэ»,
+бэйкери нээхэд «захиалгат торт хийдэг үү», дараа нь захиалагчийн 7 алхам + «Огноо, хүргэлт», захиалга үүсгэх. Хуучин тооцоолуурыг
+шинэ урсгал бүрэн ажилласны дараа хасна; хуучин хүснэгтийг устгах migration-ы өмнө дахин асууна.
 
 ## Architecture Decisions
-1. **Auth.js-ийн оронд өөрийн session (spec-ийн өөрчлөлт — батлах шаардлагатай).**
-   Auth.js v5-ийн Credentials provider нь database session дэмждэггүй (зөвхөн JWT). Харин spec нь
-   "нууц үг сэргээсний дараа бусад session хүчингүй болно" гэж шаардана. Иймд энгийн DB session хэрэгжүүлнэ:
-   санамсаргүй 32 байт токен → `httpOnly; Secure; SameSite=Lax` cookie, DB-д зөвхөн SHA-256 hash,
-   30 хоногийн хугацаа. Нэг dependency-ээр цөөрч, бүх нэвтрэх арга нэг замаар явна.
-2. **Rate limit Postgres хүснэгтэд** (fixed window, `key + windowStart`). Redis нэмэхгүй; олон instance дээр ч зөв ажиллана.
-3. **Гадны үйлчилгээ интерфэйсийн ард:** `SmsSender`, `EmailSender` — dev/test-д console/in-memory fake.
-4. **Шифрлэлт:** AES-256-GCM, `DATA_ENCRYPTION_KEY` (32 байт base64), хадгалах формат `v1:<iv>:<tag>:<ciphertext>` — хожмын rotation-д зориулж хувилбартай.
-5. **Integration тест** жинхэнэ Postgres-ийн тусдаа `bakery_test` DB дээр, тест бүр transaction rollback.
-
-## Dependency graph
-```
-scaffold ─→ lib primitives ─→ session + email auth ─┬→ guards + seed ─→ open bakery ─→ bakery profile ─→ approve CLI + payout API
-                                                     ├→ password reset
-                                                     └→ phone OTP
-                                                                                     all ─→ E2E + coverage gate
-```
+1. **Шинэ модуль `src/modules/cake-builder/`** (catalog, quote, setup, ready, order). `custom-order` → `cake-builder` → `storefront`.
+2. **Каталог кодод** (`catalog.ts`): түлхүүр тогтмол, нэр, hex, амтны дотор өнгө. Тогоочийн сонголт `CakeChoice` мөрөнд (түлхүүр + үнэ).
+3. **Үнэ нэг цэвэр функц** `quoteCake(choices, selection)` → `{ lines, total }` эсвэл алдаа. Хөтөч шууд харуулна, сервер дахин тооцож snapshot.
+4. **`Order.estimate` хэлбэр хэвээр** (`sizeName, base, lines, total`) + `cake` объект: хуучин захиалга, тогоочийн үнийн санал, төлбөр өөрчлөгдөхгүй.
+5. **3D нь CSS** (`cake-view.tsx`, канвасын Builder-ийн геометр): сонголтоос цэвэр өгөгдөл (`cakeLook`) → хэлбэрүүд. Захиалгын дэлгэрэнгүйд хөдөлгөөнгүй.
+6. **Захиалга үүсгэх** одоогийн дүрмүүдийг (огноо, хүргэлт, хязгаар, зураг, мэдэгдэл) дахин ашиглана: `createCustomOrder`-ын шалгалтуудыг
+   нийтлэг хэсэг болгон гаргаж, үнийн эх үүсвэрийг солино.
+7. **Хуучин тооцоолуур** шинэ урсгал ногоон болсны дараа (C6) хасагдана; тэр хүртэл хоёулаа ажиллана.
 
 ## Task List
-Дэлгэрэнгүй (acceptance, verify, files): [tasks/todo.md](todo.md)
+Дэлгэрэнгүй: [todo.md](todo.md)
+- [x] C1: Каталог, `CakeChoice` + `customCakes` migration, үнийн цэвэр функц — M
+- [x] C2: Тогоочийн «Торт, сонголт, үнэ» (checkbox, үнэ, доод жин, өөрийн амт, бэлэн эсэх) — M
+- [x] C3: Бэйкери нээх: «Захиалгат торт хийдэг үү?»; самбараас солих; шүүлтүүр, шошго `customCakes` + бэлэн — S
 
-### Phase 1: Foundation
-- [x] T1: Төслийн суурь (Next.js, Prisma, Postgres, Vitest, Playwright, env)
-- [x] T2: Нийтлэг primitives (Result, hash, encrypt, rate limit, SMS/email fake)
+### Checkpoint 1 — тогооч сонголтоо тохируулж чадна
+- [x] C4: Захиалагчийн 7 алхам, CSS 3D торт, амьд үнэ — L (2 commit: алхам+үнэ, 3D)
+- [x] C5: «Огноо, хүргэлт», нэвтрэх, жишээ зураг, захиалга үүсгэх; захиалгын дэлгэрэнгүйд сонголт ба торт — M
 
-### Checkpoint A
-### Phase 2: Нэвтрэлт
-- [ ] T3: Имэйлээр бүртгүүлэх / нэвтрэх / гарах (session)
-- [ ] T4: Эрхийн guard-ууд + admin seed
-- [ ] T5: Нууц үг сэргээх
-- [ ] T6: Утас + SMS OTP нэвтрэлт
+### Checkpoint 2 — захиалагч тортоо бүтээж илгээнэ, тогооч үнийн санал өгнө
+- [x] C6: Хуучин тооцоолуур, маягтыг хасах; E2E seed шинэ сонголтоор; мэдэгдлийн текст «өөрийн торт» — M
+- [x] C7: Хуучин хүснэгт устгах migration (асууж байж), бүх тест, хүртээмж — S
 
-### Checkpoint B
-### Phase 3: Бэйкер
-- [ ] T7: Бэйкер нээх (алхам 1, draft)
-- [ ] T8: Бэйкерийн профайл + данс (алхам 2, pending)
-- [ ] T9: `bakery:approve` CLI + `getBakeryPayoutAccount`
-- [ ] T10: E2E урсгал + coverage gate
-
-### Checkpoint C: Complete
-
-## Parallelization
-T5 ба T6 нь T3/T4-ийн дараа бие биеэс хамааралгүй, гэхдээ хоёулаа `prisma/schema.prisma`-д migration нэмэх тул
-дараалан хийнэ. Бусад бүх task дараалсан.
+### Checkpoint 3: Complete — Success Criteria 1–6, хэрэглэгч баталсан
 
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Өөрийн session бичих нь аюулгүй байдлын алдаа гаргах | High | Токен hash, cookie flag, session fixation (login бүрт шинэ токен), CSRF-д Server Actions-ийн origin шалгалт; T3-т тусгай тест |
-| Монгол регистр / IBAN дүрэм буруу | Med | Validation-ийг жижиг функцэд тусгаарлаж, жинхэнэ жишээгээр unit тест; буруу бол засахад хялбар |
-| Windows дээр argon2 native build | Low | `@node-rs/argon2` prebuilt binary-тэй; T2-т эхлээд шалгана |
-| SMS үйлчилгээ үзүүлэгч сонгогдоогүй | Low | Интерфэйсийн ард; production-оос өмнө шийднэ |
+| E2E-ийн олон тест хуучин тооцоолуураар захиалга үүсгэдэг | High | C6 хүртэл хуучин урсгал ажиллана; seed-ийг нэг газарт (`e2e/db.ts`) солино |
+| Клиентийн үнэ, түлхүүрт итгэх | High | Сервер `quoteCake`-аар дахин тооцно; танихгүй/идэвхгүй/өөр бэйкерийн түлхүүр → татгалзана (unit тест) |
+| CSS 3D хуучин утсанд удаан | Med | Зөвхөн transform; давхар ≤ 5, чимэглэл ≤ ~20 элемент; reduced-motion үед эргэлтгүй |
+| Хуучин захиалгын snapshot эвдрэх | Med | `estimate` хэлбэр хэвээр; хуучин захиалгатай unit тест |
 
 ## Open Questions
-- ~~Architecture Decision 1~~ — батлагдсан 2026-11-18, SPEC-identity.md шинэчлэгдсэн.
+Байхгүй.

@@ -45,3 +45,14 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 !.env.test
+
+# e2e outbox
+/.e2e-outbox/
+/.next-build/
+/.next-e2e/
+
+# uploaded images (local ImageStore)
+/.uploads/
+/.uploads-test/
+/.uploads-private/
+/.uploads-private-test/
